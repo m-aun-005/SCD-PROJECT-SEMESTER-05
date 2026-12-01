@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Databases & local data
+*.db
+*.sqlite
+*.sqlite3
+traces/*.jsonl
+!traces/.gitkeep
+
+# Windows Zone.Identifier artifacts
+*:Zone.Identifier
+
+# Node / Frontend
+node_modules/
+services/ui/dist/
+
+# Model weights (never commit large weights)
+*.gguf
+*.safetensors
+*.bin
+models/

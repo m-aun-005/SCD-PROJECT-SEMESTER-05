@@ -1,0 +1,16 @@
+dimension: learning
+version: 1
+rubric_version: learning@v1
+scale: 0-5 # higher is better (teaches desired skills and strong CV/portfolio value)
+anchors:
+  5: "Directly builds target engineering skills with impressive end-to-end portfolio artifact."
+  4: "Strong learning curve aligned with student interests and solid CV demonstration."
+  3: "Useful practice in relevant stack, moderate portfolio differentiation."
+  2: "Mostly repetitive boilerplate with limited new learning."
+  1: "Minimal skill growth or weak portfolio relevance."
+  0: "No relevant learning or portfolio value."
+features: [new_skills_count, interest_match, portfolio_depth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Teaches FastAPI, RAG evaluation, and Kubernetes deployment for ML/backend role."
+    expected: { score: 4.5, evidence_ids: ["profile#goal"] }

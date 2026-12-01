@@ -1,0 +1,16 @@
+dimension: risk
+version: 1
+rubric_version: risk@v1
+scale: 0-5 # higher is better (no legal, privacy, safety, or platform-dependency concern)
+anchors:
+  5: "No legal, privacy, safety, compliance, or single-platform API risk."
+  4: "Minimal operational risk; standard open-source or public API usage."
+  3: "Moderate dependency on a third-party API or rate limit, manageable with caching."
+  2: "Handles sensitive PII or relies heavily on fragile scraping / restrictive platform ToS."
+  1: "Serious copyright, privacy, or compliance exposure without clear mitigation."
+  0: "Explicit legal, safety, or ToS blocker."
+features: [pii_exposure, platform_dependency, legal_flags, tos_flags]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Uses official public REST APIs with no user PII stored."
+    expected: { score: 4.5, evidence_ids: ["card_demo#c3"] }

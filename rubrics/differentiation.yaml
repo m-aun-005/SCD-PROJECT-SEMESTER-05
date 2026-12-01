@@ -1,0 +1,16 @@
+dimension: differentiation
+version: 1
+rubric_version: differentiation@v1
+scale: 0-5 # higher is better (clear unaddressed gap)
+anchors:
+  5: "Clear, validated capability gap that existing products explicitly fail to address."
+  4: "Distinct workflow/architecture advantage addressing top user complaints."
+  3: "Meaningful differentiator for a specific sub-segment."
+  2: "Minor UX or pricing tweaks over existing tools."
+  1: "Almost identical to existing tools with cosmetic differences."
+  0: "Exact clone of an existing product for the same user."
+features: [gap_count, feature_overlap_ratio, unique_value_signals]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Adds offline local-first mode requested in 6 competitor issues."
+    expected: { score: 4.0, evidence_ids: ["card_demo#c2"] }

@@ -1,0 +1,162 @@
+{
+  "is_test_fixture": true,
+  "description": "Labeled synthetic retrieval benchmark fixture for CI quality-gate testing (separate from live collected cards).",
+  "cards": [
+    {
+      "name": "LogSniff",
+      "summary": "Fast local CI log triage for failing GitHub Actions runs.",
+      "problem": "Reading huge CI build logs is slow and tedious for solo developers.",
+      "customer": "developers",
+      "niche_tags": ["devtools"],
+      "stage": "launched",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=9001",
+      "published_at": "2026-08-10",
+      "text": "LogSniff helps developers triage slow CI builds and failing GitHub Actions logs locally without uploading artifacts."
+    },
+    {
+      "name": "k8s-netpol-viz",
+      "summary": "Interactive Kubernetes NetworkPolicy visualizer and egress checker.",
+      "problem": "Debugging default-deny Kubernetes NetworkPolicies is complex and error-prone.",
+      "customer": "devops engineers",
+      "niche_tags": ["devtools"],
+      "stage": "open_source",
+      "source": "github",
+      "url": "https://github.com/example/k8s-netpol-viz",
+      "published_at": "2026-09-02",
+      "text": "k8s-netpol-viz parses Kubernetes NetworkPolicy manifests and visualizes allowed pod-to-pod and internet egress paths."
+    },
+    {
+      "name": "CampusSpot",
+      "summary": "Live campus study room occupancy tracker for university students.",
+      "problem": "Students waste 20 minutes searching full library floors for open study rooms.",
+      "customer": "university students",
+      "niche_tags": ["edtech"],
+      "stage": "early",
+      "source": "reddit",
+      "url": "https://www.reddit.com/r/SideProject/comments/9003",
+      "published_at": "2026-07-15",
+      "text": "CampusSpot crowdsources live study room occupancy on campus using QR check-ins at library tables."
+    },
+    {
+      "name": "InvoiceSnap",
+      "summary": "Automated PDF invoice extraction for freelance designers and engineers.",
+      "problem": "Manual bookkeeping and invoice data entry is slow and frustrating for freelancers.",
+      "customer": "freelancers",
+      "niche_tags": ["fintech"],
+      "stage": "launched",
+      "source": "producthunt",
+      "url": "https://www.producthunt.com/posts/invoicesnap",
+      "published_at": "2026-09-18",
+      "text": "InvoiceSnap extracts line items from PDF invoices automatically and exports clean CSVs for tax filing."
+    },
+    {
+      "name": "PromptGuard",
+      "summary": "Open-source indirect prompt injection defense filter for RAG pipelines.",
+      "problem": "Fetched web pages can manipulate LLM scorers unless sanitized as untrusted data.",
+      "customer": "ai engineers",
+      "niche_tags": ["ai-agents"],
+      "stage": "open_source",
+      "source": "github",
+      "url": "https://github.com/example/promptguard-oss",
+      "published_at": "2026-10-05",
+      "text": "PromptGuard detects and strips indirect prompt injection payloads from retrieved RAG chunks before model calls."
+    },
+    {
+      "name": "StudyDeck",
+      "summary": "Convert lecture PDF slides into spaced-repetition flashcards locally.",
+      "problem": "Making flashcards manually from dense university lecture slides is tedious.",
+      "customer": "students",
+      "niche_tags": ["edtech"],
+      "stage": "launched",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=9005",
+      "published_at": "2026-10-12",
+      "text": "StudyDeck parses university lecture PDF files and generates Anki-compatible spaced repetition flashcards."
+    },
+    {
+      "name": "SlimLayer",
+      "summary": "CLI analyzer for multi-stage Docker image layers and bloat.",
+      "problem": "Students accidentally ship 2GB Python Docker images with build caches.",
+      "customer": "developers",
+      "niche_tags": ["devtools"],
+      "stage": "open_source",
+      "source": "github",
+      "url": "https://github.com/example/slimlayer",
+      "published_at": "2026-08-22",
+      "text": "SlimLayer inspects multi-stage Docker images to highlight oversized layers and missing .dockerignore rules."
+    },
+    {
+      "name": "RateMock",
+      "summary": "Local API rate limit and backoff mock server for testing HTTP clients.",
+      "problem": "Testing 429 retry logic against live external APIs is slow and unreliable.",
+      "customer": "backend developers",
+      "niche_tags": ["devtools"],
+      "stage": "launched",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=9007",
+      "published_at": "2026-09-29",
+      "text": "RateMock simulates API rate limit headers, 429 responses, and transient timeouts locally in CI tests."
+    },
+    {
+      "name": "PRGatekeeper",
+      "summary": "Automated GitHub pull request checklist and convention verifier.",
+      "problem": "Small teams miss test evidence and conventional commit checks during PR reviews.",
+      "customer": "engineering teams",
+      "niche_tags": ["devtools"],
+      "stage": "open_source",
+      "source": "github",
+      "url": "https://github.com/example/pr-gatekeeper",
+      "published_at": "2026-10-19",
+      "text": "PRGatekeeper validates GitHub pull request review checklists, linked issues, and CI gate status."
+    },
+    {
+      "name": "VaultLedger",
+      "summary": "Offline-first personal expense tracker with zero cloud sync.",
+      "problem": "Most budgeting apps require bank logins and compromise user privacy.",
+      "customer": "privacy-conscious users",
+      "niche_tags": ["fintech"],
+      "stage": "early",
+      "source": "reddit",
+      "url": "https://www.reddit.com/r/SideProject/comments/9009",
+      "published_at": "2026-08-03",
+      "text": "VaultLedger is an offline expense tracker stored locally in encrypted SQLite with strong privacy guarantees."
+    },
+    {
+      "name": "PgExplain",
+      "summary": "Plain-English PostgreSQL EXPLAIN ANALYZE query plan explainer.",
+      "problem": "Junior backend developers find raw PostgreSQL query plans hard to interpret.",
+      "customer": "backend developers",
+      "niche_tags": ["devtools"],
+      "stage": "launched",
+      "source": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=9010",
+      "published_at": "2026-10-28",
+      "text": "PgExplain turns PostgreSQL EXPLAIN ANALYZE JSON into actionable index recommendations and bottleneck highlights."
+    },
+    {
+      "name": "RestPulse",
+      "summary": "Sleep tracking and bedtime habit coach using existing wearable exports.",
+      "problem": "Wearable apps show charts without actionable habit coaching.",
+      "customer": "consumers",
+      "niche_tags": ["healthtech"],
+      "stage": "launched",
+      "source": "producthunt",
+      "url": "https://www.producthunt.com/posts/restpulse",
+      "published_at": "2026-07-30",
+      "text": "RestPulse analyzes sleep tracking CSV exports from smartwatches to suggest consistent bedtime habit adjustments."
+    },
+    {
+      "name": "ChurnRadar",
+      "summary": "Early B2B customer churn alerts from support ticket and usage drops.",
+      "problem": "Small SaaS founders notice customer churn too late after cancellation.",
+      "customer": "SaaS founders",
+      "niche_tags": ["saas"],
+      "stage": "early",
+      "source": "reddit",
+      "url": "https://www.reddit.com/r/SaaS/comments/9012",
+      "published_at": "2026-11-01",
+      "text": "ChurnRadar monitors B2B SaaS login drops and support ticket sentiment to send early churn alerts."
+    }
+  ]
+}

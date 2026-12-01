@@ -1,0 +1,16 @@
+dimension: demand_pain
+version: 1
+rubric_version: demand_pain@v1
+scale: 0-5 # higher is better for the student
+anchors:
+  5: "Five or more independent sources across 2+ platforms show the same recurring problem, with measurable growth in the last 6 months."
+  4: "Four independent sources across 2+ platforms describe a clear recurring pain point with willing users."
+  3: "Two or three sources show the problem, moderate urgency, no clear growth signal."
+  2: "A couple of scattered mentions without clear urgency or willingness to adopt."
+  1: "A single weak or old mention."
+  0: "No evidence of the problem."
+features: [n_sources, n_platforms, complaint_count, trend_growth]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Developer survey + 4 HN/Reddit threads complaining about slow CI log triage."
+    expected: { score: 4.5, evidence_ids: ["card_demo#c0"] }

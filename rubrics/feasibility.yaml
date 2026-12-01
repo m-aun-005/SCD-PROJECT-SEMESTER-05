@@ -1,0 +1,16 @@
+dimension: feasibility
+version: 1
+rubric_version: feasibility@v1
+scale: 0-5 # higher is better (fits student's hours, skills, compute with margin)
+anchors:
+  5: "Comfortably fits available hours (>30% margin), matches existing skills and compute."
+  4: "Fits available hours and compute with minor new skill ramp-up."
+  3: "Tightly fits available hours; requires learning 1-2 new tools."
+  2: "Borderline capacity or compute constraints; high risk of scope overrun."
+  1: "Exceeds student's hours or requires unavailable compute/data access."
+  0: "Impossible within student's time, skills, or compute budget."
+features: [estimated_hours, available_hours, skill_overlap_ratio, compute_fit]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "Student knows Python/React, 120h available, MVP estimated at 75h on laptop."
+    expected: { score: 4.5, evidence_ids: ["profile#hours"] }

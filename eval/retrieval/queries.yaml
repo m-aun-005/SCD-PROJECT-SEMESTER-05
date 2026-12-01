@@ -1,0 +1,63 @@
+version: 1
+baseline_recall_at_5: 0.75
+queries:
+  - id: q01
+    query: "CI log triage slow builds"
+    expected_urls: ["https://news.ycombinator.com/item?id=9001"]
+  - id: q02
+    query: "LogSniff"
+    expected_urls: ["https://news.ycombinator.com/item?id=9001"]
+  - id: q03
+    query: "Kubernetes NetworkPolicy visualizer"
+    expected_urls: ["https://github.com/example/k8s-netpol-viz"]
+  - id: q04
+    query: "study room occupancy campus"
+    expected_urls: ["https://www.reddit.com/r/SideProject/comments/9003"]
+  - id: q05
+    query: "automated invoice extraction freelancers"
+    expected_urls: ["https://www.producthunt.com/posts/invoicesnap"]
+  - id: q06
+    query: "PromptGuard"
+    expected_urls: ["https://github.com/example/promptguard-oss"]
+  - id: q07
+    query: "indirect prompt injection defense RAG"
+    expected_urls: ["https://github.com/example/promptguard-oss"]
+  - id: q08
+    query: "flashcard spaced repetition lecture PDF"
+    expected_urls: ["https://news.ycombinator.com/item?id=9005"]
+  - id: q09
+    query: "StudyDeck"
+    expected_urls: ["https://news.ycombinator.com/item?id=9005"]
+  - id: q10
+    query: "docker image size analyzer multi-stage"
+    expected_urls: ["https://github.com/example/slimlayer"]
+  - id: q11
+    query: "API rate limit mock server local"
+    expected_urls: ["https://news.ycombinator.com/item?id=9007"]
+  - id: q12
+    query: "RateMock"
+    expected_urls: ["https://news.ycombinator.com/item?id=9007"]
+  - id: q13
+    query: "GitHub pull request review checklist bot"
+    expected_urls: ["https://github.com/example/pr-gatekeeper"]
+  - id: q14
+    query: "offline expense tracker privacy"
+    expected_urls: ["https://www.reddit.com/r/SideProject/comments/9009"]
+  - id: q15
+    query: "VaultLedger"
+    expected_urls: ["https://www.reddit.com/r/SideProject/comments/9009"]
+  - id: q16
+    query: "PostgreSQL query plan explainer"
+    expected_urls: ["https://news.ycombinator.com/item?id=9010"]
+  - id: q17
+    query: "PgExplain"
+    expected_urls: ["https://news.ycombinator.com/item?id=9010"]
+  - id: q18
+    query: "sleep tracking habit coach wearable"
+    expected_urls: ["https://www.producthunt.com/posts/restpulse"]
+  - id: q19
+    query: "B2B customer churn alerts SaaS"
+    expected_urls: ["https://www.reddit.com/r/SaaS/comments/9012"]
+  - id: q20
+    query: "ChurnRadar"
+    expected_urls: ["https://www.reddit.com/r/SaaS/comments/9012"]

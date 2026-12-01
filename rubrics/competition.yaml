@@ -1,0 +1,16 @@
+dimension: competition
+version: 1
+rubric_version: competition@v1
+scale: 0-5 # higher is better (fewer or weaker direct competitors)
+anchors:
+  5: "No direct competitors targeting this user segment; only manual workarounds exist."
+  4: "One or two small or outdated competitors with obvious gaps."
+  3: "Several indirect competitors or 1-2 active players leaving clear room to enter."
+  2: "Crowded niche with multiple established competitors; requires narrow wedge."
+  1: "Dominated by well-funded incumbents with strong network effects."
+  0: "Completely saturated commodity with identical free/built-in solutions."
+features: [direct_competitor_count, funded_competitor_count, incumbent_share]
+output_schema: [score, confidence, evidence_ids, reason]
+examples:
+  - input: "3 open-source scripts exist, none actively maintained in last 12 months."
+    expected: { score: 4.0, evidence_ids: ["card_demo#c1"] }
