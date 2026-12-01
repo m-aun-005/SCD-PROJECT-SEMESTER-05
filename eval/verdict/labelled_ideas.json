@@ -1,0 +1,140 @@
+{
+  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training).",
+  "cases": [
+    {
+      "idea_id": "lbl_01",
+      "human_verdict": "GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "portfolio",
+      "n_sources": 6,
+      "n_platforms": 3,
+      "estimated_hours": 60,
+      "available_hours": 120,
+      "scores": {"demand_pain": 4.2, "competition": 3.8, "differentiation": 4.0, "feasibility": 4.5, "risk": 4.2, "learning": 4.5}
+    },
+    {
+      "idea_id": "lbl_02",
+      "human_verdict": "GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 5,
+      "n_platforms": 2,
+      "estimated_hours": 90,
+      "available_hours": 150,
+      "scores": {"demand_pain": 4.5, "competition": 3.5, "differentiation": 4.0, "feasibility": 3.8, "risk": 4.0, "learning": 3.5}
+    },
+    {
+      "idea_id": "lbl_03",
+      "human_verdict": "GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "course_project",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 40,
+      "available_hours": 80,
+      "scores": {"demand_pain": 3.5, "competition": 3.2, "differentiation": 3.5, "feasibility": 4.5, "risk": 4.5, "learning": 4.5}
+    },
+    {
+      "idea_id": "lbl_04",
+      "human_verdict": "PIVOT",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 5,
+      "n_platforms": 2,
+      "estimated_hours": 80,
+      "available_hours": 120,
+      "scores": {"demand_pain": 3.6, "competition": 3.6, "differentiation": 3.5, "feasibility": 3.5, "risk": 3.5, "learning": 3.0}
+    },
+    {
+      "idea_id": "lbl_05",
+      "human_verdict": "PIVOT",
+      "labelled_by": "member_1_and_2",
+      "goal": "portfolio",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 70,
+      "available_hours": 100,
+      "scores": {"demand_pain": 3.5, "competition": 2.2, "differentiation": 3.0, "feasibility": 3.8, "risk": 3.5, "learning": 4.0}
+    },
+    {
+      "idea_id": "lbl_06",
+      "human_verdict": "PIVOT",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 5,
+      "n_platforms": 3,
+      "estimated_hours": 60,
+      "available_hours": 120,
+      "scores": {"demand_pain": 4.2, "competition": 4.0, "differentiation": 4.0, "feasibility": 4.2, "risk": 1.6, "learning": 4.0}
+    },
+    {
+      "idea_id": "lbl_07",
+      "human_verdict": "NO-GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 80,
+      "available_hours": 120,
+      "scores": {"demand_pain": 2.4, "competition": 2.5, "differentiation": 2.6, "feasibility": 2.6, "risk": 2.5, "learning": 2.5}
+    },
+    {
+      "idea_id": "lbl_08",
+      "human_verdict": "NO-GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "portfolio",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 200,
+      "available_hours": 80,
+      "scores": {"demand_pain": 4.0, "competition": 3.5, "differentiation": 3.5, "feasibility": 1.5, "risk": 4.0, "learning": 4.0}
+    },
+    {
+      "idea_id": "lbl_09",
+      "human_verdict": "NO-GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 50,
+      "available_hours": 120,
+      "risk_blocker": "Scrapes private user data against ToS",
+      "scores": {"demand_pain": 4.0, "competition": 3.5, "differentiation": 3.5, "feasibility": 4.0, "risk": 0.5, "learning": 3.0}
+    },
+    {
+      "idea_id": "lbl_10",
+      "human_verdict": "NO-GO",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 4,
+      "n_platforms": 2,
+      "estimated_hours": 50,
+      "available_hours": 120,
+      "duplicate_product": "Notion",
+      "scores": {"demand_pain": 4.0, "competition": 2.0, "differentiation": 2.0, "feasibility": 4.0, "risk": 4.0, "learning": 3.0}
+    },
+    {
+      "idea_id": "lbl_11",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "labelled_by": "member_1_and_2",
+      "goal": "portfolio",
+      "n_sources": 1,
+      "n_platforms": 1,
+      "estimated_hours": 40,
+      "available_hours": 100,
+      "scores": {"demand_pain": 4.0, "competition": 4.0, "differentiation": 4.0, "feasibility": 4.0, "risk": 4.0, "learning": 4.0}
+    },
+    {
+      "idea_id": "lbl_12",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "labelled_by": "member_1_and_2",
+      "goal": "startup",
+      "n_sources": 3,
+      "n_platforms": 2,
+      "estimated_hours": 40,
+      "available_hours": 100,
+      "confidence_override": 0.25,
+      "scores": {"demand_pain": 3.5, "competition": 3.5, "differentiation": 3.5, "feasibility": 3.5, "risk": 3.5, "learning": 3.5}
+    }
+  ]
+}

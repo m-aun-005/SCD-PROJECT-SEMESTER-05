@@ -278,11 +278,11 @@ def test_m3_budget_gate_and_discover_end_to_end(tmp_path: Path) -> None:
         assert (tmp_path / "traces" / "run_budget.jsonl").exists()
 
         # Discover end-to-end with replay
-        # Pick real card evidence IDs from DB for valid citations
-        from services.common.models import EvidenceChunk
-        from sqlalchemy import select
+        # Pick real devtools card evidence IDs from KB search for deterministic citations
+        from services.kb.search import hybrid_search
 
-        ev_ids = list(db.scalars(select(EvidenceChunk.id).limit(3)).all())
+        kb_hits = hybrid_search(db, query="devtools", top_k=5)
+        ev_ids = [h.evidence.evidence_id for h in kb_hits]
         assert len(ev_ids) >= 2
 
         ideator = json.dumps(
