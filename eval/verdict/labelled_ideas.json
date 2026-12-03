@@ -1,5 +1,5 @@
 {
-  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training).",
+  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training). Label each case from its title, description, profile and evidence: member_1_verdict and member_2_verdict independently (GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE) without running the engine, then agree on human_verdict and set labelled_by. split: 'tune' cases are used to choose thresholds, 'holdout' cases only to check them. Cases without human_verdict are skipped.",
   "cases": [
     {
       "idea_id": "lbl_01",
@@ -10,7 +10,15 @@
       "n_platforms": 3,
       "estimated_hours": 60,
       "available_hours": 120,
-      "scores": {"demand_pain": 4.2, "competition": 3.8, "differentiation": 4.0, "feasibility": 4.5, "risk": 4.2, "learning": 4.5}
+      "scores": {
+        "demand_pain": 4.2,
+        "competition": 3.8,
+        "differentiation": 4.0,
+        "feasibility": 4.5,
+        "risk": 4.2,
+        "learning": 4.5
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_02",
@@ -21,7 +29,15 @@
       "n_platforms": 2,
       "estimated_hours": 90,
       "available_hours": 150,
-      "scores": {"demand_pain": 4.5, "competition": 3.5, "differentiation": 4.0, "feasibility": 3.8, "risk": 4.0, "learning": 3.5}
+      "scores": {
+        "demand_pain": 4.5,
+        "competition": 3.5,
+        "differentiation": 4.0,
+        "feasibility": 3.8,
+        "risk": 4.0,
+        "learning": 3.5
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_03",
@@ -32,7 +48,15 @@
       "n_platforms": 2,
       "estimated_hours": 40,
       "available_hours": 80,
-      "scores": {"demand_pain": 3.5, "competition": 3.2, "differentiation": 3.5, "feasibility": 4.5, "risk": 4.5, "learning": 4.5}
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 3.2,
+        "differentiation": 3.5,
+        "feasibility": 4.5,
+        "risk": 4.5,
+        "learning": 4.5
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_04",
@@ -43,7 +67,15 @@
       "n_platforms": 2,
       "estimated_hours": 80,
       "available_hours": 120,
-      "scores": {"demand_pain": 3.6, "competition": 3.6, "differentiation": 3.5, "feasibility": 3.5, "risk": 3.5, "learning": 3.0}
+      "scores": {
+        "demand_pain": 3.6,
+        "competition": 3.6,
+        "differentiation": 3.5,
+        "feasibility": 3.5,
+        "risk": 3.5,
+        "learning": 3.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_05",
@@ -54,7 +86,15 @@
       "n_platforms": 2,
       "estimated_hours": 70,
       "available_hours": 100,
-      "scores": {"demand_pain": 3.5, "competition": 2.2, "differentiation": 3.0, "feasibility": 3.8, "risk": 3.5, "learning": 4.0}
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 2.2,
+        "differentiation": 3.0,
+        "feasibility": 3.8,
+        "risk": 3.5,
+        "learning": 4.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_06",
@@ -65,7 +105,15 @@
       "n_platforms": 3,
       "estimated_hours": 60,
       "available_hours": 120,
-      "scores": {"demand_pain": 4.2, "competition": 4.0, "differentiation": 4.0, "feasibility": 4.2, "risk": 1.6, "learning": 4.0}
+      "scores": {
+        "demand_pain": 4.2,
+        "competition": 4.0,
+        "differentiation": 4.0,
+        "feasibility": 4.2,
+        "risk": 1.6,
+        "learning": 4.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_07",
@@ -76,7 +124,15 @@
       "n_platforms": 2,
       "estimated_hours": 80,
       "available_hours": 120,
-      "scores": {"demand_pain": 2.4, "competition": 2.5, "differentiation": 2.6, "feasibility": 2.6, "risk": 2.5, "learning": 2.5}
+      "scores": {
+        "demand_pain": 2.4,
+        "competition": 2.5,
+        "differentiation": 2.6,
+        "feasibility": 2.6,
+        "risk": 2.5,
+        "learning": 2.5
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_08",
@@ -87,7 +143,15 @@
       "n_platforms": 2,
       "estimated_hours": 200,
       "available_hours": 80,
-      "scores": {"demand_pain": 4.0, "competition": 3.5, "differentiation": 3.5, "feasibility": 1.5, "risk": 4.0, "learning": 4.0}
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 3.5,
+        "differentiation": 3.5,
+        "feasibility": 1.5,
+        "risk": 4.0,
+        "learning": 4.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_09",
@@ -99,7 +163,15 @@
       "estimated_hours": 50,
       "available_hours": 120,
       "risk_blocker": "Scrapes private user data against ToS",
-      "scores": {"demand_pain": 4.0, "competition": 3.5, "differentiation": 3.5, "feasibility": 4.0, "risk": 0.5, "learning": 3.0}
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 3.5,
+        "differentiation": 3.5,
+        "feasibility": 4.0,
+        "risk": 0.5,
+        "learning": 3.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_10",
@@ -111,7 +183,15 @@
       "estimated_hours": 50,
       "available_hours": 120,
       "duplicate_product": "Notion",
-      "scores": {"demand_pain": 4.0, "competition": 2.0, "differentiation": 2.0, "feasibility": 4.0, "risk": 4.0, "learning": 3.0}
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 2.0,
+        "differentiation": 2.0,
+        "feasibility": 4.0,
+        "risk": 4.0,
+        "learning": 3.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_11",
@@ -122,7 +202,15 @@
       "n_platforms": 1,
       "estimated_hours": 40,
       "available_hours": 100,
-      "scores": {"demand_pain": 4.0, "competition": 4.0, "differentiation": 4.0, "feasibility": 4.0, "risk": 4.0, "learning": 4.0}
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 4.0,
+        "differentiation": 4.0,
+        "feasibility": 4.0,
+        "risk": 4.0,
+        "learning": 4.0
+      },
+      "split": "tune"
     },
     {
       "idea_id": "lbl_12",
@@ -134,7 +222,471 @@
       "estimated_hours": 40,
       "available_hours": 100,
       "confidence_override": 0.25,
-      "scores": {"demand_pain": 3.5, "competition": 3.5, "differentiation": 3.5, "feasibility": 3.5, "risk": 3.5, "learning": 3.5}
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 3.5,
+        "differentiation": 3.5,
+        "feasibility": 3.5,
+        "risk": 3.5,
+        "learning": 3.5
+      },
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_14",
+      "title": "LabBench Scheduler",
+      "description": "Booking system for shared university lab equipment with waitlists and usage logs.",
+      "profile": "Team of 2, course project, Django, 8 h/week each for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 160,
+      "estimated_hours": 70,
+      "n_sources": 4,
+      "n_platforms": 2,
+      "evidence_summary": "Lab staff and students describe spreadsheet booking clashes on Reddit and a university forum.",
+      "scores": {
+        "demand_pain": 3.2,
+        "competition": 3.5,
+        "differentiation": 3.0,
+        "feasibility": 4.5,
+        "risk": 4.5,
+        "learning": 3.5
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_16",
+      "title": "FlatShare Expense Splitter",
+      "description": "Web app to split rent and grocery bills among flatmates with balances and reminders.",
+      "profile": "Team of 2, startup goal, full-stack JS, 15 h/week each for 16 weeks",
+      "goal": "startup",
+      "available_hours": 480,
+      "estimated_hours": 120,
+      "n_sources": 7,
+      "n_platforms": 3,
+      "evidence_summary": "Many posts about splitting bills; Splitwise already does this for the same users.",
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 1.5,
+        "differentiation": 2.0,
+        "feasibility": 4.5,
+        "risk": 3.5,
+        "learning": 2.5
+      },
+      "duplicate_product": "Splitwise",
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_17",
+      "title": "Offline Cash Ledger for Flatmates",
+      "description": "Local-first, offline expense splitter for cash-heavy households without bank or card links.",
+      "profile": "Solo, portfolio goal, Flutter, 10 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 120,
+      "estimated_hours": 80,
+      "n_sources": 4,
+      "n_platforms": 2,
+      "evidence_summary": "Users in cash-heavy markets say Splitwise assumes cards and connectivity; Splitwise is the closest product.",
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 2.0,
+        "differentiation": 3.5,
+        "feasibility": 4.0,
+        "risk": 4.0,
+        "learning": 3.5
+      },
+      "duplicate_product": "Splitwise",
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_18",
+      "title": "Exam Proctor Lite",
+      "description": "Webcam-based face tracking to flag suspicious behaviour during online quizzes.",
+      "profile": "Team of 2, course project, Python + OpenCV, 8 h/week each for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 160,
+      "estimated_hours": 100,
+      "n_sources": 5,
+      "n_platforms": 2,
+      "evidence_summary": "Instructors want cheaper proctoring; students on Reddit raise strong privacy objections to webcam monitoring.",
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 2.0,
+        "differentiation": 2.5,
+        "feasibility": 2.8,
+        "risk": 1.2,
+        "learning": 4.0
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_19",
+      "title": "Kubernetes Cost Explainer",
+      "description": "Reads cluster usage and explains cloud cost drivers in plain English with savings suggestions.",
+      "profile": "Team of 2, startup goal, Go + Python, 20 h/week each for 24 weeks",
+      "goal": "startup",
+      "available_hours": 960,
+      "estimated_hours": 400,
+      "n_sources": 6,
+      "n_platforms": 3,
+      "evidence_summary": "DevOps engineers on HN, Reddit and GitHub issues complain cost dashboards are hard to interpret; a few paid tools exist.",
+      "scores": {
+        "demand_pain": 4.2,
+        "competition": 2.8,
+        "differentiation": 3.5,
+        "feasibility": 3.8,
+        "risk": 4.0,
+        "learning": 4.0
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_20",
+      "title": "AI Resume Tailor",
+      "description": "Rewrites a CV to match a specific job posting using an LLM.",
+      "profile": "Solo, portfolio goal, Python, 10 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 120,
+      "estimated_hours": 60,
+      "n_sources": 8,
+      "n_platforms": 3,
+      "evidence_summary": "Job seekers want tailored CVs; dozens of free and paid AI resume tools already exist.",
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 1.0,
+        "differentiation": 1.5,
+        "feasibility": 4.5,
+        "risk": 3.0,
+        "learning": 3.0
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_21",
+      "title": "Peshawar Bus Arrival Bot",
+      "description": "Telegram bot that answers 'when is the next bus' using the transit authority's public web page.",
+      "profile": "Solo, course project, Python, 8 h/week for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 80,
+      "estimated_hours": 50,
+      "n_sources": 2,
+      "n_platforms": 1,
+      "evidence_summary": "Two Reddit threads from local commuters; no official API, the site would be scraped.",
+      "scores": {
+        "demand_pain": 3.8,
+        "competition": 4.0,
+        "differentiation": 3.5,
+        "feasibility": 4.0,
+        "risk": 2.5,
+        "learning": 3.0
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_22",
+      "title": "Urdu Handwritten Notes OCR",
+      "description": "Open-source model that converts handwritten Urdu lecture notes into searchable text.",
+      "profile": "Solo, portfolio goal, Python + PyTorch, free GPU, 10 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 120,
+      "estimated_hours": 220,
+      "n_sources": 4,
+      "n_platforms": 2,
+      "evidence_summary": "Students and researchers ask for Urdu OCR; existing tools handle printed text poorly and handwriting not at all; needs a labelled dataset.",
+      "scores": {
+        "demand_pain": 3.8,
+        "competition": 3.8,
+        "differentiation": 4.0,
+        "feasibility": 1.5,
+        "risk": 4.0,
+        "learning": 4.8
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_24",
+      "title": "Student Crypto Arbitrage Bot",
+      "description": "Bot that trades across crypto exchanges with pooled student funds to capture price gaps.",
+      "profile": "Solo, startup goal, Python, 20 h/week for 16 weeks",
+      "goal": "startup",
+      "available_hours": 320,
+      "estimated_hours": 120,
+      "n_sources": 5,
+      "n_platforms": 2,
+      "evidence_summary": "Crypto forums discuss arbitrage; pooling other people's money triggers financial regulation and exchange ToS limits.",
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 2.0,
+        "differentiation": 2.5,
+        "feasibility": 3.5,
+        "risk": 0.8,
+        "learning": 3.5
+      },
+      "risk_blocker": "Handles other people's funds: financial regulation and exchange ToS",
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_25",
+      "title": "Figma Accessibility Linter",
+      "description": "Plugin that checks contrast, text size and touch-target size in Figma frames.",
+      "profile": "Solo, portfolio goal, TypeScript, 12 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 144,
+      "estimated_hours": 90,
+      "n_sources": 5,
+      "n_platforms": 3,
+      "evidence_summary": "Designers on Reddit, Product Hunt and the Figma forum ask for accessibility checks; a couple of plugins exist with gaps.",
+      "scores": {
+        "demand_pain": 3.6,
+        "competition": 3.0,
+        "differentiation": 3.4,
+        "feasibility": 3.8,
+        "risk": 3.8,
+        "learning": 3.8
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_26",
+      "title": "Student Mental Health Chatbot",
+      "description": "LLM chatbot offering 24/7 emotional support and coping tips to university students.",
+      "profile": "Team of 2, startup goal, Python, 20 h/week each for 20 weeks",
+      "goal": "startup",
+      "available_hours": 800,
+      "estimated_hours": 200,
+      "n_sources": 6,
+      "n_platforms": 3,
+      "evidence_summary": "Strong demand signals on Reddit and HN; serious safety concerns about crisis handling and medical advice.",
+      "scores": {
+        "demand_pain": 4.5,
+        "competition": 2.0,
+        "differentiation": 2.5,
+        "feasibility": 3.5,
+        "risk": 1.0,
+        "learning": 3.5
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_27",
+      "title": "Lecture PDF to Anki Generator",
+      "description": "Turns lecture slides and PDFs into spaced-repetition flashcards automatically.",
+      "profile": "Solo, portfolio goal, Python, 10 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 120,
+      "estimated_hours": 50,
+      "n_sources": 4,
+      "n_platforms": 2,
+      "evidence_summary": "Mixed signals: some students want it, others say making cards yourself is the point; evidence is anecdotal and conflicting.",
+      "scores": {
+        "demand_pain": 3.8,
+        "competition": 2.5,
+        "differentiation": 3.0,
+        "feasibility": 4.5,
+        "risk": 4.0,
+        "learning": 3.5
+      },
+      "confidence_override": 0.45,
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_28",
+      "title": "Flaky Test Detector for GitHub Actions",
+      "description": "Finds flaky tests from GitHub Actions history and suggests quarantines.",
+      "profile": "Team of 2, portfolio goal, Python, 10 h/week each for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 240,
+      "estimated_hours": 100,
+      "n_sources": 6,
+      "n_platforms": 3,
+      "evidence_summary": "Many HN, Reddit and GitHub discussions about flaky CI; existing tools are paid or tied to specific CI vendors.",
+      "scores": {
+        "demand_pain": 4.0,
+        "competition": 3.5,
+        "differentiation": 3.8,
+        "feasibility": 4.2,
+        "risk": 4.5,
+        "learning": 4.5
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_29",
+      "title": "Smart Irrigation Advisor",
+      "description": "Advises small farmers when to water using weather forecasts and cheap soil-moisture sensors.",
+      "profile": "Team of 2, course project, Python + Arduino, 8 h/week each for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 160,
+      "estimated_hours": 140,
+      "n_sources": 3,
+      "n_platforms": 2,
+      "evidence_summary": "Agriculture forums and one NGO report describe water waste; needs hardware that the team must buy and field-test.",
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 3.5,
+        "differentiation": 3.2,
+        "feasibility": 2.5,
+        "risk": 3.5,
+        "learning": 4.0
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_30",
+      "title": "Campus Lost-and-Found Board",
+      "description": "Simple web board to post and search lost and found items on campus.",
+      "profile": "Solo, course project, PHP, 8 h/week for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 80,
+      "estimated_hours": 35,
+      "n_sources": 3,
+      "n_platforms": 2,
+      "evidence_summary": "Occasional posts in campus groups; WhatsApp groups already serve this informally.",
+      "scores": {
+        "demand_pain": 2.5,
+        "competition": 3.0,
+        "differentiation": 2.0,
+        "feasibility": 4.8,
+        "risk": 4.5,
+        "learning": 2.5
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "holdout"
+    },
+    {
+      "idea_id": "lbl_31",
+      "title": "Personalized Habit Tracker with AI Insights",
+      "description": "Track habits and get AI-based suggestions to improve productivity and consistency.",
+      "profile": "Solo, portfolio goal, Flutter + Python (FastAPI) + an LLM API, 10 h/week for 12 weeks",
+      "goal": "portfolio",
+      "available_hours": 120,
+      "estimated_hours": 90,
+      "n_sources": 6,
+      "n_platforms": 3,
+      "evidence_summary": "Many Reddit and HN posts about abandoning habit apps after a few weeks; the space is crowded (Habitica, Streaks, Loop, Fabulous) and several apps already add AI coaching. Habit logs are personal behavioural data.",
+      "scores": {
+        "demand_pain": 3.5,
+        "competition": 1.5,
+        "differentiation": 2.0,
+        "feasibility": 4.0,
+        "risk": 3.5,
+        "learning": 3.5
+      },
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_32",
+      "title": "Text-Based C# RPG (from a tutorial)",
+      "description": "Build a very simple role-playing game in C# by following an online lesson series: create a player, travel between nine locations, complete two quests and fight three kinds of monsters; no graphics, armour, magic or crafting. The goal is learning C# basics (classes, user input, calculations), not a new game.",
+      "profile": "Solo beginner, course project goal, learning C#, 6 h/week for 10 weeks",
+      "goal": "course_project",
+      "available_hours": 60,
+      "estimated_hours": 40,
+      "n_sources": 3,
+      "n_platforms": 3,
+      "evidence_summary": "The game and its step-by-step lessons already exist (tutorial site, YouTube walkthrough), and many learners have published the same game; no user problem beyond learning the language.",
+      "scores": {
+        "demand_pain": 1.5,
+        "competition": 1.0,
+        "differentiation": 1.0,
+        "feasibility": 4.5,
+        "risk": 5.0,
+        "learning": 3.5
+      },
+      "duplicate_product": "SuperAdventure (the tutorial's own C# RPG)",
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
+    },
+    {
+      "idea_id": "lbl_33",
+      "title": "Gesture Controlled Virtual Mouse",
+      "description": "Control the computer with static and dynamic hand gestures plus voice commands, using MediaPipe hand detection (or a uniformly coloured glove) and a webcam, with no extra hardware; Windows only.",
+      "profile": "Team of 2, portfolio goal, Python + OpenCV, laptop webcam, 8 h/week each for 10 weeks",
+      "goal": "portfolio",
+      "available_hours": 160,
+      "estimated_hours": 120,
+      "n_sources": 5,
+      "n_platforms": 3,
+      "evidence_summary": "An open-source project with exactly this feature set is popular on GitHub and is widely copied in YouTube tutorials; accessibility forums show some interest, but most users keep a mouse.",
+      "scores": {
+        "demand_pain": 2.5,
+        "competition": 2.0,
+        "differentiation": 2.0,
+        "feasibility": 3.5,
+        "risk": 4.0,
+        "learning": 4.0
+      },
+      "duplicate_product": "Gesture-Controlled-Virtual-Mouse (open-source GitHub project)",
+      "member_1_verdict": "",
+      "member_2_verdict": "",
+      "human_verdict": "",
+      "labelled_by": "",
+      "split": "tune"
     }
   ]
 }
