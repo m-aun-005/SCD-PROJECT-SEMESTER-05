@@ -57,7 +57,7 @@ def run_ideation_debate(
         f"- [{g.niche}] {g.gap_summary} (evidence: {g.evidence_ids})" for g in gaps[:6]
     )
 
-    ideator_sys = load_prompt_template("ideator", "v1")
+    ideator_sys = load_prompt_template("ideator")
     ideator_user = (
         f"STUDENT PROFILE: goal={profile.goal.value}, skills={profile.skills}, "
         f"available_hours={profile.total_available_hours}, interests={profile.interests}\n"
@@ -106,7 +106,7 @@ def run_ideation_debate(
                         cand.gap_evidence_ids.append(eid)
 
     dropped: list[str] = []
-    skeptic_sys = load_prompt_template("skeptic", "v1")
+    skeptic_sys = load_prompt_template("skeptic")
     rounds_run = 0
 
     for _round in range(bounded_rounds):

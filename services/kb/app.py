@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from services.common.config import get_settings
 from services.common.database import check_db_ready, get_db
 from services.common.exceptions import register_exception_handlers
+from services.common.health import ready_or_503
 from services.common.logging import configure_logging
 from services.common.schemas.common import HealthResponse, ReadyResponse
 from services.common.schemas.knowledge import EvidenceItemSchema
@@ -40,6 +41,8 @@ class SearchResultItem(BaseModel):
     card_name: str
     niche_tags: list[str]
     published_at: date | None = None
+    card_summary: str = ""
+    card_customer: str = ""
 
 
 class SearchResponse(BaseModel):
@@ -55,12 +58,7 @@ def health() -> HealthResponse:
 
 @router.get("/ready", response_model=ReadyResponse)
 def ready() -> ReadyResponse:
-    db_ok = check_db_ready()
-    return ReadyResponse(
-        status="ready" if db_ok else "not_ready",
-        service="kb",
-        checks={"database": db_ok},
-    )
+    return ready_or_503("kb", {"database": check_db_ready()})
 
 
 @router.get("/coverage")
@@ -89,6 +87,8 @@ def post_search(
             card_name=h.card_name,
             niche_tags=h.niche_tags,
             published_at=h.published_at,
+            card_summary=h.card_summary,
+            card_customer=h.card_customer,
         )
         for h in hits
     ]

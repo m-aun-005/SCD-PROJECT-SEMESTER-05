@@ -21,6 +21,8 @@ class SearchHit:
     card_name: str
     niche_tags: list[str]
     published_at: date | None
+    card_summary: str = ""
+    card_customer: str = ""
 
 
 def _bm25_scores(query_tokens: list[str], doc_tokens_list: list[list[str]]) -> list[float]:
@@ -146,6 +148,8 @@ def hybrid_search(
                 card_name=card.name,
                 niche_tags=list(card.niche_tags or []),
                 published_at=card.published_at,
+                card_summary=card.summary or "",
+                card_customer=card.customer or "",
             )
         )
 
