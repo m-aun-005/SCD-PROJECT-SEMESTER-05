@@ -97,6 +97,27 @@ class IdeaRepository:
         )
         return list(self.db.scalars(stmt).all())
 
+    def get_version(self, idea_id: str, version: int) -> IdeaVersion | None:
+        stmt = (
+            select(IdeaVersion)
+            .where(IdeaVersion.idea_id == idea_id, IdeaVersion.version == version)
+            .options(
+                selectinload(IdeaVersion.verdicts).selectinload(Verdict.dimension_scores)
+            )
+            .execution_options(populate_existing=True)
+        )
+        return self.db.scalar(stmt)
+
+    def get_idea(self, idea_id: str) -> Idea | None:
+        return self.db.get(Idea, idea_id)
+
+    def merge_structured_data(self, version: IdeaVersion, updates: dict[str, Any]) -> None:
+        data = dict(version.structured_data or {})
+        data.update(updates)
+        version.structured_data = data
+        self.db.add(version)
+        self.db.commit()
+
     def save_verdict(
         self,
         *,
