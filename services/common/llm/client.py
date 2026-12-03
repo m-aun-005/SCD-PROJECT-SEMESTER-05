@@ -12,12 +12,40 @@ from services.common.exceptions import ExternalServiceError
 
 # Approximate USD per 1M tokens for cost tracking (configurable/overridable)
 _MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
-    "llama-3.3-70b-versatile": (0.59, 0.79),
+    "llama-3.3-70b-versatile": (0.59, 0.79),  # retired on Groq (Dec 2026)
+    "openai/gpt-oss-120b": (0.15, 0.75),  # Groq list price; check current pricing
+    "openai/gpt-oss-20b": (0.075, 0.30),
     "llama-3.1-8b-instant": (0.05, 0.08),
     "gemini-2.5-flash": (0.15, 0.60),
     "gpt-4o-mini": (0.15, 0.60),
     "grok-3-mini": (0.30, 0.50),
 }
+
+
+class RateLimitedError(ExternalServiceError):
+    """HTTP 429 from the provider; ``retry_after_s`` is how long the provider asked us to wait."""
+
+    def __init__(self, message: str, retry_after_s: float) -> None:
+        super().__init__(message)
+        self.retry_after_s = retry_after_s
+
+
+_RETRY_IN_RE = re.compile(r"try again in\s+([0-9.]+)\s*(ms|s)\b", re.IGNORECASE)
+
+
+def parse_retry_after(headers: httpx.Headers, body: str, default_s: float = 2.0) -> float:
+    """Seconds to wait after a 429: Retry-After header, else 'try again in 855ms' in the body."""
+    header = headers.get("retry-after")
+    if header:
+        try:
+            return max(0.0, float(header))
+        except ValueError:
+            pass
+    match = _RETRY_IN_RE.search(body)
+    if match:
+        value = float(match.group(1))
+        return value / 1000.0 if match.group(2).lower() == "ms" else value
+    return default_s
 
 
 @dataclass
@@ -32,6 +60,7 @@ class LLMResponse:
     latency_ms: int
     retries: int
     fallback_used: bool = False
+    rate_limit_wait_ms: int = 0  # time spent waiting on 429s (excluded from model latency)
 
 
 def estimate_cost_usd(model: str, tokens_in: int, tokens_out: int) -> float:
@@ -61,8 +90,36 @@ def extract_json_object(raw_text: str) -> dict[str, Any] | None:
         return None
 
 
-def load_prompt_template(name: str, version: str = "v1", prompts_dir: str = "prompts") -> str:
-    path = Path(prompts_dir) / f"{name}@{version}.txt"
+def load_prompt_registry(registry_path: str | None = None) -> dict[str, Any]:
+    """Load prompts/registry.yaml (active prompt versions + bundle version)."""
+    import yaml
+
+    path = Path(registry_path or get_settings().prompt_registry_path)
+    if not path.exists():
+        return {"bundle_version": "p0", "active": {}}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return data if isinstance(data, dict) else {"bundle_version": "p0", "active": {}}
+
+
+def active_prompt_version(name: str) -> str:
+    active = load_prompt_registry().get("active", {}) or {}
+    return str(active.get(name, "v1"))
+
+
+def prompt_bundle_label() -> str:
+    """Compact label recorded on every verdict, e.g. 'p2(ideator@v1,scorer@v2,skeptic@v1)'."""
+    reg = load_prompt_registry()
+    active = reg.get("active", {}) or {}
+    parts = ",".join(f"{k}@{v}" for k, v in sorted(active.items()))
+    return f"{reg.get('bundle_version', 'p0')}({parts})"
+
+
+def load_prompt_template(
+    name: str, version: str | None = None, prompts_dir: str | None = None
+) -> str:
+    """Load a versioned prompt; without an explicit version the registry's active one is used."""
+    ver = version or active_prompt_version(name)
+    path = Path(prompts_dir or get_settings().prompts_dir) / f"{name}@{ver}.txt"
     if not path.exists():
         raise FileNotFoundError(f"Prompt template not found: {path}")
     return path.read_text(encoding="utf-8").strip()
@@ -84,6 +141,7 @@ class LLMClient:
         timeout_seconds: int | None = None,
         max_retries: int | None = None,
         http_client: httpx.Client | None = None,
+        max_rate_limit_wait_s: float = 60.0,
     ) -> None:
         s = get_settings()
         self.provider = provider or s.llm_provider
@@ -99,6 +157,8 @@ class LLMClient:
 
         self.timeout_seconds = timeout_seconds or s.llm_timeout_seconds
         self.max_retries = max_retries if max_retries is not None else s.llm_max_retries
+        # Total time one chat() may spend waiting on 429s (does not use up normal retries)
+        self.max_rate_limit_wait_s = max_rate_limit_wait_s
         self._http_client = http_client
 
     def _call_endpoint(
@@ -136,6 +196,11 @@ class LLMClient:
                 json=payload,
                 timeout=float(self.timeout_seconds),
             )
+            if resp.status_code == 429:
+                raise RateLimitedError(
+                    f"LLM HTTP 429: {resp.text[:300]}",
+                    parse_retry_after(resp.headers, resp.text),
+                )
             if resp.status_code >= 400:
                 raise ExternalServiceError(f"LLM HTTP {resp.status_code}: {resp.text[:300]}")
             data = resp.json()
@@ -165,8 +230,10 @@ class LLMClient:
         t0 = time.perf_counter()
         retries = 0
         last_err: Exception | None = None
+        waited_s = 0.0
+        attempt = 0
 
-        for attempt in range(self.max_retries + 1):
+        while attempt <= self.max_retries:
             try:
                 content, t_in, t_out = self._call_endpoint(
                     base_url=self.base_url,
@@ -179,6 +246,7 @@ class LLMClient:
                 parsed = extract_json_object(content) if json_mode else None
                 if json_mode and parsed is None and attempt < self.max_retries:
                     retries += 1
+                    attempt += 1
                     continue
                 latency = max(1, int((time.perf_counter() - t0) * 1000))
                 return LLMResponse(
@@ -192,12 +260,23 @@ class LLMClient:
                     latency_ms=latency,
                     retries=retries,
                     fallback_used=False,
+                    rate_limit_wait_ms=int(waited_s * 1000),
                 )
+            except RateLimitedError as exc:
+                last_err = exc
+                delay = exc.retry_after_s + 0.25  # small margin past the provider's window
+                if waited_s + delay <= self.max_rate_limit_wait_s:
+                    waited_s += delay
+                    retries += 1
+                    time.sleep(delay)
+                    continue  # waiting out a rate limit does not use up a normal retry
+                attempt += 1
             except Exception as exc:
                 last_err = exc
                 if attempt < self.max_retries:
                     retries += 1
                     time.sleep(0.15 * (2**attempt))
+                attempt += 1
 
         # Provider fallback if configured
         if self.fallback_base_url and self.fallback_api_key and self.fallback_model:
@@ -274,3 +353,51 @@ class ReplayLLMClient(LLMClient):
                 fallback_used=False,
             )
         raise ExternalServiceError("ReplayLLMClient failed to produce valid response")
+
+
+class ScriptedLLMClient(LLMClient):
+    """Record/replay double that answers by *which agent* is calling (matched on the system
+    prompt), so parallel scorers and multi-step workflows replay deterministically.
+
+    ``routes`` maps a substring of the system prompt (e.g. "Ideator", "Skeptic", "rubric scorer")
+    to a response, an Exception to raise, or a list consumed in order (last item repeats).
+    """
+
+    def __init__(self, routes: dict[str, str | Exception | list[str | Exception]]) -> None:
+        super().__init__(provider="replay", model="replay-v1", api_key="replay", max_retries=0)
+        self._routes = {k: (list(v) if isinstance(v, list) else [v]) for k, v in routes.items()}
+        self.calls: list[dict[str, str]] = []
+        import threading
+
+        self._lock = threading.Lock()
+
+    def chat(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        json_mode: bool = True,
+        temperature: float = 0.2,
+    ) -> LLMResponse:
+        with self._lock:
+            self.calls.append({"system": system_prompt, "user": user_prompt})
+            queue = next(
+                (q for key, q in self._routes.items() if key.lower() in system_prompt.lower()),
+                None,
+            )
+            if queue is None:
+                raise ExternalServiceError("ScriptedLLMClient: no route for this prompt")
+            nxt = queue.pop(0) if len(queue) > 1 else queue[0]
+        if isinstance(nxt, Exception):
+            raise nxt
+        return LLMResponse(
+            content=nxt,
+            parsed_json=extract_json_object(nxt) if json_mode else None,
+            model="replay-v1",
+            provider="replay",
+            tokens_in=len(user_prompt.split()),
+            tokens_out=len(nxt.split()),
+            cost_usd=0.0001,
+            latency_ms=1,
+            retries=0,
+        )
