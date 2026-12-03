@@ -13,6 +13,7 @@ from services.agentops.tracker import (
 from services.common.config import get_settings
 from services.common.database import check_db_ready, get_db
 from services.common.exceptions import register_exception_handlers
+from services.common.health import ready_or_503
 from services.common.logging import configure_logging
 from services.common.schemas.common import HealthResponse, ReadyResponse
 from services.common.schemas.idea_run import TraceRecordSchema
@@ -35,23 +36,18 @@ def health() -> HealthResponse:
 
 @app.get("/ready", response_model=ReadyResponse)
 def ready() -> ReadyResponse:
-    db_ok = check_db_ready()
-    return ReadyResponse(
-        status="ready" if db_ok else "not_ready",
-        service="agentops",
-        checks={"database": db_ok},
-    )
+    return ready_or_503("agentops", {"database": check_db_ready()})
 
 
 @app.post("/trace", response_model=TraceRecordSchema)
 def post_trace(record: TraceRecordSchema) -> TraceRecordSchema:
-    append_trace_record(record)
+    append_trace_record(record, traces_dir=get_settings().traces_dir)
     return record
 
 
 @app.get("/runs/{run_id}/trace", response_model=list[TraceRecordSchema])
 def get_run_trace(run_id: str) -> list[TraceRecordSchema]:
-    return read_trace_records(run_id)
+    return read_trace_records(run_id, traces_dir=get_settings().traces_dir)
 
 
 @app.get("/drift")
@@ -61,12 +57,12 @@ def get_drift(db: Annotated[Session, Depends(get_db)]) -> dict[str, Any]:
 
 @app.get("/dashboard")
 def get_dashboard(db: Annotated[Session, Depends(get_db)]) -> dict[str, Any]:
-    return compute_dashboard_summary(db)
+    return compute_dashboard_summary(db, traces_dir=get_settings().traces_dir)
 
 
 @app.get("/metrics", response_class=PlainTextResponse)
 def get_prometheus_metrics(db: Annotated[Session, Depends(get_db)]) -> str:
-    dash = compute_dashboard_summary(db)
+    dash = compute_dashboard_summary(db, traces_dir=get_settings().traces_dir)
     lines = [
         f"idea_validator_verdicts_total {dash['verdicts_total']}",
         f"idea_validator_total_cost_usd {dash['total_cost_usd']}",

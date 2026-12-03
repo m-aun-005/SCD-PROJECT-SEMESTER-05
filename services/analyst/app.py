@@ -8,6 +8,7 @@ from services.analyst.analyzer import analyze_niches, extract_gaps, list_niches
 from services.common.config import get_settings
 from services.common.database import check_db_ready, get_db
 from services.common.exceptions import register_exception_handlers
+from services.common.health import ready_or_503
 from services.common.logging import configure_logging
 from services.common.schemas.common import HealthResponse, ReadyResponse
 
@@ -30,12 +31,7 @@ def health() -> HealthResponse:
 
 @router.get("/ready", response_model=ReadyResponse)
 def ready() -> ReadyResponse:
-    db_ok = check_db_ready()
-    return ReadyResponse(
-        status="ready" if db_ok else "not_ready",
-        service="analyst",
-        checks={"database": db_ok},
-    )
+    return ready_or_503("analyst", {"database": check_db_ready()})
 
 
 @router.post("/analyze")
