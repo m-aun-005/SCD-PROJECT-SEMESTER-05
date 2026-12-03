@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from services.common.config import get_settings
 from services.common.exceptions import register_exception_handlers
 from services.common.logging import configure_logging
+from services.gateway.rate_limit import RateLimitMiddleware
 from services.gateway.routes import auth, health, ideas, profile, runs
 
 
@@ -22,6 +23,9 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+    )
+    application.add_middleware(
+        RateLimitMiddleware, limit_per_minute=settings.rate_limit_per_minute
     )
     register_exception_handlers(application)
 

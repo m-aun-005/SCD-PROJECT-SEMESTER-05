@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from services.common.schemas.idea_run import (
 )
 from services.common.schemas.verdict import (
     ChallengeRequest,
+    ChallengeResponse,
     DimensionName,
     VerdictResponse,
 )
@@ -55,19 +56,20 @@ def compare_ideas(
     return IdeaService(db).compare_ideas(current_user.id, left_id, right_id)
 
 
-@router.post("/ideas/{idea_id}/challenge", response_model=VerdictResponse)
+@router.post("/ideas/{idea_id}/challenge", response_model=ChallengeResponse)
 def challenge_idea(
     idea_id: str,
     payload: ChallengeRequest,
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
-) -> VerdictResponse:
+) -> ChallengeResponse:
     return IdeaService(db).challenge_idea(current_user.id, idea_id, payload)
 
 
 @router.post("/ideas/{idea_id}/whatif", response_model=VerdictResponse)
 def whatif_idea(
     idea_id: str,
+    background: BackgroundTasks,
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
     payload: Annotated[IdeaWhatIfBody | None, Body()] = None,
@@ -79,4 +81,5 @@ def whatif_idea(
         dimension=body.dimension,
         delta=body.delta,
         apply=body.apply,
+        background=background,
     )
