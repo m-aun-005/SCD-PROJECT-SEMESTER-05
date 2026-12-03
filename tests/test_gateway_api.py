@@ -171,7 +171,8 @@ def test_validate_clarify_whatif_challenge_and_compare(gateway_client: TestClien
     assert whatif.json()["version"] == 2
     assert whatif.json()["stability"] == "STABLE"
 
-    # Challenge -> creates version 3
+    # Challenge with evidence that is not in the knowledge base -> critic discards it,
+    # nothing changes and no new version is created
     challenge = gateway_client.post(
         f"/ideas/{idea_id}/challenge",
         headers=headers,
@@ -187,7 +188,23 @@ def test_validate_clarify_whatif_challenge_and_compare(gateway_client: TestClien
         },
     )
     assert challenge.status_code == 200
-    assert challenge.json()["version"] == 3
+    body = challenge.json()
+    assert body["new_version_created"] is False
+    assert body["checks"][0]["action"] == "discarded"
+    assert body["verdict"]["version"] == 2
+
+    # Challenge a claim whose evidence ids do not exist -> the critic removes it (version 3)
+    removed = gateway_client.post(
+        f"/ideas/{idea_id}/challenge",
+        headers=headers,
+        json={"claim_dimension": "competition"},
+    )
+    assert removed.status_code == 200
+    assert removed.json()["checks"][0]["action"] == "removed"
+    assert removed.json()["new_version_created"] is True
+    assert removed.json()["verdict"]["version"] == 3
+    removed_scores = {s["dimension"]: s for s in removed.json()["verdict"]["scores"]}
+    assert removed_scores["competition"]["confidence"] == 0.0
 
     versions = gateway_client.get(f"/ideas/{idea_id}/versions", headers=headers)
     assert versions.status_code == 200
@@ -220,7 +237,7 @@ def test_validate_clarify_whatif_challenge_and_compare(gateway_client: TestClien
     assert "demand_pain" in comp.json()["dimension_diffs"]
 
 
-def test_discover_and_approval(gateway_client: TestClient) -> None:
+def test_discover_without_language_model_fails_clearly(gateway_client: TestClient) -> None:
     token = _register_and_login(gateway_client, "disc@nu.edu.pk")
     headers = {"Authorization": f"Bearer {token}"}
 
@@ -228,10 +245,14 @@ def test_discover_and_approval(gateway_client: TestClient) -> None:
     assert disc.status_code == 202
     run_id = disc.json()["run_id"]
 
+    status = gateway_client.get(f"/runs/{run_id}", headers=headers).json()
+    assert status["status"] == "failed"
+    assert "No language model configured" in status["error"]
+
+    # Approving a run that is not waiting for approval is rejected
     apr = gateway_client.post(
         f"/runs/{run_id}/approve",
         headers=headers,
         json={"decision": "approve", "action": "deep_search"},
     )
-    assert apr.status_code == 200
-    assert apr.json()["status"] == "running"
+    assert apr.status_code == 400
