@@ -1,6 +1,6 @@
 # Idea Generator with Go / No-Go (CS4032)
 
-An interactive multi-agent decision-support system for evaluating student software, startup, portfolio, and course project ideas.
+A multi-agent decision-support system for student project ideas: language models score six dimensions with cited evidence, and a deterministic, unit-tested engine (M11) decides the verdict.
 
 ## Current Implemented Foundation
 - **Documentation**: `docs/requirements-matrix.md`, `docs/project-understanding.md`, `docs/architecture.md`, `docs/development-roadmap.md`
