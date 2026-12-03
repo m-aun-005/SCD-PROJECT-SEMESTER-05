@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  namespace: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: scout
+              image: registry/scouts:abc1234
+              args: ["--source", "hn", "--via-http", "--ingest"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eval-job
+  namespace: idea-validator
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: eval
+          image: registry/orchestrator:abc1234
+          # Retrieval quality + verdict agreement (live ConfigMap thresholds) + agent behaviour,
+          # compared with eval/baseline.json; exits non-zero on any regression.
+          command: ["python", "-m", "eval.run_nightly", "--out-dir", "eval/results"]
+          envFrom:
+            - configMapRef: { name: app-config }
+          volumeMounts:
+            - { name: verdict-rules, mountPath: /etc/verdict, readOnly: true }
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+      volumes:
+        - name: verdict-rules
+          configMap: { name: verdict-config }
+
