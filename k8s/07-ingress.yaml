@@ -1,0 +1,46 @@
+# Single entry point. The browser calls /api/... ; the rewrite strips the /api prefix because the
+# gateway's routes are /auth, /validate, /runs, ... (e.g. /api/runs/123 -> /runs/123).
+# Requires the nginx ingress controller (minikube: `minikube addons enable ingress`).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: idea-validator-api
+  namespace: idea-validator
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    # Live progress (SSE): do not buffer the stream and allow long-lived connections
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gateway
+                port:
+                  number: 8000
+---
+# Frontend (M1 UI). Separate Ingress so the /api rewrite does not apply to UI paths.
+# The `ui` Service is created with the frontend (owner: Taaha Urfan).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: idea-validator-ui
+  namespace: idea-validator
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ui
+                port:
+                  number: 80
