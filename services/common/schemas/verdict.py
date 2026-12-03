@@ -98,6 +98,8 @@ class VerdictVersions(BaseModel):
     engine: str
     rubrics: str
     profile_weights: str
+    prompts: str = ""
+    model: str = ""
 
 
 class ChallengeObjection(BaseModel):
@@ -162,4 +164,35 @@ class WhatIfResponse(BaseModel):
 
 
 class ChallengeRequest(BaseModel):
-    objections: list[ChallengeObjection] = Field(min_length=1)
+    """U8: challenge a claim on the card and/or submit evidence-backed objections.
+
+    ``claim_dimension`` asks the critic to re-check that dimension's claim against its own
+    evidence (defend or remove). ``objections`` are counter-claims; the critic decides which are
+    evidence-backed (any client-sent ``critic_accepted`` flag is ignored).
+    """
+
+    claim_dimension: DimensionName | None = None
+    objections: list[ChallengeObjection] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def require_something_to_check(self) -> "ChallengeRequest":
+        if self.claim_dimension is None and not self.objections:
+            raise ValueError("Provide claim_dimension and/or at least one objection")
+        return self
+
+
+class ClaimCheckOut(BaseModel):
+    target: str
+    dimension: DimensionName
+    claim: str
+    supported: bool
+    action: str  # defended | removed | accepted | discarded
+    valid_evidence_ids: list[str] = Field(default_factory=list)
+    rejected_evidence_ids: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
+class ChallengeResponse(BaseModel):
+    verdict: VerdictResponse
+    checks: list[ClaimCheckOut]
+    new_version_created: bool
