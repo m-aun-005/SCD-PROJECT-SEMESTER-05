@@ -291,7 +291,11 @@ Commit message: `perf(k8s): set requests and limits from kubectl top measurement
 
 If Minikube cannot start, run the Jenkins container on the existing kind network with `docker compose -f jenkins/docker-compose.kind.yml up -d --build`. The kind Compose file uses the Docker Desktop socket and binds Jenkins to loopback. The namespace-scoped role for this cluster is in `jenkins/kind-rbac.yaml`. It permits deployments, smoke checks and evaluation jobs in `idea-validator`.
 
+If checkout reports that GitHub cannot be resolved, attach the Docker Desktop bridge as Jenkins' preferred outbound network with `docker network connect --gw-priority 1 bridge scd-jenkins`. Keep Jenkins connected to kind for cluster access.
+
 Inside Jenkins, the cluster API address is `https://scd-demo-control-plane:6443`. Use the cluster CA and an expiring token for the `jenkins-delivery` service account when installing the secret-file credential named `kubeconfig`. Renew the token before its expiry for a later demo. Configure `dockerhub` and `REGISTRY` as described below before enabling the repository delivery pipeline.
+
+Choose `RUN_NIGHTLY_EVAL` under **Build with Parameters** to include evaluation in a manually triggered delivery run. The scheduled nightly run includes evaluation automatically.
 
 The local kind smoke job, deliberately failing build and manually triggered evaluation are recorded separately. [Local Jenkins verification](evidence/logs/Jenkins_kind-verification.txt)
 
