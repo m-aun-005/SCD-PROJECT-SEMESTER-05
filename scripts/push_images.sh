@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# Push the SHA-tagged module images to the registry (Jenkins "Push" stage).
+#   scripts/push_images.sh <tag> <registry> ["svc1 svc2 ..."]
 set -euo pipefail
-
-TAG="${1:?Usage: push_images.sh <tag> [registry]}"
-REGISTRY="${2:-localhost:5000}"
-
-for svc in gateway verdict tools kb analyst scorer critic agentops orchestrator scouts model_server; do
+TAG="${1:?Usage: push_images.sh <tag> <registry> [services]}"
+REGISTRY="${2:?registry, e.g. docker.io/<user>}"
+SERVICES="${3:-gateway verdict tools kb analyst scorer critic agentops orchestrator scouts}"
+for svc in $SERVICES; do
   docker push "${REGISTRY}/${svc}:${TAG}"
 done
-echo "Pushed all 11 module images with tag ${TAG}"
+echo "Pushed $(echo "$SERVICES" | wc -w) images with tag ${TAG} to ${REGISTRY}"
