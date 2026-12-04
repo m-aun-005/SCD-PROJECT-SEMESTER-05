@@ -49,6 +49,13 @@
     ]
   },
   "before": {
+    "rules": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "risk_score_blocker_max": -1.0,
+      "min_mean_dimension_confidence": 0.0
+    },
     "tune": {
       "thresholds": {
         "T_go": 70.0,
@@ -104,7 +111,77 @@
       }
     }
   },
+  "rules_at_spec_thresholds": {
+    "rules": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "risk_score_blocker_max": 1.0,
+      "min_mean_dimension_confidence": 0.5
+    },
+    "tune": {
+      "thresholds": {
+        "T_go": 70.0,
+        "T_no": 50.0,
+        "floor": 1.5
+      },
+      "total": 24,
+      "correct": 20,
+      "agreement": 0.8333,
+      "go_on_nogo_errors": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 6
+        },
+        "PIVOT": {
+          "GO": 2,
+          "PIVOT": 4,
+          "NO-GO": 1
+        },
+        "NO-GO": {
+          "PIVOT": 1,
+          "NO-GO": 7
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "INSUFFICIENT_EVIDENCE": 3
+        }
+      }
+    },
+    "holdout": {
+      "thresholds": {
+        "T_go": 70.0,
+        "T_no": 50.0,
+        "floor": 1.5
+      },
+      "total": 6,
+      "correct": 5,
+      "agreement": 0.8333,
+      "go_on_nogo_errors": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 1,
+          "PIVOT": 1
+        },
+        "PIVOT": {
+          "PIVOT": 2
+        },
+        "NO-GO": {
+          "NO-GO": 1
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "INSUFFICIENT_EVIDENCE": 1
+        }
+      }
+    }
+  },
   "after": {
+    "rules": {
+      "T_go": 71.0,
+      "T_no": 51.0,
+      "floor": 1.75,
+      "risk_score_blocker_max": 1.0,
+      "min_mean_dimension_confidence": 0.5
+    },
     "tune": {
       "thresholds": {
         "T_go": 71.0,
@@ -138,8 +215,8 @@
         "floor": 1.75
       },
       "total": 6,
-      "correct": 3,
-      "agreement": 0.5,
+      "correct": 5,
+      "agreement": 0.8333,
       "go_on_nogo_errors": 0,
       "confusion_matrix": {
         "GO": {
@@ -150,10 +227,10 @@
           "PIVOT": 2
         },
         "NO-GO": {
-          "PIVOT": 1
+          "NO-GO": 1
         },
         "INSUFFICIENT_EVIDENCE": {
-          "GO": 1
+          "INSUFFICIENT_EVIDENCE": 1
         }
       }
     }
