@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import time
 from typing import Any
 
 import redis
@@ -32,10 +33,17 @@ class CacheClient:
         self._url = redis_url or settings.redis_url
         self._ttl = ttl_seconds or settings.cache_ttl_seconds
         self._client: redis.Redis | None = None
+        self._down_until = 0.0
         self.hits = 0
         self.misses = 0
 
+    def _mark_down(self, seconds: float = 30.0) -> None:
+        """Circuit breaker: after a failure, skip Redis for a while instead of timing out."""
+        self._down_until = time.monotonic() + seconds
+
     def _get_client(self) -> redis.Redis | None:
+        if time.monotonic() < self._down_until:
+            return None
         if self._client is None:
             try:
                 self._client = redis.Redis.from_url(
@@ -73,6 +81,7 @@ class CacheClient:
             return json.loads(str(val)), True
         except Exception as exc:
             logger.debug("Redis get skipped for %s: %s", key, exc)
+            self._mark_down()
             self.misses += 1
             return None, False
 
@@ -85,4 +94,36 @@ class CacheClient:
             return True
         except Exception as exc:
             logger.debug("Redis set skipped for %s: %s", key, exc)
+            self._mark_down()
             return False
+
+    def incr_window(self, key: str, ttl_seconds: int) -> int | None:
+        """Atomically increment a counter with expiry; None when Redis is unavailable."""
+        client = self._get_client()
+        if client is None:
+            return None
+        try:
+            count = int(client.incr(key))  # type: ignore[arg-type]
+            if count == 1:
+                client.expire(key, ttl_seconds)
+            return count
+        except Exception as exc:
+            logger.debug("Redis incr skipped for %s: %s", key, exc)
+            self._mark_down()
+            return None
+
+
+_shared_cache: CacheClient | None = None
+
+
+def get_cache_client() -> CacheClient:
+    """Process-wide cache client so hit/miss counters survive across requests (/metrics)."""
+    global _shared_cache
+    if _shared_cache is None:
+        _shared_cache = CacheClient()
+    return _shared_cache
+
+
+def reset_cache_client() -> None:
+    global _shared_cache
+    _shared_cache = None

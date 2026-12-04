@@ -5,6 +5,10 @@ from pydantic import BaseModel, Field
 
 from services.common.schemas.verdict import DimensionScoreSchema, VerdictResponse
 
+# Run lifecycle: queued -> running -> (awaiting_answer | awaiting_approval)* -> terminal
+TERMINAL_STATUSES = frozenset({"completed", "failed", "stopped"})
+PAUSED_STATUSES = frozenset({"awaiting_answer", "awaiting_approval"})
+
 
 class DiscoverRequest(BaseModel):
     niche: str | None = None
@@ -31,6 +35,21 @@ class RunCreatedResponse(BaseModel):
     status: str
 
 
+class DiscoverResultItem(BaseModel):
+    rank: int
+    idea_id: str
+    title: str
+    description: str = ""
+    target_user: str = ""
+    niche: str = ""
+    verdict: str
+    stability: str
+    score: float
+    confidence: float
+    reason: str = ""
+    gap_evidence_ids: list[str] = Field(default_factory=list)
+
+
 class RunStatusResponse(BaseModel):
     run_id: str
     user_id: str
@@ -41,9 +60,12 @@ class RunStatusResponse(BaseModel):
     budget_usd: float
     cost_usd: float
     pending_question: str | None = None
+    pending_question_key: str | None = None
     pending_approval_action: str | None = None
     pending_approval_cost_usd: float | None = None
     verdict: VerdictResponse | None = None
+    results: list[DiscoverResultItem] = Field(default_factory=list)
+    error: str | None = None
     created_at: datetime
     updated_at: datetime
 

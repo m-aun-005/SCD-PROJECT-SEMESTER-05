@@ -1,0 +1,10 @@
+# Prompt registry (M13). Every prompt change = new versioned file + bump here + re-run eval.
+# Each verdict records the bundle below in versions.prompts.
+bundle_version: "p2"
+active:
+  ideator: v1
+  skeptic: v1
+  scorer: v2
+history:
+  - { bundle: p1, ideator: v1, skeptic: v1, scorer: v1, note: "initial prompts" }
+  - { bundle: p2, ideator: v1, skeptic: v1, scorer: v2, note: "scorer may name a risk blocker and an existing duplicate product" }

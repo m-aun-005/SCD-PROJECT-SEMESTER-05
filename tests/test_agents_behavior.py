@@ -269,6 +269,7 @@ def test_m3_budget_gate_and_discover_end_to_end(tmp_path: Path) -> None:
             description="Local CI log triage tool for developers.",
             profile=_profile(),
             estimated_hours=40.0,
+            target_user="university teaching assistants",
             budget_usd=0.005,
             llm_client=ReplayLLMClient([]),
             traces_dir=str(tmp_path / "traces"),

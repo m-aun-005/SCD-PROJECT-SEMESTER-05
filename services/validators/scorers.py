@@ -36,6 +36,8 @@ class ValidationScoringOutput:
     scores: list[DimensionScoreSchema]
     telemetry: list[ScorerCallTelemetry] = field(default_factory=list)
     blocked_injections: int = 0
+    # Optional gate facts named by scorers (scorer@v2): {"blocker": ..., "duplicate_product": ...}
+    flags: dict[str, str] = field(default_factory=dict)
 
 
 def _load_rubric(dimension: DimensionName, rubrics_dir: str = "rubrics") -> dict[str, Any]:
@@ -94,7 +96,7 @@ def _try_m10_score(
     payload: dict[str, Any],
 ) -> dict[str, Any] | None:
     try:
-        with httpx.Client(timeout=2.0) as client:
+        with httpx.Client(timeout=get_settings().service_timeout_seconds) as client:
             resp = client.post(f"{m10_url.rstrip('/')}/score", json=payload)
             if resp.status_code == 200:
                 data = resp.json()
@@ -115,11 +117,11 @@ def _score_group(
     features: dict[str, Any],
     llm: LLMClient,
     use_m10: bool = False,
-) -> tuple[list[DimensionScoreSchema], ScorerCallTelemetry, int]:
+) -> tuple[list[DimensionScoreSchema], ScorerCallTelemetry, int, dict[str, str]]:
     settings = get_settings()
     rubrics = {d: _load_rubric(d, settings.rubrics_dir) for d in dimensions}
     sanitized_block, blocked_inj, valid_ids = sanitize_evidence_for_prompt(evidence)
-    system_prompt = load_prompt_template("scorer", "v1")
+    system_prompt = load_prompt_template("scorer")
 
     # External dimensions require real KB evidence; if none, abstain immediately without guessing
     requires_kb_evidence = any(
@@ -139,6 +141,7 @@ def _score_group(
             abstained,
             ScorerCallTelemetry(agent=agent_name, abstained=True, error="empty_evidence"),
             blocked_inj,
+            {},
         )
 
     rubric_text = "\n".join(
@@ -162,19 +165,32 @@ def _score_group(
     parsed: dict[str, Any] | None = None
     model_used = llm.model
 
-    if use_m10 and len(dimensions) == 1:
-        m10_res = _try_m10_score(
-            settings.scorer_service_url,
-            {
-                "dimension": dimensions[0].value,
-                "rubric_version": rubrics[dimensions[0]].get("rubric_version", "v1"),
-                "idea": f"{idea_title}: {idea_text}",
-                "evidence": [e.model_dump(mode="json") for e in evidence],
-            },
-        )
-        if m10_res is not None and "score" in m10_res:
-            parsed = {"scores": {dimensions[0].value: m10_res}}
-            model_used = str(m10_res.get("model", "scorer-lora"))
+    if use_m10:
+        # M9 -> M10: one POST /score per dimension; M10 itself falls back to the hosted model.
+        m10_scores: dict[str, Any] = {}
+        for dim in dimensions:
+            m10_res = _try_m10_score(
+                settings.scorer_service_url,
+                {
+                    "dimension": dim.value,
+                    "rubric_version": rubrics[dim].get("rubric_version", f"{dim.value}@v1"),
+                    "idea": (
+                        f"{idea_title}: {idea_text}\n"
+                        f"PROFILE: goal={profile.goal.value}, skills={profile.skills}, "
+                        f"available_hours={profile.total_available_hours}\n"
+                        f"FEATURES: {features}"
+                    )[:4000],
+                    "evidence": [e.model_dump(mode="json") for e in evidence],
+                },
+            )
+            if m10_res is None or "score" not in m10_res:
+                break
+            m10_scores[dim.value] = m10_res
+        if len(m10_scores) == len(dimensions):
+            parsed = {"scores": m10_scores}
+            model_used = ",".join(
+                sorted({str(v.get("model", "scorer-lora")) for v in m10_scores.values()})
+            )
 
     if parsed is None:
         try:
@@ -198,7 +214,7 @@ def _score_group(
                 )
                 for d in dimensions
             ]
-            return abstained, telemetry, blocked_inj
+            return abstained, telemetry, blocked_inj, {}
 
     telemetry.model = model_used
     if not isinstance(parsed, dict) or not isinstance(parsed.get("scores"), dict):
@@ -213,10 +229,11 @@ def _score_group(
             )
             for d in dimensions
         ]
-        return abstained, telemetry, blocked_inj
+        return abstained, telemetry, blocked_inj, {}
 
     raw_scores: dict[str, Any] = parsed["scores"]
     results: list[DimensionScoreSchema] = []
+    flags: dict[str, str] = {}
 
     for dim in dimensions:
         rubric_ver = str(rubrics[dim].get("rubric_version", f"{dim.value}@v1"))
@@ -264,8 +281,13 @@ def _score_group(
                 model=model_used,
             )
         )
+        # Gate facts are only trusted when the score that names them is evidence-backed.
+        for flag in ("blocker", "duplicate_product"):
+            val = entry.get(flag)
+            if isinstance(val, str) and val.strip() and val.strip().lower() != "null":
+                flags[flag] = val.strip()[:200]
 
-    return results, telemetry, blocked_inj
+    return results, telemetry, blocked_inj, flags
 
 
 def run_parallel_scorers(
@@ -276,11 +298,16 @@ def run_parallel_scorers(
     evidence: list[EvidenceItemSchema],
     estimated_hours: float,
     llm_client: LLMClient | None = None,
-    use_m10: bool = False,
+    use_m10: bool | None = None,
+    extra_features: dict[str, Any] | None = None,
 ) -> ValidationScoringOutput:
     """Execute the 4 M9 validation scorers in parallel covering all 6 dimensions."""
     llm = llm_client or LLMClient()
+    if use_m10 is None:
+        use_m10 = get_settings().use_scoring_model
     features = compute_evidence_features(evidence, profile, estimated_hours, idea_text)
+    if extra_features:
+        features.update(extra_features)
 
     groups: list[tuple[str, tuple[DimensionName, ...]]] = [
         ("demand_pain_scorer", (DimensionName.DEMAND_PAIN,)),
@@ -298,6 +325,7 @@ def run_parallel_scorers(
     all_scores: list[DimensionScoreSchema] = []
     all_telemetry: list[ScorerCallTelemetry] = []
     total_blocked = 0
+    all_flags: dict[str, str] = {}
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [
@@ -316,7 +344,8 @@ def run_parallel_scorers(
             for agent_name, dims in groups
         ]
         for fut in futures:
-            grp_scores, tel, blocked = fut.result()
+            grp_scores, tel, blocked, grp_flags = fut.result()
+            all_flags.update(grp_flags)
             all_scores.extend(grp_scores)
             all_telemetry.append(tel)
             total_blocked += blocked
@@ -328,4 +357,5 @@ def run_parallel_scorers(
         scores=all_scores,
         telemetry=all_telemetry,
         blocked_injections=total_blocked,
+        flags=all_flags,
     )

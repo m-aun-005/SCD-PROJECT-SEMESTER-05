@@ -87,12 +87,20 @@ def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
 
 
 def load_verdict_config(
-    path: str | Path = "config/verdict.yaml",
+    path: str | Path | None = None,
     overrides: dict[str, Any] | None = None,
 ) -> VerdictConfig:
-    """Load verdict rules from YAML ConfigMap and validate weight sums."""
+    """Load verdict rules and validate weight sums.
+
+    Without an explicit ``path`` the rules come from ``VERDICT_CONFIG_PATH``: on Kubernetes that is
+    the ``verdict-config`` ConfigMap mounted at /etc/verdict/verdict.yaml, locally
+    ``config/verdict.yaml``. The file is read on every call, so a ConfigMap change takes effect
+    without rebuilding the image.
+    """
+    from services.common.config import get_settings
+
     data = dict(DEFAULT_CONFIG_DICT)
-    file_path = Path(path)
+    file_path = Path(path if path is not None else get_settings().verdict_config_path)
     if file_path.exists():
         loaded = yaml.safe_load(file_path.read_text(encoding="utf-8")) or {}
         if isinstance(loaded, dict):

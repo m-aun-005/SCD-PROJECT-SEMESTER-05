@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         learning_rate=float(train_cfg["learning_rate"]),
         per_device_train_batch_size=int(train_cfg["per_device_train_batch_size"]),
         gradient_accumulation_steps=int(train_cfg["gradient_accumulation_steps"]),
-        warmup_ratio=float(train_cfg["warmup_ratio"]),
+        warmup_steps=10,
         eval_strategy=str(train_cfg["eval_strategy"]),
         save_strategy=str(train_cfg["save_strategy"]),
         fp16=bool(train_cfg["fp16"]),
@@ -91,11 +91,10 @@ def main(argv: list[str] | None = None) -> int:
 
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         train_dataset=dataset["train"],
         eval_dataset=dataset["validation"],
         peft_config=peft_config,
-        max_seq_length=int(train_cfg["max_seq_length"]),
         args=training_args,
     )
     trainer.train()

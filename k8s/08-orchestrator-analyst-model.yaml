@@ -1,0 +1,177 @@
+# M3 orchestrator, M7 analyst and the M10 model server (fine-tuned GGUF on CPU).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: idea-validator
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: orchestrator }
+  template:
+    metadata:
+      labels: { app: orchestrator }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: orchestrator
+          image: registry/orchestrator:abc1234
+          ports: [{ containerPort: 8002 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          volumeMounts:
+            - { name: traces, mountPath: /app/traces }
+            - { name: verdict-rules, mountPath: /etc/verdict, readOnly: true }
+          readinessProbe: { httpGet: { path: /ready, port: 8002 }, initialDelaySeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8002 }, initialDelaySeconds: 10 }
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+      volumes:
+        - name: traces
+          emptyDir: {}
+        - name: verdict-rules
+          configMap: { name: verdict-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestrator
+  namespace: idea-validator
+spec:
+  selector: { app: orchestrator }
+  ports: [{ port: 8002, targetPort: 8002 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyst
+  namespace: idea-validator
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: analyst }
+  template:
+    metadata:
+      labels: { app: analyst }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: analyst
+          image: registry/analyst:abc1234
+          ports: [{ containerPort: 8008 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          readinessProbe: { httpGet: { path: /ready, port: 8008 } }
+          livenessProbe: { httpGet: { path: /health, port: 8008 } }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analyst
+  namespace: idea-validator
+spec:
+  selector: { app: analyst }
+  ports: [{ port: 8008, targetPort: 8008 }]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-pvc
+  namespace: idea-validator
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 3Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-server
+  namespace: idea-validator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate  # single RWO volume holding the weights
+  selector:
+    matchLabels: { app: model-server }
+  template:
+    metadata:
+      labels: { app: model-server }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: model-server
+          image: registry/model_server:abc1234
+          ports: [{ containerPort: 8010 }]
+          env:
+            - { name: MODEL_PATH, value: /models/scorer-lora-q4_k_m.gguf }
+            - { name: MODEL_ALIAS, value: "scorer-lora@v1" }
+            - { name: N_THREADS, value: "2" }
+          volumeMounts:
+            - { name: models, mountPath: /models, readOnly: true }
+          # llama-cpp-python's server has no /health; /v1/models answers once the model is loaded
+          readinessProbe: { httpGet: { path: /v1/models, port: 8010 }, initialDelaySeconds: 20 }
+          livenessProbe: { tcpSocket: { port: 8010 }, initialDelaySeconds: 60, periodSeconds: 20 }
+          # Starting values for a 1.5B Q4_K_M model; re-set from `kubectl top pods` measurements
+          resources:
+            requests: { cpu: "1", memory: 1536Mi }
+            limits: { cpu: "2", memory: 2560Mi }
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: model-pvc }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-server
+  namespace: idea-validator
+spec:
+  selector: { app: model-server }
+  ports: [{ port: 8010, targetPort: 8010 }]
+---
+# One-off import of the fine-tuned GGUF (a GitHub release asset; weights are never in git).
+# Set MODEL_GGUF_URL in the app-config ConfigMap, then: kubectl apply -f this file.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-import
+  namespace: idea-validator
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels: { app: model-import, role: model-import }
+    spec:
+      restartPolicy: OnFailure
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
+      containers:
+        - name: import
+          image: curlimages/curl:8.10.1
+          env:
+            - name: MODEL_GGUF_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: MODEL_GGUF_URL } }
+          command: ["sh", "-c"]
+          args:
+            - >-
+              test -s /models/scorer-lora-q4_k_m.gguf && echo "model already present" && exit 0;
+              curl -fL --retry 3 -o /models/scorer-lora-q4_k_m.gguf.part "$MODEL_GGUF_URL" &&
+              mv /models/scorer-lora-q4_k_m.gguf.part /models/scorer-lora-q4_k_m.gguf &&
+              ls -lh /models
+          volumeMounts:
+            - { name: models, mountPath: /models }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: model-pvc }

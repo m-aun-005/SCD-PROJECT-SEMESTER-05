@@ -87,17 +87,19 @@ def compute_metrics_for_predictions(
 
 
 class HostedBackend:
-    def __init__(self, client: LLMClient, name: str) -> None:
+    def __init__(self, client: LLMClient, name: str, *, local: bool = False) -> None:
         self.client = client
         self.name = name
+        self.local = local  # self-hosted model: no per-call API cost
 
     def run(self, system_prompt: str, user_prompt: str) -> tuple[str, float, float]:
         t0 = time.perf_counter()
         resp = self.client.chat(
             system_prompt=system_prompt, user_prompt=user_prompt, json_mode=True
         )
-        ms = (time.perf_counter() - t0) * 1000
-        return resp.content, ms, resp.cost_usd
+        # Exclude time spent waiting out provider rate limits: it is not model latency
+        ms = (time.perf_counter() - t0) * 1000 - resp.rate_limit_wait_ms
+        return resp.content, max(ms, 0.0), 0.0 if self.local else resp.cost_usd
 
 
 def format_comparison_markdown(results: list[ModelEvalMetrics]) -> str:
@@ -134,11 +136,71 @@ def load_checked_rows(test_file: Path, *, require_checked: bool = True) -> list[
     return rows
 
 
+def _gold_and_pred(row: dict[str, Any], raw: str) -> tuple[float, float | None]:
+    gold = float(json.loads(str(row["messages"][2]["content"]))["score"])
+    parsed = extract_json_object(raw)
+    try:
+        pred = float(parsed["score"]) if parsed and "score" in parsed else None
+    except (TypeError, ValueError):
+        pred = None
+    return gold, pred
+
+
+def find_no_help_cases(
+    rows: list[dict[str, Any]],
+    base_outputs: list[str],
+    tuned_outputs: list[str],
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Examples where the fine-tuned model was worse than (or no better than a wrong) base."""
+    cases: list[dict[str, Any]] = []
+    for row, b_raw, t_raw in zip(rows, base_outputs, tuned_outputs, strict=True):
+        gold, b_pred = _gold_and_pred(row, b_raw)
+        _, t_pred = _gold_and_pred(row, t_raw)
+        b_err = abs(b_pred - gold) if b_pred is not None else 5.0
+        t_err = abs(t_pred - gold) if t_pred is not None else 5.0
+        if t_err >= b_err and t_err > 0.5:
+            cases.append(
+                {
+                    "system": row["messages"][0]["content"],
+                    "user": str(row["messages"][1]["content"])[:1500],
+                    "gold": row["messages"][2]["content"],
+                    "base_output": b_raw[:800],
+                    "finetuned_output": t_raw[:800],
+                    "base_abs_error": round(b_err, 2),
+                    "finetuned_abs_error": round(t_err, 2),
+                }
+            )
+    cases.sort(key=lambda c: c["finetuned_abs_error"] - c["base_abs_error"], reverse=True)
+    return cases[:limit]
+
+
+def _local_client(url: str, model: str) -> LLMClient:
+    """OpenAI-compatible local server (llama.cpp / llama-cpp-python), e.g. http://localhost:8010/v1"""
+    return LLMClient(
+        provider="local", model=model, api_key="local", base_url=url, max_retries=1,
+        timeout_seconds=300,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate hosted/local scorer on test JSONL.")
+    parser = argparse.ArgumentParser(
+        description="Evaluate base vs fine-tuned vs hosted scorers on hand-checked test JSONL."
+    )
     parser.add_argument("--test-file", default="jobs/finetune/data/test.jsonl")
     parser.add_argument("--out-dir", default="eval/finetune")
     parser.add_argument("--limit", type=int, default=60)
+    parser.add_argument("--base-url", default="", help="OpenAI-compatible URL serving the base")
+    parser.add_argument("--base-model", default="qwen2.5-1.5b-instruct-base")
+    parser.add_argument("--finetuned-url", default="", help="URL serving the fine-tuned model")
+    parser.add_argument("--finetuned-model", default="scorer-lora@v1")
+    parser.add_argument("--skip-hosted", action="store_true")
+    parser.add_argument(
+        "--reuse",
+        default="",
+        help="comma list of backends (base,fine_tuned) to take from the previous run in --out-dir "
+        "instead of re-running them (e.g. to redo only the hosted model)",
+    )
     args = parser.parse_args(argv)
 
     rows = load_checked_rows(Path(args.test_file))[: args.limit]
@@ -146,33 +208,84 @@ def main(argv: list[str] | None = None) -> int:
         print("No evaluation rows found.")
         return 1
 
-    hosted = HostedBackend(LLMClient(), name="hosted_llm")
-    outputs: list[str] = []
-    latencies: list[float] = []
-    costs: list[float] = []
-    for row in rows:
-        msgs = row["messages"]
-        txt, ms, cost = hosted.run(str(msgs[0]["content"]), str(msgs[1]["content"]))
-        outputs.append(txt)
-        latencies.append(ms)
-        costs.append(cost)
+    backends: list[HostedBackend] = []
+    if args.base_url:
+        backends.append(
+            HostedBackend(_local_client(args.base_url, args.base_model), "base", local=True)
+        )
+    if args.finetuned_url:
+        backends.append(
+            HostedBackend(
+                _local_client(args.finetuned_url, args.finetuned_model), "fine_tuned", local=True
+            )
+        )
+    if not args.skip_hosted:
+        backends.append(HostedBackend(LLMClient(), name="hosted_llm"))
+    if not backends and not args.reuse:
+        print("Nothing to evaluate: pass --base-url/--finetuned-url or drop --skip-hosted.")
+        return 1
 
-    metrics = compute_metrics_for_predictions(
-        model_name=hosted.name,
-        rows=rows,
-        raw_outputs=outputs,
-        latencies_ms=latencies,
-        costs_usd=costs,
-    )
+    results: list[ModelEvalMetrics] = []
+    raw_by_backend: dict[str, list[str]] = {}
     out_dir = Path(args.out_dir)
+    reuse = {b.strip() for b in args.reuse.split(",") if b.strip()}
+    if reuse:
+        prev_metrics = {
+            m["model_name"]: m
+            for m in json.loads((out_dir / "comparison.json").read_text(encoding="utf-8"))
+        }
+        prev_raw = json.loads((out_dir / "raw_outputs.json").read_text(encoding="utf-8"))
+        for name in sorted(reuse, key=lambda n: ["base", "fine_tuned", "hosted_llm"].index(n)):
+            if len(prev_raw.get(name, [])) != len(rows):
+                print(f"Cannot reuse '{name}': previous run has a different number of rows.")
+                return 1
+            results.append(ModelEvalMetrics(**prev_metrics[name]))
+            raw_by_backend[name] = prev_raw[name]
+        backends = [b for b in backends if b.name not in reuse]
+
+    for backend in backends:
+        outputs: list[str] = []
+        latencies: list[float] = []
+        costs: list[float] = []
+        for row in rows:
+            msgs = row["messages"]
+            try:
+                txt, ms, cost = backend.run(str(msgs[0]["content"]), str(msgs[1]["content"]))
+            except Exception as exc:  # count as invalid output, keep evaluating
+                txt, ms, cost = f"ERROR: {exc}", 0.0, 0.0
+            outputs.append(txt)
+            latencies.append(ms)
+            costs.append(cost)
+        raw_by_backend[backend.name] = outputs
+        results.append(
+            compute_metrics_for_predictions(
+                model_name=backend.name,
+                rows=rows,
+                raw_outputs=outputs,
+                latencies_ms=latencies,
+                costs_usd=costs,
+            )
+        )
+
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "comparison.json").write_text(
-        json.dumps([asdict(metrics)], indent=2), encoding="utf-8"
+        json.dumps([asdict(m) for m in results], indent=2), encoding="utf-8"
     )
-    (out_dir / "comparison.md").write_text(
-        format_comparison_markdown([metrics]), encoding="utf-8"
+    (out_dir / "raw_outputs.json").write_text(
+        json.dumps(raw_by_backend, indent=2), encoding="utf-8"
     )
-    print(format_comparison_markdown([metrics]))
+    report = format_comparison_markdown(results)
+    if "base" in raw_by_backend and "fine_tuned" in raw_by_backend:
+        no_help = find_no_help_cases(rows, raw_by_backend["base"], raw_by_backend["fine_tuned"])
+        (out_dir / "no_help_examples.json").write_text(
+            json.dumps(no_help, indent=2), encoding="utf-8"
+        )
+        report += (
+            f"\n{len(no_help)} example(s) where fine-tuning did not help are in "
+            "`no_help_examples.json` (pick one for the report).\n"
+        )
+    (out_dir / "comparison.md").write_text(report, encoding="utf-8")
+    print(report)
     return 0
 
 

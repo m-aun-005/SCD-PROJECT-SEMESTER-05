@@ -62,14 +62,66 @@ def test_m13_trace_replay_drift_dashboard_and_metrics(
     get_settings.cache_clear()
 
 
-def test_verdict_tuning_before_and_after_confusion_matrix() -> None:
-    data = json.loads(Path("eval/verdict/labelled_ideas.json").read_text(encoding="utf-8"))
-    cases = data["cases"]
+def _base_case(idea_id: str, verdict: str, split: str = "tune", **over: object) -> dict:
+    case: dict = {
+        "idea_id": idea_id, "human_verdict": verdict, "goal": "portfolio",
+        "n_sources": 5, "n_platforms": 2, "estimated_hours": 60, "available_hours": 120,
+        "scores": {"demand_pain": 3.5, "competition": 3.5, "differentiation": 3.5,
+                   "feasibility": 3.5, "risk": 3.5, "learning": 3.5},
+        "split": split,
+    }
+    case.update(over)
+    return case
 
-    before = evaluate_labelled_set(cases, t_go=70.0, t_no=50.0, floor=1.5)
-    after = evaluate_labelled_set(cases, t_go=73.0, t_no=52.0, floor=1.7)
 
-    assert before["go_on_nogo_errors"] == 0
-    assert after["go_on_nogo_errors"] == 0
-    assert after["agreement"] >= before["agreement"]
-    assert after["agreement"] >= 0.90
+def test_fast_tuning_path_matches_the_real_engine() -> None:
+    """Every case in the labelled file, at several thresholds: same verdict as compute_verdict."""
+    import dataclasses
+
+    from eval.verdict.tune_and_eval import engine_verdicts, fast_verdicts
+    from services.verdict.config_loader import load_verdict_config
+
+    raw = Path("eval/verdict/labelled_ideas.json").read_text(encoding="utf-8")
+    cases = json.loads(raw)["cases"]
+    base = load_verdict_config()
+    for t_go, t_no, floor in [(70, 50, 1.5), (73, 52, 1.7), (65, 45, 2.0)]:
+        cfg = dataclasses.replace(base, t_go=t_go, t_no=t_no, floor=floor)
+        assert fast_verdicts(cases, cfg) == engine_verdicts(cases, cfg)
+
+
+def test_tuning_skips_unlabelled_and_reports_confusion() -> None:
+    cases = [
+        _base_case("a", "GO", scores={d: 4.5 for d in ["demand_pain", "competition",
+                   "differentiation", "feasibility", "risk", "learning"]}),
+        _base_case("b", "NO-GO", scores={d: 1.8 for d in ["demand_pain", "competition",
+                   "differentiation", "feasibility", "risk", "learning"]}),
+        _base_case("c", "INSUFFICIENT_EVIDENCE", n_sources=1, n_platforms=1),
+        _base_case("d", ""),  # not labelled yet
+    ]
+    res = evaluate_labelled_set(cases, t_go=70.0, t_no=50.0, floor=1.5)
+    assert res["total"] == 3
+    assert res["agreement"] == 1.0
+    assert res["go_on_nogo_errors"] == 0
+    assert res["confusion_matrix"]["GO"] == {"GO": 1}
+
+
+def test_threshold_search_and_inter_rater() -> None:
+    from eval.verdict.tune_and_eval import inter_rater, search_thresholds
+    from services.verdict.config_loader import load_verdict_config
+
+    # Humans call ~72 a PIVOT and ~76 a GO: the search should raise T_go above 72
+    low = {d: 3.6 for d in ["demand_pain", "competition", "differentiation",
+                            "feasibility", "risk", "learning"]}
+    high = {d: 3.8 for d in low}
+    cases = [_base_case("p", "PIVOT", scores=low), _base_case("g", "GO", scores=high)]
+    tuned = search_thresholds(cases, load_verdict_config())
+    assert 72.0 < tuned.t_go <= 76.0
+
+    rated = [
+        {"idea_id": "x", "member_1_verdict": "GO", "member_2_verdict": "GO"},
+        {"idea_id": "y", "member_1_verdict": "GO", "member_2_verdict": "PIVOT"},
+        {"idea_id": "z", "member_1_verdict": "", "member_2_verdict": "GO"},
+    ]
+    ir = inter_rater(rated)
+    assert ir["pairs"] == 2 and ir["raw_agreement"] == 0.5
+    assert ir["disagreements"] == [{"idea_id": "y", "member_1": "GO", "member_2": "PIVOT"}]

@@ -35,4 +35,9 @@ services/ui/dist/
 *.gguf
 *.safetensors
 *.bin
-models/
+*.zip
+/models/
+
+# Cluster credentials and rendered manifests (never commit)
+*kubeconfig*
+rendered/

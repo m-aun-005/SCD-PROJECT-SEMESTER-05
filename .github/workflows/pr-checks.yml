@@ -1,0 +1,56 @@
+name: pr-checks
+
+on:
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy services jobs eval
+      - run: pytest -q
+      - run: pytest eval/retrieval -q   # retrieval quality gate
+      - run: python -m eval.behaviour.run_behaviour_eval --out eval/results/behaviour.json
+
+  docker-build-and-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, verdict, tools, kb, analyst, scorer, critic, agentops, orchestrator, scouts, model_server]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -f services/${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: "${{ matrix.service }}:${{ github.sha }}"
+          exit-code: "1"
+          severity: "CRITICAL"
+
+  k8s-manifest-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Validate Kubernetes YAML manifests
+        run: |
+          python -c "
+          import glob, yaml
+          for path in sorted(glob.glob('k8s/*.yaml')):
+              with open(path) as f:
+                  docs = list(yaml.safe_load_all(f))
+              assert all(isinstance(d, dict) and 'kind' in d for d in docs if d), path
+              print('Validated:', path)
+          "

@@ -19,12 +19,13 @@ class RunRepository:
         workflow_type: str,
         budget_usd: float,
         payload: dict[str, Any],
+        status: str = "running",
     ) -> Run:
         run = Run(
             user_id=user_id,
             idea_id=idea_id,
             workflow_type=workflow_type,
-            status="running",
+            status=status,
             current_step="intake",
             budget_usd=budget_usd,
             cost_usd=0.0,
@@ -104,6 +105,26 @@ class RunRepository:
         self.db.commit()
         self.db.refresh(run)
         return run
+
+    def update_payload(self, run: Run, updates: dict[str, Any]) -> Run:
+        """Merge keys into run.payload (JSON column: reassign so the change is persisted)."""
+        payload = dict(run.payload or {})
+        payload.update(updates)
+        run.payload = payload
+        self.db.add(run)
+        self.db.commit()
+        self.db.refresh(run)
+        return run
+
+    def set_cost(self, run: Run, cost_usd: float) -> None:
+        run.cost_usd = round(cost_usd, 6)
+        if run.trace_index is not None:
+            run.trace_index.cost_usd = run.cost_usd
+        self.db.add(run)
+        self.db.commit()
+
+    def get_run(self, run_id: str) -> Run | None:
+        return self.db.get(Run, run_id)
 
     def record_approval(
         self,
