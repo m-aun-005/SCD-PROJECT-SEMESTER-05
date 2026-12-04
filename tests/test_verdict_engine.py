@@ -450,3 +450,30 @@ def test_low_mean_dimension_confidence_abstains() -> None:
     assert abs(res.confidence - 0.615) < 1e-4
     assert res.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
     assert compute_verdict(req, config=spec_config()).verdict == VerdictLabel.GO
+
+
+def test_abstained_scorer_abstains_instead_of_floor_pivot() -> None:
+    """A failed or abstained scorer (score 0, no evidence) is unknown, not weak: no floor PIVOT."""
+    values = {d: 4.5 for d in DimensionName}
+    values[DimensionName.COMPETITION] = 0.0
+    confs = {d: 0.85 for d in DimensionName}
+    confs[DimensionName.COMPETITION] = 0.0
+    scores = [
+        s.model_copy(update={"evidence_ids": []}) if s.dimension == DimensionName.COMPETITION else s
+        for s in _make_scores(values, confs)
+    ]
+    req = VerdictRequest(
+        idea_id="idea_abstained",
+        goal=GoalType.PORTFOLIO,
+        scores=scores,
+        gate_inputs=_default_gates(),
+    )
+    for cfg in (spec_config(), load_verdict_config()):
+        res = compute_verdict(req, config=cfg)
+        assert res.confidence >= cfg.min_confidence
+        assert res.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+        assert "competition" in res.summary_reason
+    # The same low score backed by evidence is a real weakness: floor rule -> PIVOT
+    backed = _make_scores(values, {d: 0.85 for d in DimensionName})
+    res_backed = compute_verdict(req.model_copy(update={"scores": backed}), config=spec_config())
+    assert res_backed.verdict == VerdictLabel.PIVOT

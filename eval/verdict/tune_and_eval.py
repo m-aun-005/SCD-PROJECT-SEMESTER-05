@@ -29,6 +29,7 @@ from typing import Any
 from services.common.schemas.profile import GoalType
 from services.common.schemas.verdict import (
     ALL_DIMENSIONS,
+    FIRST_FIVE_DIMENSIONS,
     DimensionScoreSchema,
     GateInputs,
     VerdictLabel,
@@ -39,6 +40,7 @@ from services.verdict.engine import (
     _apply_challenges,
     _classify_score,
     _evaluate_gates,
+    _is_abstained,
     _overall_confidence,
     _weighted_score,
     compute_verdict,
@@ -125,7 +127,9 @@ def _prepare(case: dict[str, Any], cfg: VerdictConfig) -> _Prepared:
     confidence = _overall_confidence(adjusted, req.gate_inputs.n_sources)
     mean_dim_conf = round(sum(s.confidence for s in adjusted) / len(adjusted), 4)
     low_confidence = (
-        confidence < cfg.min_confidence or mean_dim_conf < cfg.min_mean_dimension_confidence
+        confidence < cfg.min_confidence
+        or mean_dim_conf < cfg.min_mean_dimension_confidence
+        or any(_is_abstained(score_map[d], cfg) for d in FIRST_FIVE_DIMENSIONS)
     )
     if fixed is None and low_confidence:
         fixed = VerdictLabel.INSUFFICIENT_EVIDENCE.value

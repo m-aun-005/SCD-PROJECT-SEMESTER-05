@@ -31,3 +31,20 @@
   - Claude Code found the two rule gaps from the holdout errors, implemented them and ran the search.
   - Claude Code found and fixed a bug in its first version, where an abstained Risk scorer caused NO-GO.
   - We reviewed the rules against the rubric and accepted them.
+
+## Update (same day): abstained scorers do not breach the floor
+
+The first live run (`docs/evidence/logs/E2E00_summary.md`) showed a third gap. When a scorer
+call fails, for example on a provider rate limit, or the scorer cites no evidence, it abstains
+with score 0 and confidence 0. The floor rule then read that 0 as a real weakness and turned a GO
+into PIVOT ("competition 0.00 is below floor").
+
+The engine now treats a first-five dimension with no evidence ids and confidence below
+`min_confidence` as unknown. Such a dimension gives INSUFFICIENT_EVIDENCE naming it, never a floor
+PIVOT. This follows the same principle as the abstained-risk case above.
+
+The rule applies in the spec defaults too, because it only changes cases the spec does not
+describe (a dimension with no score). The labelled-set results are unchanged:
+
+- tune 95.8%;
+- holdout 83.3%.
