@@ -24,8 +24,9 @@ def main(argv: list[str] | None = None) -> int:
     # Heavy ML libraries imported lazily so local 8GB laptop never requires GPU packages
     try:
         import torch
+        import transformers
         from datasets import load_dataset
-        from peft import LoraConfig, prepare_model_for_kbit_training
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
         from transformers import (
             AutoModelForCausalLM,
             AutoTokenizer,
@@ -45,19 +46,27 @@ def main(argv: list[str] | None = None) -> int:
     lora_cfg = cfg["lora"]
     train_cfg = cfg["training"]
 
-    bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
-    )
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
+    # Precision: bf16 only on GPUs that really support it (A100/L4/H100); T4 and P100 use fp16.
+    use_bf16 = bool(train_cfg.get("bf16", False)) and torch.cuda.is_bf16_supported()
+    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=compute_dtype,
+    )
+    # Load non-quantised weights in the same dtype as the mixed-precision mode. Newer transformers
+    # default to bfloat16, which breaks the fp16 gradient scaler ("not implemented for BFloat16").
+    major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+    dtype_kw = "dtype" if (major, minor) >= (4, 56) else "torch_dtype"
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         quantization_config=bnb_config,
         device_map="auto",
+        **{dtype_kw: compute_dtype},
     )
     model = prepare_model_for_kbit_training(model)
 
@@ -69,6 +78,12 @@ def main(argv: list[str] | None = None) -> int:
         bias="none",
         task_type="CAUSAL_LM",
     )
+    model = get_peft_model(model, peft_config)
+    # Standard QLoRA: trainable LoRA weights stay in float32 so the gradient scaler can unscale them
+    for param in model.parameters():
+        if param.requires_grad:
+            param.data = param.data.float()
+    model.print_trainable_parameters()
 
     dataset = load_dataset(
         "json",
@@ -81,10 +96,11 @@ def main(argv: list[str] | None = None) -> int:
         learning_rate=float(train_cfg["learning_rate"]),
         per_device_train_batch_size=int(train_cfg["per_device_train_batch_size"]),
         gradient_accumulation_steps=int(train_cfg["gradient_accumulation_steps"]),
-        warmup_steps=10,
+        warmup_steps=int(train_cfg.get("warmup_steps", 10)),
         eval_strategy=str(train_cfg["eval_strategy"]),
         save_strategy=str(train_cfg["save_strategy"]),
-        fp16=bool(train_cfg["fp16"]),
+        fp16=not use_bf16,
+        bf16=use_bf16,
         logging_steps=10,
         seed=int(cfg.get("seed", 42)),
     )
@@ -94,7 +110,6 @@ def main(argv: list[str] | None = None) -> int:
         processing_class=tokenizer,
         train_dataset=dataset["train"],
         eval_dataset=dataset["validation"],
-        peft_config=peft_config,
         args=training_args,
     )
     trainer.train()

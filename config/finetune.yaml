@@ -14,7 +14,7 @@ training:
   learning_rate: 0.0002
   per_device_train_batch_size: 4
   gradient_accumulation_steps: 4
-  warmup_ratio: 0.05
+  warmup_steps: 10  # transformers removed warmup_ratio; ~5% of the ~60 optimiser steps
   max_seq_length: 1024
   eval_strategy: "epoch"
   save_strategy: "epoch"
