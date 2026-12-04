@@ -141,7 +141,7 @@ class LLMClient:
         timeout_seconds: int | None = None,
         max_retries: int | None = None,
         http_client: httpx.Client | None = None,
-        max_rate_limit_wait_s: float = 60.0,
+        max_rate_limit_wait_s: float | None = None,
     ) -> None:
         s = get_settings()
         self.provider = provider or s.llm_provider
@@ -158,7 +158,11 @@ class LLMClient:
         self.timeout_seconds = timeout_seconds or s.llm_timeout_seconds
         self.max_retries = max_retries if max_retries is not None else s.llm_max_retries
         # Total time one chat() may spend waiting on 429s (does not use up normal retries)
-        self.max_rate_limit_wait_s = max_rate_limit_wait_s
+        self.max_rate_limit_wait_s = (
+            max_rate_limit_wait_s
+            if max_rate_limit_wait_s is not None
+            else s.llm_max_rate_limit_wait_s
+        )
         self._http_client = http_client
 
     def _call_endpoint(

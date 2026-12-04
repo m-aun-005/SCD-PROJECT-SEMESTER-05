@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_timeout_seconds: int = 30
     llm_max_retries: int = 2
+    # Seconds one LLM call may wait out HTTP 429s (Groq free tier: 8,000 tokens/min shared by
+    # the four parallel scorers)
+    llm_max_rate_limit_wait_s: float = 180.0
 
     # Config & rubrics
     verdict_config_path: str = "config/verdict.yaml"
