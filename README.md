@@ -10,6 +10,11 @@ An interactive multi-agent decision-support system for evaluating student softwa
 
 - **Agents end to end (M3–M13)**: Discover and Validate run as resumable state machines (`services/orchestrator/`), with live progress (`GET /runs/{id}/events`), clarifying questions (`POST /runs/{id}/answer`), budget approvals (`POST /runs/{id}/approve`), challenge and what-if re-scoring. Set `LLM_API_KEY` (any OpenAI-compatible provider) for live agents; without a model, agent runs fail clearly instead of guessing, and the manual-scores path of `/validate` still works.
 
+## Team guides
+
+- Member 2 (Taaha Urfan) starts with [`docs/START-HERE-taaha.md`](docs/START-HERE-taaha.md): order of work, rules, and links to the
+  [deployment guide](docs/deployment-guide.md) and the [frontend handoff](docs/frontend-handoff.md).
+
 ## Deploying to Kubernetes
 
 Step-by-step guide (tools, cluster, Jenkins, evidence): [`docs/deployment-guide.md`](docs/deployment-guide.md).

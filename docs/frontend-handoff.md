@@ -67,16 +67,31 @@ field errors from `details.errors`; `429` → rate limited (`Retry-After` header
 
 Follow the README quick start (Python 3.12 venv, `pip install -r requirements-dev.txt`), then:
 
+Create `.env` once (it is git-ignored; never commit it):
+
 ```bash
-export DATABASE_URL="sqlite:///./local_dev.db"
-alembic upgrade head
+cp .env.example .env
+```
+
+In `.env` set `DATABASE_URL=sqlite:///./local_dev.db`, `SERVICE_MODE=inprocess`,
+`LLM_PROVIDER=groq`, `LLM_BASE_URL=https://api.groq.com/openai/v1`,
+`LLM_MODEL=openai/gpt-oss-120b` and `LLM_API_KEY=<your own Groq key>`. Then, once:
+
+```bash
+alembic upgrade head && python -m jobs.ingestion.snapshot_kb load
+```
+
+This creates `local_dev.db` and loads the knowledge base (2,057 cards) from the snapshot in the
+repo — no files are needed from anyone. Start the API (every time):
+
+```bash
 uvicorn services.gateway.app:app --reload --port 8000
 ```
 
-- `local_dev.db` (with the 2,057 knowledge-base cards) is git-ignored; ask Member 1 for a copy,
-  otherwise you get an empty knowledge base.
-- Agent runs need an `LLM_API_KEY` in `.env` (never commit it). Without one they end as `failed`
-  with a clear message.
+Check: `http://localhost:8000/health`, then `http://localhost:8000/docs`.
+
+- Agent runs (Discover, Validate without scores) need the `LLM_API_KEY`. Without one they end as
+  `failed` with a clear message. Groq's free tier has a daily token limit, so test with a few runs.
 - **Building without a model:** `POST /validate` also accepts all six `scores` plus `n_sources`,
   `n_platforms`, `estimated_hours` — the verdict engine runs instantly with no model, which is
   ideal for developing the verdict card, challenge, what-if and compare screens.
