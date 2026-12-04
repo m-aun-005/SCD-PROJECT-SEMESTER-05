@@ -1,0 +1,27 @@
+# Nightly evaluation (Jenkins applies this on its TimerTrigger run; not part of a normal deploy).
+# Retrieval quality + verdict agreement + agent behaviour vs eval/baseline.json.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eval-job
+  namespace: idea-validator
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: eval
+          image: registry/orchestrator:abc1234
+          # Retrieval quality + verdict agreement (live ConfigMap thresholds) + agent behaviour,
+          # compared with eval/baseline.json; exits non-zero on any regression.
+          command: ["python", "-m", "eval.run_nightly", "--out-dir", "eval/results"]
+          envFrom:
+            - configMapRef: { name: app-config }
+          volumeMounts:
+            - { name: verdict-rules, mountPath: /etc/verdict, readOnly: true }
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+      volumes:
+        - name: verdict-rules
+          configMap: { name: verdict-config }
