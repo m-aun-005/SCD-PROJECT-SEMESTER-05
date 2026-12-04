@@ -1,6 +1,6 @@
 # Idea Generator with Go / No-Go (CS4032)
 
-An interactive multi-agent decision-support system for evaluating student software, startup, portfolio, and course project ideas.
+An interactive multi-agent system that helps students choose a project: **Discover** proposes ideas that fit their profile, and **Validate** returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with the evidence behind it.
 
 ## Current Implemented Foundation
 - **Documentation**: `docs/requirements-matrix.md`, `docs/project-understanding.md`, `docs/architecture.md`, `docs/development-roadmap.md`
