@@ -2,6 +2,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from eval.retrieval.evaluate import load_benchmark_records
 from fastapi.testclient import TestClient
 from jobs.finetune.build_dataset import build_dataset_from_db, split_by_idea
@@ -171,7 +172,12 @@ def test_m10_scorer_retries_and_falls_back_to_hosted() -> None:
     assert res_local.score == 3.5
 
 
-def test_m10_scorer_http_health_ready() -> None:
+def test_m10_scorer_http_health_ready(monkeypatch: pytest.MonkeyPatch) -> None:
     client = TestClient(scorer_app)
     assert client.get("/health").status_code == 200
+    # No local model and no hosted key: the scorer cannot score, so it must not be ready
+    monkeypatch.delenv("M10_MODEL_URL", raising=False)
+    assert client.get("/ready").status_code == 503
+    # A configured local model (M10) makes it ready
+    monkeypatch.setenv("M10_MODEL_URL", "http://model-server:8010/v1")
     assert client.get("/ready").status_code == 200
