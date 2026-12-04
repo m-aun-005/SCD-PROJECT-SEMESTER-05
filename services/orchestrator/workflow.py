@@ -59,6 +59,7 @@ _EST_SCORER_TOKENS = 4 * 2500
 _EST_CHALLENGE_TOKENS = 2500
 _EST_DISCOVER_TOKENS = 6000
 _EVIDENCE_TOP_K = 8
+_MAX_SEED_EVIDENCE = 6  # gap evidence a Discover idea brings into its validation
 
 
 @dataclass
@@ -309,6 +310,7 @@ def _validate(
     cached_hits: list[KBHit] | None,
     allow_clarify: bool,
     run_challenge: bool,
+    seed_hits: list[KBHit] | None = None,
 ) -> OrchestratorResult:
     budget = tracer.budget
 
@@ -346,6 +348,11 @@ def _validate(
             return _pause_for_approval(tracer, ACTION_EVIDENCE, 0.0, reason)
         t0 = time.perf_counter()
         hits = clients.search_kb(f"{clean_title} {clean_desc}", top_k=_EVIDENCE_TOP_K)
+        if seed_hits:
+            # Discover: the cards the idea was built from come first, then the fresh search
+            seen = {h.evidence.evidence_id for h in seed_hits}
+            hits = list(seed_hits) + [h for h in hits if h.evidence.evidence_id not in seen]
+            hits = hits[: _EVIDENCE_TOP_K + len(seed_hits)]
         n_cards = len({h.evidence.card_id for h in hits})
         n_platforms = len({h.evidence.source for h in hits})
         tracer.record(
@@ -685,6 +692,8 @@ def run_discover_workflow(
     validated: list[tuple[ProposedIdea, VerdictResponse]] = []
     gate_inputs_by_id: dict[str, GateInputs] = {}
     for idx, idea in enumerate(debate.survivors):
+        # Validate each idea on the gap evidence it was built from, not only a title search
+        idea_seed = svc.evidence_hits(idea.gap_evidence_ids[:_MAX_SEED_EVIDENCE])
         tracer.emit("orchestrator", "validate", f"Validating survivor {idx + 1}: {idea.title}")
         sub = _validate(
             db=db,
@@ -703,6 +712,7 @@ def run_discover_workflow(
             cached_hits=None,
             allow_clarify=False,
             run_challenge=run_challenge,
+            seed_hits=idea_seed,
         )
         if sub.verdict is not None:
             validated.append((idea, sub.verdict))

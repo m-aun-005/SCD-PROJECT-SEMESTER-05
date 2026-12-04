@@ -153,6 +153,42 @@ class ServiceClients:
             for h in hybrid_search(self.db, query=query, top_k=top_k, niche=niche)
         ]
 
+    def evidence_hits(self, ids: list[str]) -> list[KBHit]:
+        """Load evidence chunks by id (shared Postgres), in the order given; unknown ids skipped."""
+        wanted = [i for i in dict.fromkeys(ids) if i and not i.startswith("profile#")]
+        if not wanted or self.db is None:
+            return []
+        from datetime import UTC, datetime
+
+        from sqlalchemy.orm import selectinload
+
+        rows = self.db.scalars(
+            select(EvidenceChunk)
+            .options(selectinload(EvidenceChunk.card))
+            .where(EvidenceChunk.id.in_(wanted))
+        ).all()
+        by_id = {row.id: row for row in rows if row.card is not None}
+        now = datetime.now(UTC)
+        return [
+            KBHit(
+                evidence=EvidenceItemSchema(
+                    evidence_id=chunk.id,
+                    card_id=chunk.card.id,
+                    quote=chunk.text,
+                    source=chunk.card.source,
+                    url=chunk.card.url,
+                    retrieved_at=now,
+                ),
+                score=0.0,
+                card_name=chunk.card.name,
+                niche_tags=list(chunk.card.niche_tags or []),
+                published_at=chunk.card.published_at,
+                card_summary=chunk.card.summary or "",
+                card_customer=chunk.card.customer or "",
+            )
+            for chunk in (by_id[i] for i in wanted if i in by_id)
+        ]
+
     def existing_evidence_ids(self, ids: list[str]) -> set[str]:
         """Which of these evidence ids really exist in the knowledge base (shared Postgres)."""
         wanted = [i for i in ids if i and not i.startswith("profile#")]
