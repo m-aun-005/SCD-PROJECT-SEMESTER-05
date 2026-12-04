@@ -37,3 +37,7 @@ services/ui/dist/
 *.bin
 *.zip
 models/
+
+# Cluster credentials and rendered manifests (never commit)
+*kubeconfig*
+rendered/
