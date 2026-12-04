@@ -1,0 +1,10 @@
+# RL01_rollout
+# date:   2026-12-05 00:46:29 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl rollout status deploy/ui -n idea-validator --timeout=120s
+
+Waiting for deployment "ui" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ui" rollout to finish: 1 old replicas are pending termination...
+deployment "ui" successfully rolled out
+
+# exit code: 0

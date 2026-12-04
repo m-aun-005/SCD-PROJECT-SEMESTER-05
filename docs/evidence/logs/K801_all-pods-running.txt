@@ -1,0 +1,28 @@
+# K801_all-pods-running
+# date:   2026-12-05 00:51:12 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl get pods -n idea-validator -o wide
+
+NAME                            READY   STATUS      RESTARTS   AGE     IP              NODE                     NOMINATED NODE   READINESS GATES
+agentops-5947cfd4cf-bc4vn       1/1     Running     0          10m     192.168.26.31   scd-demo-control-plane   <none>           <none>
+analyst-d79d54596-s87zj         1/1     Running     0          10m     192.168.26.30   scd-demo-control-plane   <none>           <none>
+critic-55777dfb8d-bq4qh         1/1     Running     0          10m     192.168.26.28   scd-demo-control-plane   <none>           <none>
+db-migrate-sk2z6                0/1     Completed   0          11m     192.168.26.18   scd-demo-control-plane   <none>           <none>
+gateway-78bbfbf66d-chp4m        1/1     Running     0          7m55s   192.168.26.32   scd-demo-control-plane   <none>           <none>
+gateway-78bbfbf66d-fkq5l        1/1     Running     0          10m     192.168.26.20   scd-demo-control-plane   <none>           <none>
+gateway-78bbfbf66d-pd8vk        1/1     Running     0          10m     192.168.26.21   scd-demo-control-plane   <none>           <none>
+kb-6df6bd64dc-nxcb4             1/1     Running     0          10m     192.168.26.25   scd-demo-control-plane   <none>           <none>
+kb-seed-dr84w                   0/1     Completed   1          11m     192.168.26.19   scd-demo-control-plane   <none>           <none>
+model-import-gclvj              0/1     Completed   0          12m     192.168.26.16   scd-demo-control-plane   <none>           <none>
+model-server-666b45b644-2tpms   1/1     Running     0          26s     192.168.26.39   scd-demo-control-plane   <none>           <none>
+orchestrator-bd4676b69-7jfjd    1/1     Running     0          10m     192.168.26.27   scd-demo-control-plane   <none>           <none>
+postgres-0                      1/1     Running     0          13m     192.168.26.14   scd-demo-control-plane   <none>           <none>
+qdrant-0                        1/1     Running     0          13m     192.168.26.13   scd-demo-control-plane   <none>           <none>
+redis-8597bd8d85-ktztt          1/1     Running     0          13m     192.168.26.2    scd-demo-control-plane   <none>           <none>
+scorer-6889bcff5-dgqds          1/1     Running     0          10m     192.168.26.26   scd-demo-control-plane   <none>           <none>
+tools-7886d7f8f-kdhn4           1/1     Running     0          10m     192.168.26.24   scd-demo-control-plane   <none>           <none>
+ui-7b584d7c68-q9whm             1/1     Running     0          4m44s   192.168.26.35   scd-demo-control-plane   <none>           <none>
+verdict-65c5b7db78-gxjps        1/1     Running     0          10m     192.168.26.23   scd-demo-control-plane   <none>           <none>
+verdict-65c5b7db78-kdjpr        1/1     Running     0          10m     192.168.26.22   scd-demo-control-plane   <none>           <none>
+
+# exit code: 0

@@ -1,0 +1,13 @@
+# NP01_networkpolicy-test
+# date:   2026-12-05 00:40:53 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    ./scripts/test_networkpolicy.sh
+
+--- from gateway: expected BLOCKED
+BLOCKED: URLError <urlopen error timed out>
+PASS
+--- from tools: expected REACHED
+REACHED https://example.com
+PASS
+
+# exit code: 0

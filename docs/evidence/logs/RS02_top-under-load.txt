@@ -1,0 +1,24 @@
+# RS02_top-under-load
+# date:   2026-12-05 00:43:10 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl top pods -n idea-validator
+
+NAME                           CPU(cores)   MEMORY(bytes)   
+agentops-5947cfd4cf-bc4vn      5m           71Mi            
+analyst-d79d54596-s87zj        4m           69Mi            
+critic-55777dfb8d-bq4qh        3m           47Mi            
+gateway-78bbfbf66d-fkq5l       15m          97Mi            
+gateway-78bbfbf66d-pd8vk       101m         84Mi            
+kb-6df6bd64dc-nxcb4            3m           73Mi            
+model-import-gclvj             40m          9Mi             
+orchestrator-bd4676b69-7jfjd   5m           80Mi            
+postgres-0                     8m           51Mi            
+qdrant-0                       1m           13Mi            
+redis-8597bd8d85-ktztt         15m          13Mi            
+scorer-6889bcff5-dgqds         3m           49Mi            
+tools-7886d7f8f-kdhn4          4m           50Mi            
+ui-698d45788d-pfbp5            4m           8Mi             
+verdict-65c5b7db78-gxjps       6m           48Mi            
+verdict-65c5b7db78-kdjpr       7m           50Mi            
+
+# exit code: 0

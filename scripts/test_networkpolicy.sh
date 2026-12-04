@@ -4,15 +4,39 @@ set -uo pipefail
 NS="${1:-idea-validator}"
 URL="${URL:-https://example.com}"
 probe() {
-  kubectl exec -n "$NS" "deploy/$1" -- python -c "
-import urllib.request, sys
+  kubectl exec -n "$NS" "deploy/$1" -- python -c '
+import sys
+import urllib.error
+import urllib.request
+
+url = sys.argv[1]
 try:
-    urllib.request.urlopen('$URL', timeout=5); print('REACHED $URL'); sys.exit(0)
-except Exception as exc:
-    print('BLOCKED:', type(exc).__name__, exc); sys.exit(1)"
+    with urllib.request.urlopen(url, timeout=5):
+        print("REACHED", url)
+except urllib.error.HTTPError as exc:
+    print("REACHED", url, "HTTP", exc.code)
+except (urllib.error.URLError, TimeoutError) as exc:
+    print("BLOCKED:", type(exc).__name__, exc)
+' "$URL"
 }
-echo "--- from gateway (not M5): expected BLOCKED"
-if probe gateway; then echo "FAIL: gateway reached the internet"; gw=1; else echo "PASS"; gw=0; fi
-echo "--- from tools (M5): expected REACHED"
-if probe tools; then echo "PASS"; tl=0; else echo "FAIL: tools could not reach the internet"; tl=1; fi
-exit $((gw + tl))
+
+check() {
+  local workload="$1" expected="$2" result
+  echo "--- from $workload: expected $expected"
+  if ! result=$(probe "$workload"); then
+    echo "FAIL: could not execute probe in $workload"
+    return 1
+  fi
+  printf '%s\n' "$result"
+  if [[ "$result" == "$expected"* ]]; then
+    echo "PASS"
+  else
+    echo "FAIL: $workload did not report $expected"
+    return 1
+  fi
+}
+
+failed=0
+check gateway BLOCKED || failed=1
+check tools REACHED || failed=1
+exit "$failed"

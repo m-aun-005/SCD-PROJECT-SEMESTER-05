@@ -1,0 +1,13 @@
+# RL04_rollout-history
+# date:   2026-12-05 00:47:36 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl rollout history deploy/ui -n idea-validator
+
+deployment.apps/ui 
+REVISION  CHANGE-CAUSE
+1         <none>
+5         <none>
+6         <none>
+
+
+# exit code: 0

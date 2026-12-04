@@ -1,0 +1,24 @@
+# RS01_top-idle
+# date:   2026-12-05 00:42:43 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl top pods -n idea-validator
+
+NAME                           CPU(cores)   MEMORY(bytes)   
+agentops-5947cfd4cf-bc4vn      3m           71Mi            
+analyst-d79d54596-s87zj        4m           69Mi            
+critic-55777dfb8d-bq4qh        3m           47Mi            
+gateway-78bbfbf66d-fkq5l       6m           96Mi            
+gateway-78bbfbf66d-pd8vk       5m           83Mi            
+kb-6df6bd64dc-nxcb4            2m           73Mi            
+model-import-gclvj             142m         8Mi             
+orchestrator-bd4676b69-7jfjd   5m           80Mi            
+postgres-0                     8m           51Mi            
+qdrant-0                       1m           13Mi            
+redis-8597bd8d85-ktztt         13m          13Mi            
+scorer-6889bcff5-dgqds         4m           49Mi            
+tools-7886d7f8f-kdhn4          3m           50Mi            
+ui-698d45788d-pfbp5            1m           7Mi             
+verdict-65c5b7db78-gxjps       4m           48Mi            
+verdict-65c5b7db78-kdjpr       5m           50Mi            
+
+# exit code: 0
