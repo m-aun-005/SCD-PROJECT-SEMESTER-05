@@ -12,6 +12,10 @@ pipeline {
     timestamps()
     disableConcurrentBuilds()
   }
+  parameters {
+    booleanParam(name: 'RUN_NIGHTLY_EVAL', defaultValue: false,
+                 description: 'Run the nightly checks after smoke tests on this build')
+  }
   triggers {
     pollSCM('H/2 * * * *')   // a GitHub webhook cannot reach a laptop, so poll every 2 minutes
     cron('H 2 * * *')        // nightly evaluation
@@ -81,7 +85,12 @@ pipeline {
     }
 
     stage('Eval') {
-      when { triggeredBy 'TimerTrigger' }
+      when {
+        anyOf {
+          triggeredBy 'TimerTrigger'
+          expression { params.RUN_NIGHTLY_EVAL }
+        }
+      }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh '''
