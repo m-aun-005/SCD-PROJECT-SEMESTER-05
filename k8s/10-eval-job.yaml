@@ -1,23 +1,5 @@
-apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: scout-hn
-  namespace: idea-validator
-spec:
-  schedule: "0 */6 * * *"
-  jobTemplate:
-    spec:
-      template:
-        spec:
-          restartPolicy: OnFailure
-          containers:
-            - name: scout
-              image: registry/scouts:abc1234
-              args: ["--source", "hn", "--via-http", "--ingest"]
-              envFrom:
-                - configMapRef: { name: app-config }
-                - secretRef: { name: app-secrets }
----
+# Nightly evaluation (Jenkins applies this on its TimerTrigger run; not part of a normal deploy).
+# Retrieval quality + verdict agreement + agent behaviour vs eval/baseline.json.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -43,4 +25,3 @@ spec:
       volumes:
         - name: verdict-rules
           configMap: { name: verdict-config }
-

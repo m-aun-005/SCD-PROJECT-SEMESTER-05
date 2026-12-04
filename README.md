@@ -10,6 +10,11 @@ An interactive multi-agent system that helps students choose a project: **Discov
 
 - **Agents end to end (M3–M13)**: Discover and Validate run as resumable state machines (`services/orchestrator/`), with live progress (`GET /runs/{id}/events`), clarifying questions (`POST /runs/{id}/answer`), budget approvals (`POST /runs/{id}/approve`), challenge and what-if re-scoring. Set `LLM_API_KEY` (any OpenAI-compatible provider) for live agents; without a model, agent runs fail clearly instead of guessing, and the manual-scores path of `/validate` still works.
 
+## Deploying to Kubernetes
+
+Step-by-step guide (tools, cluster, Jenkins, evidence): [`docs/deployment-guide.md`](docs/deployment-guide.md).
+Short version on minikube with Calico: create the namespace and `app-secrets`, then `./scripts/deploy_minikube.sh`.
+
 ## Evaluation
 
 ```bash

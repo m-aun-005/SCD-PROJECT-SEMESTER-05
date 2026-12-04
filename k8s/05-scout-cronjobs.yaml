@@ -1,0 +1,72 @@
+# M4 scouts on a schedule (internet only through M5 tools; NetworkPolicy enforces it).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  namespace: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: scout
+              image: registry/scouts:abc1234
+              args: ["--source", "hn", "--via-http", "--ingest"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets }
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-github
+  namespace: idea-validator
+spec:
+  schedule: "20 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: scout
+              image: registry/scouts:abc1234
+              args: ["--source", "github", "--via-http", "--ingest"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets }
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-yc
+  namespace: idea-validator
+spec:
+  schedule: "40 3 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: scout
+              image: registry/scouts:abc1234
+              args: ["--source", "yc", "--via-http", "--ingest"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets }
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 300m, memory: 256Mi }

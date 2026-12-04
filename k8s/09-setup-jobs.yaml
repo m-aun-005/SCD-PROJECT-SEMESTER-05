@@ -1,0 +1,50 @@
+# One-off setup Jobs, run in this order by scripts/deploy_minikube.sh after Postgres is ready:
+#   1. db-migrate : create/upgrade the M2 schema (alembic upgrade head)
+#   2. kb-seed    : load the knowledge-base snapshot (2,057 cards, original ids); idempotent
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  namespace: idea-validator
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: { app: db-migrate }
+    spec:
+      restartPolicy: OnFailure
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: migrate
+          image: registry/gateway:abc1234
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kb-seed
+  namespace: idea-validator
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: { app: kb-seed }
+    spec:
+      restartPolicy: OnFailure
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: seed
+          image: registry/orchestrator:abc1234
+          command: ["python", "-m", "jobs.ingestion.snapshot_kb", "load"]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }

@@ -28,7 +28,7 @@ def health() -> HealthResponse:
 @app.get("/ready", response_model=ReadyResponse)
 def ready() -> ReadyResponse:
     has_local = bool(os.getenv("M10_MODEL_URL", "").strip())
-    has_hosted = bool(settings.llm_api_key)
+    has_hosted = bool(get_settings().llm_api_key)
     return ready_or_503(
         "scorer",
         {"local_model_configured": has_local, "hosted_fallback_configured": has_hosted},
