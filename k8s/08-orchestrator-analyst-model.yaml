@@ -114,8 +114,11 @@ spec:
           image: registry/model_server:abc1234
           ports: [{ containerPort: 8010 }]
           env:
-            - { name: MODEL_PATH, value: /models/scorer-lora-q4_k_m.gguf }
-            - { name: MODEL_ALIAS, value: "scorer-lora@v1" }
+            - name: MODEL_FILE
+              valueFrom: { configMapKeyRef: { name: app-config, key: MODEL_FILE } }
+            - { name: MODEL_PATH, value: "/models/$(MODEL_FILE)" }
+            - name: MODEL_ALIAS
+              valueFrom: { configMapKeyRef: { name: app-config, key: M10_MODEL_NAME } }
             - { name: N_THREADS, value: "2" }
           volumeMounts:
             - { name: models, mountPath: /models, readOnly: true }
@@ -160,12 +163,14 @@ spec:
           env:
             - name: MODEL_GGUF_URL
               valueFrom: { configMapKeyRef: { name: app-config, key: MODEL_GGUF_URL } }
+            - name: MODEL_FILE
+              valueFrom: { configMapKeyRef: { name: app-config, key: MODEL_FILE } }
           command: ["sh", "-c"]
           args:
             - >-
-              test -s /models/scorer-lora-q4_k_m.gguf && echo "model already present" && exit 0;
-              curl -fL --retry 3 -o /models/scorer-lora-q4_k_m.gguf.part "$MODEL_GGUF_URL" &&
-              mv /models/scorer-lora-q4_k_m.gguf.part /models/scorer-lora-q4_k_m.gguf &&
+              test -s "/models/$MODEL_FILE" && echo "model $MODEL_FILE already present" && exit 0;
+              curl -fL --retry 3 -o "/models/$MODEL_FILE.part" "$MODEL_GGUF_URL" &&
+              mv "/models/$MODEL_FILE.part" "/models/$MODEL_FILE" &&
               ls -lh /models
           volumeMounts:
             - { name: models, mountPath: /models }

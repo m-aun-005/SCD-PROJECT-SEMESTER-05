@@ -54,6 +54,8 @@ kubectl logs job/kb-seed -n "$NS" | tail -1
 
 echo "=== services, network policy, ingress, scouts, model"
 kubectl apply -f "$OUT/04-services-deployments.yaml"
+# Jobs cannot be updated in place; the import re-runs quickly and skips a model that is present
+kubectl delete job model-import -n "$NS" --ignore-not-found
 kubectl apply -f "$OUT/08-orchestrator-analyst-model.yaml"
 kubectl apply -f "$OUT/05-scout-cronjobs.yaml"
 kubectl apply -f "$OUT/06-networkpolicy.yaml"
