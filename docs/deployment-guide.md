@@ -287,6 +287,14 @@ Commit message: `perf(k8s): set requests and limits from kubectl top measurement
 
 ## Part 6 — Jenkins (delivery pipeline)
 
+### Local kind setup on Windows
+
+If Minikube cannot start, run the Jenkins container on the existing kind network with `docker compose -f jenkins/docker-compose.kind.yml up -d --build`. The kind Compose file uses the Docker Desktop socket and binds Jenkins to loopback. The namespace-scoped role for this cluster is in `jenkins/kind-rbac.yaml`. It permits deployments, smoke checks and evaluation jobs in `idea-validator`.
+
+Inside Jenkins, the cluster API address is `https://scd-demo-control-plane:6443`. Use the cluster CA and an expiring token for the `jenkins-delivery` service account when installing the secret-file credential named `kubeconfig`. Renew the token before its expiry for a later demo. Configure `dockerhub` and `REGISTRY` as described below before enabling the repository delivery pipeline.
+
+The local kind smoke job, deliberately failing build and manually triggered evaluation are recorded separately. [Local Jenkins verification](evidence/logs/Jenkins_kind-verification.txt)
+
 ### 6.1 Start Jenkins next to minikube
 
 ```bash

@@ -1,0 +1,81 @@
+Real Kubernetes agent resource sample on kind-scd-demo
+CPU and memory from kubectl top pods; one agent-mode validation using the cluster scorer.
+Before run:
+gateway-6c67868599-4n6vm        3m    100Mi
+gateway-6c67868599-qkbsh        3m    82Mi
+kb-6df6bd64dc-nxcb4             3m    112Mi
+model-server-666b45b644-2tpms   3m    1202Mi
+orchestrator-bd4676b69-7jfjd    3m    93Mi
+scorer-6889bcff5-dgqds          3m    77Mi
+verdict-65c5b7db78-gxjps        4m    48Mi
+verdict-65c5b7db78-kdjpr        3m    48Mi
+
+Run ID: run_857856400ee5
+
+Sample 1: intake
+gateway-6c67868599-4n6vm        3m    100Mi
+gateway-6c67868599-qkbsh        3m    82Mi
+kb-6df6bd64dc-nxcb4             3m    112Mi
+model-server-666b45b644-2tpms   3m    1202Mi
+orchestrator-bd4676b69-7jfjd    3m    93Mi
+scorer-6889bcff5-dgqds          3m    77Mi
+verdict-65c5b7db78-gxjps        4m    48Mi
+verdict-65c5b7db78-kdjpr        3m    48Mi
+
+Sample 2: scorers
+gateway-6c67868599-4n6vm        62m    103Mi
+gateway-6c67868599-qkbsh        115m   86Mi
+kb-6df6bd64dc-nxcb4             2m     112Mi
+model-server-666b45b644-2tpms   3m     1202Mi
+orchestrator-bd4676b69-7jfjd    121m   94Mi
+scorer-6889bcff5-dgqds          2m     77Mi
+verdict-65c5b7db78-gxjps        3m     48Mi
+verdict-65c5b7db78-kdjpr        3m     48Mi
+
+Sample 3: scorers
+gateway-6c67868599-4n6vm        7m      103Mi
+gateway-6c67868599-qkbsh        6m      86Mi
+kb-6df6bd64dc-nxcb4             150m    116Mi
+model-server-666b45b644-2tpms   1106m   1209Mi
+orchestrator-bd4676b69-7jfjd    30m     93Mi
+scorer-6889bcff5-dgqds          2m      77Mi
+verdict-65c5b7db78-gxjps        3m      48Mi
+verdict-65c5b7db78-kdjpr        3m      48Mi
+
+Sample 4: scorers
+gateway-6c67868599-4n6vm        7m      103Mi
+gateway-6c67868599-qkbsh        6m      86Mi
+kb-6df6bd64dc-nxcb4             150m    116Mi
+model-server-666b45b644-2tpms   1106m   1209Mi
+orchestrator-bd4676b69-7jfjd    30m     93Mi
+scorer-6889bcff5-dgqds          2m      77Mi
+verdict-65c5b7db78-gxjps        3m      48Mi
+verdict-65c5b7db78-kdjpr        3m      48Mi
+
+Sample 5: scorers
+gateway-6c67868599-4n6vm        5m      104Mi
+gateway-6c67868599-lrpw8        378m    110Mi
+gateway-6c67868599-qkbsh        7m      86Mi
+kb-6df6bd64dc-nxcb4             3m      116Mi
+model-server-666b45b644-2tpms   2001m   1209Mi
+orchestrator-bd4676b69-7jfjd    3m      94Mi
+scorer-6889bcff5-dgqds          8m      82Mi
+verdict-65c5b7db78-gxjps        4m      48Mi
+verdict-65c5b7db78-kdjpr        4m      49Mi
+
+Sample 6: scorers
+gateway-6c67868599-4n6vm        8m      103Mi
+gateway-6c67868599-lrpw8        3m      110Mi
+gateway-6c67868599-qkbsh        9m      85Mi
+kb-6df6bd64dc-nxcb4             4m      116Mi
+model-server-666b45b644-2tpms   1994m   1209Mi
+orchestrator-bd4676b69-7jfjd    4m      94Mi
+scorer-6889bcff5-dgqds          13m     83Mi
+verdict-65c5b7db78-gxjps        3m      48Mi
+verdict-65c5b7db78-kdjpr        5m      50Mi
+
+Observed status: completed
+Step: card
+Verdict: INSUFFICIENT_EVIDENCE
+Score model markers: ['abstained']
+Error: None
