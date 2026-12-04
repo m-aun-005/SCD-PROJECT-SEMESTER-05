@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-04T17:10:12.524674+00:00",
+  "total_cards": 2057,
+  "newest_card_published_at": "2026-12-01",
+  "freshness_age_days": 3,
+  "total_niches": 376,
+  "covered_niches": 376,
+  "verdict_counts": {
+    "GO": 10,
+    "INSUFFICIENT_EVIDENCE": 13,
+    "NO-GO": 1,
+    "PIVOT": 2
+  },
+  "current_distribution": {
+    "GO": 0.3846,
+    "INSUFFICIENT_EVIDENCE": 0.5,
+    "NO-GO": 0.0385,
+    "PIVOT": 0.0769
+  },
+  "baseline_distribution": {
+    "GO": 0.3,
+    "PIVOT": 0.4,
+    "NO-GO": 0.2,
+    "INSUFFICIENT_EVIDENCE": 0.1
+  },
+  "distribution_shift": {
+    "GO": 0.0846,
+    "INSUFFICIENT_EVIDENCE": 0.4,
+    "NO-GO": -0.1615,
+    "PIVOT": -0.3231
+  },
+  "drift_alert": true
+}

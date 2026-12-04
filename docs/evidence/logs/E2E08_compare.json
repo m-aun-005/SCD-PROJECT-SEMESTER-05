@@ -1,0 +1,751 @@
+{
+  "left": {
+    "id": "iv_ee154c7a95bd",
+    "idea_id": "idea_9bb62f4954e2",
+    "version": 2,
+    "text": "A web dashboard that groups pull requests opened by AI coding agents, shows what each agent changed and why, runs the tests and highlights risky files, so a developer can review a day of agent output in minutes instead of reading every diff.\n[Change applied: Raise feasibility by +1.0]",
+    "structured_data": {
+      "target_user": "",
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2",
+            "card_142ef6cd#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Multiple independent Hacker News posts describe difficulty reviewing large numbers of AI\u2011generated pull requests and the need for higher\u2011level tools, indicating a recurring pain point though evidence is limited to a single platform.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 4.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence mentions a Claude HTML dashboard that provides a high\u2011level view of agent activity, indicating at least one small existing tool with gaps, fitting rubric level 4. No strong evidence of multiple established competitors.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_5c6d47b6#c2",
+            "card_142ef6cd#c1"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Developers report difficulty reviewing AI\u2011generated PRs and a need for aggregated views and risk highlighting; the proposed dashboard directly addresses these complaints with a distinct workflow, matching rubric level 4.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.0,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 80\u202fh fits within 120\u202fh available (>30% margin) and can run on a laptop. Student lacks direct experience with AI\u2011agent tooling, so minor new skill ramp\u2011up is needed, matching rubric level\u202f4.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_9f06642e#c0",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "The dashboard depends on pulling PR data (e.g., via GitHub API) and may use LLM services to explain changes, creating a moderate third\u2011party API dependency and potential rate\u2011limit issues, but no explicit legal, privacy, or safety blockers are mentioned.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Building a full\u2011stack dashboard (Python/FastAPI + React) that integrates AI\u2011generated PRs and test results provides a strong learning curve aligned with the student\u2019s portfolio goal, fitting rubric level\u202f4.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ],
+      "gate_inputs": {
+        "n_sources": 7,
+        "n_platforms": 2,
+        "estimated_hours": 80.0,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "whatif_applied": {
+        "dimension": "feasibility",
+        "delta": 1.0,
+        "change": "Raise feasibility by +1.0",
+        "from_version": 1
+      }
+    },
+    "verdict": {
+      "idea_id": "idea_9bb62f4954e2",
+      "version": 2,
+      "run_id": "run_c20b366108e6",
+      "verdict": "GO",
+      "stability": "STABLE",
+      "score": 75.0,
+      "confidence": 0.7842,
+      "gates": {
+        "evidence": "pass",
+        "feasibility": "pass",
+        "risk": "pass",
+        "duplicate": "pass",
+        "reasons": []
+      },
+      "weights": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "thresholds": {
+        "T_go": 71.0,
+        "T_no": 51.0,
+        "floor": 1.75
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 3.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2",
+            "card_142ef6cd#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Multiple independent Hacker News posts describe difficulty reviewing large numbers of AI\u2011generated pull requests and the need for higher\u2011level tools, indicating a recurring pain point though evidence is limited to a single platform.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 4.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence mentions a Claude HTML dashboard that provides a high\u2011level view of agent activity, indicating at least one small existing tool with gaps, fitting rubric level 4. No strong evidence of multiple established competitors.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_5c6d47b6#c2",
+            "card_142ef6cd#c1"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Developers report difficulty reviewing AI\u2011generated PRs and a need for aggregated views and risk highlighting; the proposed dashboard directly addresses these complaints with a distinct workflow, matching rubric level 4.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 4.0,
+          "confidence": 0.75,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 80\u202fh fits within 120\u202fh available (>30% margin) and can run on a laptop. Student lacks direct experience with AI\u2011agent tooling, so minor new skill ramp\u2011up is needed, matching rubric level\u202f4.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 3.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_9f06642e#c0",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "The dashboard depends on pulling PR data (e.g., via GitHub API) and may use LLM services to explain changes, creating a moderate third\u2011party API dependency and potential rate\u2011limit issues, but no explicit legal, privacy, or safety blockers are mentioned.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 4.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 567,
+            "trend_growth": 4.1405,
+            "niche_status": "rising"
+          },
+          "reason": "Building a full\u2011stack dashboard (Python/FastAPI + React) that integrates AI\u2011generated PRs and test results provides a strong learning curve aligned with the student\u2019s portfolio goal, fitting rubric level\u202f4.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ],
+      "weakest_dimension": "demand_pain",
+      "what_would_make_go": [],
+      "sensitivity": {
+        "runs": 14,
+        "flipped": 0,
+        "flips": []
+      },
+      "versions": {
+        "engine": "m11@v2",
+        "rubrics": "r1",
+        "profile_weights": "w1",
+        "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+        "model": "openai/gpt-oss-120b"
+      },
+      "summary_reason": "Weighted score 75.0 >= 71 with all gates passing (STABLE).",
+      "cache_hit": false
+    },
+    "created_at": "2026-12-04T17:06:53.383983"
+  },
+  "right": {
+    "id": "iv_85f9069d4b7d",
+    "idea_id": "idea_6b5ae06bf2d6",
+    "version": 1,
+    "text": "A lightweight, open\u2011source notification service built with FastAPI and React that lets indie ed\u2011tech developers add push, email, and in\u2011app messages without the complexity or cost of commercial platforms like OneSignal. Includes a simple UI for creating campaigns, scheduling, and segmenting users, plus a SQL\u2011backed analytics dashboard.",
+    "structured_data": {
+      "target_user": "Solo developers or small teams building educational platforms or productivity apps",
+      "niche": "developer-tools",
+      "gap_evidence_ids": [
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ],
+      "objections": [],
+      "discover_run_id": "run_05cba8ee2fde",
+      "gate_inputs": {
+        "n_sources": 12,
+        "n_platforms": 3,
+        "estimated_hours": 60.0,
+        "risk_blocker": null,
+        "duplicate_product": "OneSignal"
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: no verified evidence IDs cited",
+          "rubric_version": "demand_pain@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_58771dfc#c0"
+          ],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "OneSignal is a well\u2011funded, dominant omnichannel notification platform that directly offers the same push, email, and in\u2011app capabilities, making the niche dominated by incumbents.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_58771dfc#c0"
+          ],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "EduNotify\u2019s self\u2011hosted, open\u2011source architecture addresses cost and control concerns that hosted services like OneSignal do not, providing a distinct workflow advantage for indie ed\u2011tech developers.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198622, Requested 3303. Please try again in 13m51.6s. Need more tokens? Upgrade to Dev Tier today at https://c)",
+          "rubric_version": "feasibility@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "risk",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198944, Requested 2999. Please try again in 13m59.376s. Need more tokens? Upgrade to Dev Tier today at https:/)",
+          "rubric_version": "risk@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "learning",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198622, Requested 3303. Please try again in 13m51.6s. Need more tokens? Upgrade to Dev Tier today at https://c)",
+          "rubric_version": "learning@v1",
+          "model": "abstained"
+        }
+      ]
+    },
+    "verdict": {
+      "idea_id": "idea_6b5ae06bf2d6",
+      "version": 1,
+      "run_id": "run_05cba8ee2fde",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "stability": "STABLE",
+      "score": 15.0,
+      "confidence": 0.4517,
+      "gates": {
+        "evidence": "pass",
+        "feasibility": "pass",
+        "risk": "pass",
+        "duplicate": "pass",
+        "reasons": []
+      },
+      "weights": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "thresholds": {
+        "T_go": 71.0,
+        "T_no": 51.0,
+        "floor": 1.75
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: no verified evidence IDs cited",
+          "rubric_version": "demand_pain@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "competition",
+          "score": 1.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_58771dfc#c0"
+          ],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "OneSignal is a well\u2011funded, dominant omnichannel notification platform that directly offers the same push, email, and in\u2011app capabilities, making the niche dominated by incumbents.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_58771dfc#c0"
+          ],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "EduNotify\u2019s self\u2011hosted, open\u2011source architecture addresses cost and control concerns that hosted services like OneSignal do not, providing a distinct workflow advantage for indie ed\u2011tech developers.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198622, Requested 3303. Please try again in 13m51.6s. Need more tokens? Upgrade to Dev Tier today at https://c)",
+          "rubric_version": "feasibility@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "risk",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198944, Requested 2999. Please try again in 13m59.376s. Need more tokens? Upgrade to Dev Tier today at https:/)",
+          "rubric_version": "risk@v1",
+          "model": "abstained"
+        },
+        {
+          "dimension": "learning",
+          "score": 0.0,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 12,
+            "n_platforms": 3,
+            "n_chunks": 12,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "developer-tools",
+            "niche_size": 33,
+            "trend_growth": -0.3242,
+            "niche_status": "saturated"
+          },
+          "reason": "Abstained: scorer call failed (LLM call failed after 2 retries: LLM HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[redacted]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198622, Requested 3303. Please try again in 13m51.6s. Need more tokens? Upgrade to Dev Tier today at https://c)",
+          "rubric_version": "learning@v1",
+          "model": "abstained"
+        }
+      ],
+      "weakest_dimension": "demand_pain",
+      "what_would_make_go": [],
+      "sensitivity": {
+        "runs": 0,
+        "flipped": 0,
+        "flips": []
+      },
+      "versions": {
+        "engine": "m11@v2",
+        "rubrics": "r1",
+        "profile_weights": "w1",
+        "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+        "model": "openai/gpt-oss-120b"
+      },
+      "summary_reason": "Overall confidence 0.45 is below minimum threshold 0.50; abstaining instead of guessing.",
+      "cache_hit": false
+    },
+    "created_at": "2026-12-04T17:10:09.627555"
+  },
+  "dimension_diffs": {
+    "demand_pain": 3.0,
+    "competition": 3.0,
+    "differentiation": 0.0,
+    "feasibility": 4.0,
+    "risk": 3.0,
+    "learning": 4.0
+  }
+}

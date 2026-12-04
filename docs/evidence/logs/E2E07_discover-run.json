@@ -1,0 +1,59 @@
+{
+  "run_id": "run_05cba8ee2fde",
+  "user_id": "u_7802b79f2ab2",
+  "idea_id": null,
+  "workflow_type": "discover",
+  "status": "completed",
+  "current_step": "result",
+  "budget_usd": 0.5,
+  "cost_usd": 0.002779,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": null,
+  "results": [
+    {
+      "rank": 1,
+      "idea_id": "idea_6b5ae06bf2d6",
+      "title": "EduNotify \u2013 Self\u2011Hosted Omnichannel Notification Hub",
+      "description": "A lightweight, open\u2011source notification service built with FastAPI and React that lets indie ed\u2011tech developers add push, email, and in\u2011app messages without the complexity or cost of commercial platforms like OneSignal. Includes a simple UI for creating campaigns, scheduling, and segmenting users, plus a SQL\u2011backed analytics dashboard.",
+      "target_user": "Solo developers or small teams building educational platforms or productivity apps",
+      "niche": "developer-tools",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "stability": "STABLE",
+      "score": 15.0,
+      "confidence": 0.4517,
+      "reason": "Overall confidence 0.45 is below minimum threshold 0.50; abstaining instead of guessing.",
+      "gap_evidence_ids": [
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ]
+    },
+    {
+      "rank": 2,
+      "idea_id": "idea_a1ee4f8eeaba",
+      "title": "DevPulse Dashboard \u2013 Unified Productivity & Notification Center",
+      "description": "A self\u2011hosted web app that aggregates coding statistics (via wakapi), git activity, and task lists, and pushes real\u2011time alerts (e.g., build failures, code review requests) through the EduNotify engine. Built with FastAPI, React, and a relational DB, it gives developers a single, low\u2011overhead view of their workflow, addressing the pain of fragmented, expensive dev\u2011tools.",
+      "target_user": "Developers who want a single, affordable dashboard to monitor productivity and receive actionable notifications",
+      "niche": "developer-tools",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "stability": "STABLE",
+      "score": 0.0,
+      "confidence": 0.3,
+      "reason": "Overall confidence 0.30 is below minimum threshold 0.50; abstaining instead of guessing.",
+      "gap_evidence_ids": [
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ]
+    }
+  ],
+  "error": null,
+  "created_at": "2026-12-04T17:08:17.912695",
+  "updated_at": "2026-12-04T17:10:09.729719",
+  "_handled": []
+}
