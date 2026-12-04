@@ -14,11 +14,13 @@ class VerdictConfig:
     t_no: float
     floor: float
     min_confidence: float
+    min_mean_dimension_confidence: float
     sensitivity_weight_delta_pct: float
     sensitivity_score_delta: float
     min_sources: int
     min_platforms: int
     min_differentiation_for_duplicate: float
+    risk_score_blocker_max: float
     score_penalty_per_objection: float
     max_score_penalty_per_dimension: float
     confidence_penalty_per_objection: float
@@ -34,6 +36,8 @@ DEFAULT_CONFIG_DICT: dict[str, Any] = {
         "T_no": 50.0,
         "floor": 1.5,
         "min_confidence": 0.5,
+        # Extra abstain guard: mean of the scorers' own confidences (0.0 = off)
+        "min_mean_dimension_confidence": 0.0,
         "sensitivity_weight_delta_pct": 0.20,
         "sensitivity_score_delta": 1.0,
     },
@@ -41,6 +45,9 @@ DEFAULT_CONFIG_DICT: dict[str, Any] = {
         "min_sources": 3,
         "min_platforms": 2,
         "min_differentiation_for_duplicate": 3.0,
+        # A risk score at or below this fails the Risk gate even without a named blocker
+        # (rubric anchor 1 = serious exposure without mitigation). -1.0 = off.
+        "risk_score_blocker_max": -1.0,
     },
     "challenge": {
         "score_penalty_per_objection": 0.5,
@@ -129,11 +136,13 @@ def load_verdict_config(
         t_no=float(thresholds["T_no"]),
         floor=float(thresholds["floor"]),
         min_confidence=float(thresholds["min_confidence"]),
+        min_mean_dimension_confidence=float(thresholds["min_mean_dimension_confidence"]),
         sensitivity_weight_delta_pct=float(thresholds["sensitivity_weight_delta_pct"]),
         sensitivity_score_delta=float(thresholds["sensitivity_score_delta"]),
         min_sources=int(gates["min_sources"]),
         min_platforms=int(gates["min_platforms"]),
         min_differentiation_for_duplicate=float(gates["min_differentiation_for_duplicate"]),
+        risk_score_blocker_max=float(gates["risk_score_blocker_max"]),
         score_penalty_per_objection=float(challenge["score_penalty_per_objection"]),
         max_score_penalty_per_dimension=float(challenge["max_score_penalty_per_dimension"]),
         confidence_penalty_per_objection=float(challenge["confidence_penalty_per_objection"]),

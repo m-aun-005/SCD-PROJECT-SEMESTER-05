@@ -68,7 +68,15 @@ def _evaluate_gates(
         and gate_inputs.n_platforms >= cfg.min_platforms
     )
     feasibility_ok = gate_inputs.estimated_hours <= gate_inputs.available_hours
-    risk_ok = not (gate_inputs.risk_blocker and gate_inputs.risk_blocker.strip())
+    named_blocker = bool(gate_inputs.risk_blocker and gate_inputs.risk_blocker.strip())
+    risk_score = score_map[DimensionName.RISK].score
+    # Only a confident, evidence-backed low risk score is a blocker: an abstained risk scorer
+    # (score 0, confidence 0) means "unknown", which must lead to abstaining, not NO-GO.
+    score_blocker = (
+        risk_score <= cfg.risk_score_blocker_max
+        and score_map[DimensionName.RISK].confidence >= cfg.min_confidence
+    )
+    risk_ok = not named_blocker and not score_blocker
 
     diff_score = score_map[DimensionName.DIFFERENTIATION].score
     has_dup = bool(gate_inputs.duplicate_product and gate_inputs.duplicate_product.strip())
@@ -100,7 +108,14 @@ def _evaluate_gates(
             primary_reason = msg
 
     if not risk_ok:
-        msg = f"Risk gate failed: legal or safety blocker '{gate_inputs.risk_blocker}'."
+        if named_blocker:
+            msg = f"Risk gate failed: legal or safety blocker '{gate_inputs.risk_blocker}'."
+        else:
+            msg = (
+                f"Risk gate failed: risk score {risk_score:.2f} <= "
+                f"{cfg.risk_score_blocker_max:.1f} means a serious legal, privacy or safety "
+                "exposure without clear mitigation."
+            )
         reasons.append(msg)
         if failing_verdict is None:
             failing_verdict = VerdictLabel.NO_GO
@@ -380,11 +395,19 @@ def compute_verdict(
             summary_reason=gate_reason,
         )
 
-    if confidence < cfg.min_confidence:
-        reason = (
-            f"Overall confidence {confidence:.2f} is below minimum threshold "
-            f"{cfg.min_confidence:.2f}; abstaining instead of guessing."
-        )
+    mean_dim_conf = round(sum(s.confidence for s in adjusted_scores) / len(adjusted_scores), 4)
+    if confidence < cfg.min_confidence or mean_dim_conf < cfg.min_mean_dimension_confidence:
+        if confidence < cfg.min_confidence:
+            reason = (
+                f"Overall confidence {confidence:.2f} is below minimum threshold "
+                f"{cfg.min_confidence:.2f}; abstaining instead of guessing."
+            )
+        else:
+            reason = (
+                f"The scorers' mean confidence {mean_dim_conf:.2f} is below "
+                f"{cfg.min_mean_dimension_confidence:.2f}: the evidence is too thin or conflicting "
+                "to score reliably, so the system abstains instead of guessing."
+            )
         return VerdictResponse(
             idea_id=request.idea_id,
             version=request.version,

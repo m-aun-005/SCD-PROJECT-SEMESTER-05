@@ -50,15 +50,18 @@ metadata:
   namespace: idea-validator
 data:
   verdict.yaml: |
-    engine_version: "m11@v1"
+    engine_version: "m11@v2"
     rubric_bundle_version: "r1"
     profile_weights_version: "w1"
 
     thresholds:
-      T_go: 70.0
-      T_no: 50.0
-      floor: 1.5
+      # Tuned on the labelled set (eval/verdict/tuning_report.md); spec starting values 70 / 50 / 1.5
+      T_go: 71.0
+      T_no: 51.0
+      floor: 1.75
       min_confidence: 0.5
+      # Added rule (see ADR-0005): also abstain when the scorers' own mean confidence is below 0.5
+      min_mean_dimension_confidence: 0.5
       sensitivity_weight_delta_pct: 0.20
       sensitivity_score_delta: 1.0
 
@@ -66,6 +69,9 @@ data:
       min_sources: 3
       min_platforms: 2
       min_differentiation_for_duplicate: 3.0
+      # Added rule (see ADR-0005): risk score <= 1.0 (rubric: serious exposure without mitigation)
+      # fails the Risk gate even when no blocker is named
+      risk_score_blocker_max: 1.0
       coordination_efficiency: 1.0
 
     challenge:

@@ -153,7 +153,9 @@ def test_validate_clarify_whatif_challenge_and_compare(gateway_client: TestClien
     )
     assert answered.status_code == 200
     assert answered.json()["status"] == "completed"
-    assert answered.json()["verdict"]["verdict"] == "GO"
+    # Worked example scores (70.5): GO under the spec's T_go 70, PIVOT under the tuned
+    # T_go 71 in config/verdict.yaml (ADR-0005); BORDERLINE either way
+    assert answered.json()["verdict"]["verdict"] == "PIVOT"
     assert answered.json()["verdict"]["stability"] == "BORDERLINE"
 
     # Stream SSE events
@@ -169,7 +171,9 @@ def test_validate_clarify_whatif_challenge_and_compare(gateway_client: TestClien
     )
     assert whatif.status_code == 200
     assert whatif.json()["version"] == 2
-    assert whatif.json()["stability"] == "STABLE"
+    # Competition +1 -> 73.5: the what-if turns the PIVOT into a GO (still within 3 of T_go)
+    assert whatif.json()["verdict"] == "GO"
+    assert whatif.json()["stability"] == "BORDERLINE"
 
     # Challenge with evidence that is not in the knowledge base -> critic discards it,
     # nothing changes and no new version is created
