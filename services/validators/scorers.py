@@ -29,6 +29,7 @@ class ScorerCallTelemetry:
     model: str = ""
     error: str | None = None
     abstained: bool = False
+    fallback_used: bool = False  # M10 or the hosted client fell back to another model
 
 
 @dataclass
@@ -188,6 +189,7 @@ def _score_group(
             m10_scores[dim.value] = m10_res
         if len(m10_scores) == len(dimensions):
             parsed = {"scores": m10_scores}
+            telemetry.fallback_used = any(bool(v.get("fallback_used")) for v in m10_scores.values())
             model_used = ",".join(
                 sorted({str(v.get("model", "scorer-lora")) for v in m10_scores.values()})
             )
@@ -201,6 +203,7 @@ def _score_group(
             telemetry.latency_ms = resp.latency_ms
             telemetry.retries = resp.retries
             model_used = resp.model
+            telemetry.fallback_used = resp.fallback_used
             parsed = resp.parsed_json
         except Exception as exc:
             telemetry.error = str(exc)

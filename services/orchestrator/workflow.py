@@ -421,7 +421,7 @@ def _validate(
     for tel in scoring.telemetry:
         tracer.record(
             tel.agent, "llm_call", "score_rubric", clean_title,
-            f"abstained={tel.abstained}",
+            f"abstained={tel.abstained}" + (" fallback_used=True" if tel.fallback_used else ""),
             tokens_in=tel.tokens_in, tokens_out=tel.tokens_out, cost_usd=tel.cost_usd,
             latency_ms=tel.latency_ms, retries=tel.retries, model=tel.model, error=tel.error,
             event_step="scorers",

@@ -49,14 +49,37 @@ def test_m13_trace_replay_drift_dashboard_and_metrics(
     assert replayed["steps"] == 1
     assert replayed["total_tokens"] == 490
 
+    # A scorer that fell back to the hosted model and a sanitizer step that blocked injections
+    for step_id, agent, output in (
+        (2, "risk_scorer", "abstained=False fallback_used=True"),
+        (3, "critic", "blocked_injections=2"),
+    ):
+        append_trace_record(
+            rec.model_copy(update={"step_id": step_id, "agent": agent, "output": output}),
+            traces_dir=traces_dir,
+        )
+
     client = TestClient(agentops_app)
     assert client.get("/health").status_code == 200
     assert client.get("/ready").status_code == 200
     assert client.get("/drift").status_code == 200
-    assert client.get("/dashboard").status_code == 200
+    dashboard = client.get("/dashboard")
+    assert dashboard.status_code == 200
+    assert dashboard.json()["fallbacks_total"] == 1
+    assert dashboard.json()["blocked_injections_total"] == 2
     metrics = client.get("/metrics")
     assert metrics.status_code == 200
     assert "idea_validator_verdicts_total" in metrics.text
+    assert "idea_validator_fallbacks_total 1" in metrics.text
+    assert "idea_validator_blocked_injections_total 2" in metrics.text
+
+    page = client.get("/dashboard/page")
+    assert page.status_code == 200
+    assert "text/html" in page.headers["content-type"]
+    assert "blocked injections" in page.text and "run_ops_1" in page.text
+    trace_page = client.get("/runs/run_ops_1/trace/page")
+    assert trace_page.status_code == 200
+    assert "demand_pain_scorer" in trace_page.text and "3 steps" in trace_page.text
 
     reset_db_engine()
     get_settings.cache_clear()
