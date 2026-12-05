@@ -16,8 +16,7 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 - [x] Project report PDF (title page, contents, 10-page body and screenshot appendix, source in `docs/report/`) and screenshot captions
 
 ## Remaining
-- [ ] Update the report: v2 fine-tuning table and no-help case, on-demand scouting no longer a known limit; commit its source
-- [ ] Issues for the remaining tasks, linked to their PRs
-- [ ] Release PR from `dev` to `main` (approval from the other member, all required checks)
+- [x] Release PR #10 from `dev` to `main` (approved, 15 checks green; closed issues #7 and #8)
+- [ ] Second release from `dev` to `main` with the complete report, AI-usage notes and signed contribution table
 - [ ] Confirm personal review notes in the AI-usage log and enter both contribution hours and signatures
 - [ ] Submit through GCR after team verification

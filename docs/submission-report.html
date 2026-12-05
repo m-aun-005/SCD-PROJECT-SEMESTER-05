@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Idea Validator | CS4032 Project Report</title>
+<style>
+@page { size:A4; margin:17mm 18mm 18mm; }
+* { box-sizing:border-box }
+body { color:#222b36; font:10.6pt/1.54 'Segoe UI', sans-serif; margin:0 }
+section { break-after:page }
+section:last-child { break-after:auto }
+header { border-bottom:2px solid #006b70; color:#006b70; font-weight:650; padding-bottom:8px }
+h1 { color:#112439; font-size:36pt; line-height:1.05; margin:32px 0 12px }
+h2 { color:#112439; font-size:23pt; line-height:1.1; margin:24px 0 10px }
+h3 { color:#006b70; font-size:13pt; margin:20px 0 6px }
+p { margin:5px 0 12px }
+table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:9.8pt }
+td,th { padding:6px 8px; border-bottom:1px solid #cbd7dc; text-align:left; vertical-align:top }
+th { background:#e9f1f3; color:#123847 }
+code { font:9pt Consolas,monospace }
+.lead { font-size:15pt; color:#3a5465 }
+.authors { border-block:1px solid #cbd7dc; padding:12px 0; margin:20px 0 }
+.flow { padding:13px; background:#e9f1f3; border-left:3px solid #006b70; margin:9px 0 15px; font-weight:600 }
+.reference { font-size:9pt; color:#385566 }
+a { color:inherit }
+</style>
+<section>
+<header>CS4032 · Software Construction and Development</header>
+<h1>Idea Validator</h1>
+<p class="lead">Evidence-based project discovery and validation</p>
+<p class="authors">Muhammad Aoun · 24P-3099<br>Taaha Urfan · 24i-3083<br>Semester 5 · 5 December 2026</p>
+<h2>Summary</h2>
+<p>Students describe an idea or ask the system to propose one. Agents retrieve evidence, assess six dimensions against rubrics, and challenge claims. A deterministic engine turns the inputs into a verdict. The student can inspect the sources and agent activity, challenge individual claims, change assumptions, and compare saved versions.</p>
+<p>Discover debaters cite the niche-gap evidence they use. Validate asks for missing feasibility inputs before scoring. When matching evidence is sparse, Validate asks permission to scout Hacker News and GitHub. The orchestration state persists across clarification, scouting, and spending approvals.</p>
+<h3>Architecture</h3>
+<figure class="flow" style="margin-inline:0">
+React student workspace → ingress → FastAPI gateway → orchestrator<br>
+&nbsp;&nbsp;↳ Analyst and knowledge base → hybrid retrieval → evidence IDs<br>
+&nbsp;&nbsp;↳ Rubric scorers → fine-tuned model server or hosted fallback<br>
+&nbsp;&nbsp;↳ Critic and skeptic → deterministic verdict engine<br>
+&nbsp;&nbsp;↳ AgenticOps → trace, replay, evaluation, metrics, and drift
+</figure>
+<p>PostgreSQL stores identities, versions, runs, and decisions. Redis supports caching and coordination. Qdrant supports vector retrieval. Scouts feed the knowledge base through the tool layer, which enforces fetch permissions and per-run page budgets.</p>
+<p class="reference">Repository and evidence index · <a href="https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05">SCD-PROJECT-SEMESTER-05</a> · <code>docs/evidence/screenshots/README.md</code></p>
+</section>
+<section>
+<header>Idea Validator · Design and verdicts</header>
+<h2>Modules and scoring</h2>
+<table><thead><tr><th>Modules</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>M1-M3</td><td>Web UI, API, versioned persistence and cache, resumable orchestration</td></tr>
+<tr><td>M4-M7, M6i</td><td>Source scouts, guarded fetches, ingestion, hybrid knowledge base and niche analysis</td></tr>
+<tr><td>M8-M10 and M10t</td><td>Discover debate, independent rubric scorers, fine-tuned scorer and hosted fallback</td></tr>
+<tr><td>M11-M14</td><td>Deterministic verdict, claim critic, AgenticOps, delivery and Kubernetes</td></tr>
+</tbody></table>
+<p>Six rubric dimensions carry scores from 0 to 5. The engine scales each dimension to its weighted share of a 100-point total. For a portfolio profile, demand, competition, differentiation, feasibility, risk, and learning use 15%, 15%, 15%, 25%, 10%, and 20% respectively.</p>
+<p>Evidence requires at least three sources across two platforms. Feasibility compares the estimate against available hours. Duplicate checking uses the coordination and differentiation rules. A blocker or a confident Risk score at or below 1.0 fails the Risk gate. Low evidence or confidence triggers abstention. The deployed thresholds are GO ≥ 71, NO-GO &lt; 51, and a dimension floor of 1.75. The engine checks stability by perturbing weights by 20%.</p>
+<h3>Worked example</h3>
+<p>The hand-entered CI log triage demo supplied scores of 3.5, 2, 3, 4, 3.5, and 4.5. Their weighted contributions were 10.5, 6, 9, 20, 7, and 18 for a total of 70.5. With the gates satisfied, the score produced PIVOT. Applying an engine proposal created version 2. A separate challenge removed a competing claim whose citation could not be resolved.</p>
+<p class="reference"><code>config/verdict.yaml</code> · <code>docs/decisions/0005-verdict-tuning-and-added-rules.md</code> · UI03-UI06</p>
+</section>
+<section>
+<header>Idea Validator · Evaluation and knowledge base</header>
+<h2>Verdict tuning</h2>
+<p>The team labelled 30 ideas. Raw agreement across 18 independently labelled cases was 55.6%, with Cohen's κ = 0.387. A threshold search used 24 cases and penalized any GO on a human NO-GO. Rule changes followed inspection of holdout errors, so the six-case holdout is only independent for threshold selection.</p>
+<table><thead><tr><th>Split</th><th>Starting rules</th><th>Deployed rules</th><th>GO on human NO-GO</th></tr></thead><tbody><tr><td>Tune</td><td>20/24 · 83.3%</td><td>23/24 · 95.8%</td><td>0 for both</td></tr><tr><td>Holdout</td><td>3/6 · 50.0%</td><td>5/6 · 83.3%</td><td>0 for both</td></tr></tbody></table>
+<p>Holdout confusion matrices list predicted counts in the order GO, PIVOT, NO-GO, insufficient evidence.</p>
+<table><thead><tr><th>Human label</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>GO</td><td>1, 1, 0, 0</td><td>1, 1, 0, 0</td></tr><tr><td>PIVOT</td><td>0, 2, 0, 0</td><td>0, 2, 0, 0</td></tr><tr><td>NO-GO</td><td>0, 1, 0, 0</td><td>0, 0, 1, 0</td></tr><tr><td>Insufficient evidence</td><td>1, 0, 0, 0</td><td>0, 0, 0, 1</td></tr></tbody></table>
+<h3>Knowledge base</h3>
+<p>The committed snapshot contains 2,057 cards from GitHub (575), Hacker News (732), and the YC directory (750). The scout roster also supports Reddit and Product Hunt. Hybrid retrieval combines sparse and dense signals, applies filters, and reranks. Results carry stable <code>card_id#cN</code> citations.</p>
+<p>The retrieval gate recorded recall@5 of 1.0 and mean reciprocal rank of 0.94 across 20 benchmark queries against a 13-chunk evaluation corpus. The miniature benchmark is a regression test. Full snapshot retrieval accuracy remains unmeasured.</p>
+<p class="reference"><code>eval/verdict/tuning_report.md</code> · <code>jobs/ingestion/snapshot/</code> · RT01</p>
+</section>
+<section>
+<header>Idea Validator · Fine-tuning and AgenticOps</header>
+<h2>Model evaluation</h2>
+<p>Qwen2.5-1.5B-Instruct was adapted on Kaggle with 4-bit NF4 QLoRA, rank 16, alpha 32, dropout 0.05, three epochs, learning rate 0.0002, effective batch size 16, and sequence length 1,024. The current dataset has 295 training rows and 65 test rows. The training split falls five rows short of a strict 300-training-row interpretation. The deployed v2 adapter was merged and exported to quantized GGUF.</p>
+<p>All three models were evaluated on 65 held-out rows. Mean absolute error (MAE) uses outputs with a numeric score. The local GGUF models ran on CPU and the hosted model ran on Groq.</p>
+<table><thead><tr><th>Model</th><th>MAE</th><th>Within 1 point</th><th>Valid JSON</th><th>Real evidence IDs</th><th>Mean latency</th><th>Cost per score</th></tr></thead><tbody>
+<tr><td>Base Qwen2.5</td><td>3.750</td><td>27.7%</td><td>67.7%</td><td>0.0%</td><td>22.49 s</td><td>$0 API cost</td></tr>
+<tr><td>Fine-tuned v2</td><td>0.885</td><td>75.4%</td><td>100.0%</td><td>100.0%</td><td>15.87 s</td><td>$0 API cost</td></tr>
+<tr><td>Hosted GPT-OSS 120B</td><td>1.871</td><td>20.0%</td><td>47.7%</td><td>0.0%</td><td>1.27 s</td><td>$0.000264</td></tr>
+</tbody></table>
+<p>For the feasibility of Pule, a single-file sticky notes app, the reference and base scores were both 5.0. The v2 adapter scored it 2.5 even though its reasoning described a build of only a few days. It cited the project evidence and omitted the student's available hours, which the feasibility rubric uses.</p>
+<h3>AgenticOps</h3>
+<p>A live end-to-end Validate run recorded 14 trace steps and produced a GO at a cost of about $0.0039. The dashboard sample logged 31 verdicts, a cost per verdict of $0.002629, and a cache hit rate of 2.29%. The drift report tracks baseline and current verdict distributions, niche coverage, and data age after ingestion. The nightly run recorded recall@5 of 1.0, verdict agreement of 93.33%, and six passing behaviour cases.</p>
+<p class="reference"><code>config/finetune.yaml</code> · <code>eval/finetune/README.md</code> · FT01 · <code>docs/evidence/logs/E2E00_summary.md</code> · AO01-AO03</p>
+</section>
+<section>
+<header>Idea Validator · Platform and limits</header>
+<h2>Platform and verification</h2>
+<p>GitHub Actions runs static checks, unit and UI tests, retrieval gates, image builds and scans, and manifest validation. Jenkins builds commit-tagged images, pushes them to Docker Hub, deploys them, and runs smoke checks. Its timer-triggered path also runs evaluation. A separate deliberately failed build stopped before deployment.</p>
+<p>Kubernetes runs service Deployments and data StatefulSets, with migration and seed Jobs, scout CronJobs, and an Ingress for the React UI and the gateway. Calico enforces the namespace egress policies. The gateway probe was blocked and the tools probe reached the test endpoint. A bad UI image caused a pull error while the previous replica continued to serve. Rolling back restored the working deployment.</p>
+<p>The initial kind load test served 1,061 requests in 36 seconds. A rerun on Minikube under Ubuntu on WSL 2 served 36,885 UI and gateway health requests in 112 seconds with zero failures. During the rerun, the gateway scaled from two to five replicas. The highest gateway samples were 448m CPU and 84 MiB. The highest UI samples were 27m and 4 MiB. Current UI requests are 50m/64 MiB and limits are 150m/128 MiB. Gateway requests are 100m/192 MiB and limits are 500m/384 MiB. A separate agent-mode validation on kind saw the model pod at 1,994m and 1,209 MiB.</p>
+<p>Hosted Discover returned five ranked ideas for $0.018428. Two low-budget runs exercised the approval gate. Declining stopped at zero spend, while approving resumed the run. An insufficient-evidence demo showed how the app explains unavailable scores.</p>
+<h3>Known limits and next steps</h3>
+<p>When Validate retrieves fewer than three cards matching the title keywords, it offers a live scouting step. Approval lets the Hacker News and GitHub scouts fetch up to four pages through the tool layer, subject to the run's page budget. Validate indexes relevant records and searches again. Declining continues with the existing evidence.</p>
+<p>Title keyword matching can miss relevant records or admit loose matches. New cards enter the knowledge base immediately and appear in niche statistics after the next scheduled refresh. Discover can still produce ideas with sparse support. Next steps include a larger retrieval benchmark and a longer mixed agent workload on Kubernetes to refine resource allocations.</p>
+<p class="reference"><code>docs/evidence/logs/minikube-wsl/README.md</code> · <code>docs/evidence/logs/RS_agent-kind-validation.txt</code> · <code>docs/evidence/logs/JK_dockerhub-delivery.txt</code> · ADR-0006 · UI02</p>
+</section>
+</html>
