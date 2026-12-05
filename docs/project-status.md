@@ -2,7 +2,7 @@
 
 Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and §6 (submission), and
 `Project_Guide.pdf` §4 (Git and platform). Owners: **MA** = Muhammad Aoun (backend, repo owner),
-**TU** = Taaha Urfan (UI and platform).
+**TU** = Taaha Urfan (UI and platform; M2, M3 and M7 pair-programmed with MA).
 
 ## 1. Modules
 
@@ -10,13 +10,13 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 |---|---|---|---|
 | M1 API gateway (MA) | Done | Auth, profile, runs, SSE, approvals, compare, `/evidence/sources`, rate limits, `/health` `/ready` `/metrics`; tests in `tests/test_gateway_api.py` | – |
 | M1 Web UI (TU) | Done | `services/ui/` (7 component tests), screenshots UI01–UI06 | – |
-| M2 persistence and cache (MA) | Done | 16 tables with Alembic, Redis cache keyed by profile and rubric versions | – |
-| M3 orchestrator (MA) | Done | Discover and Validate state machines, budgets and approvals, resumable runs, re-score on what-if, traces; Validate scouts on demand when the KB has too few matching cards (ADR-0006) | – |
+| M2 persistence and cache (MA, TU) | Done | 16 tables with Alembic, Redis cache keyed by profile and rubric versions | – |
+| M3 orchestrator (MA, TU) | Done | Discover and Validate state machines, budgets and approvals, resumable runs, re-score on what-if, traces; Validate scouts on demand when the KB has too few matching cards (ADR-0006) | – |
 | M4 scouts (MA) | Done | HN, GitHub, YC directory, Reddit, Product Hunt; CronJobs in `k8s/05-scout-cronjobs.yaml`; on demand from Validate after approval (`services/orchestrator/scouting.py`); drift report after ingestion (`AO03_drift-after-ingestion.txt`) | – |
 | M5 tool layer (MA) | Done | `/fetch` with allow-list, robots.txt, rate limits, cache, sanitizer, per-run page budget; NetworkPolicy evidence NP01/NP02 | – |
 | M6 knowledge base (MA) | Done | Hybrid search with rerank, filters, `card_id#cN` citations, retrieval gate (RT01: recall@5 1.0, MRR 0.94 on 20 queries) | The 20 benchmark queries use a 13-chunk corpus, not the full KB; say so in the report |
 | M6i ingestion (MA) | Done | 2,057 cards (GitHub 575, HN 732, YC 750) in `jobs/ingestion/snapshot/` | – |
-| M7 analyst (MA) | Done | Named niches, monthly `niche_stats`, rising / flat / saturated, gap list | – |
+| M7 analyst (MA, TU) | Done | Named niches, monthly `niche_stats`, rising / flat / saturated, gap list | – |
 | M8 idea agents (MA) | Done | Ideator, Gap Analyst and Skeptic debate (up to 3 rounds), ideas cite gap evidence | Many Discover ideas end INSUFFICIENT_EVIDENCE because the KB has little evidence for new ideas (known limit) |
 | M9 scorers (MA) | Done | 4 parallel scorers, own rubrics, cite evidence ids or abstain | – |
 | M10 scoring model (MA) | Done | `scorer-lora-v2` release, model server, schema retry, hosted fallback | – |
@@ -60,7 +60,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Extra backend screenshots | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 second live run, FT02a–e Kaggle fine-tuning run, FT03 v2 training log, GH05 release PR #1 checks |
 | AI-usage log | Present. Kept as it is by team decision; four `[TO FILL]` notes and some "review pending" rows remain |
 | At least 3 design decision records | Done (6 ADRs) |
-| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 15) and signatures (M.A., T.U.) entered |
+| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 18) and signatures (M.A., T.U.) entered |
 
 ## 4. Gaps, by owner
 
