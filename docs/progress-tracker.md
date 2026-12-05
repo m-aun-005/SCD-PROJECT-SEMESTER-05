@@ -18,5 +18,5 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 ## Remaining
 - [ ] Confirm the [report update](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/7) and [release](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/8) are in `main` after the required checks and teammate approval
 - [x] Contribution table: hours and signatures entered
-- [ ] Confirm personal review notes in the AI-usage log
+- [x] AI-usage log kept as it is (decision of 2026-12-05)
 - [ ] Submit through GCR after team verification
