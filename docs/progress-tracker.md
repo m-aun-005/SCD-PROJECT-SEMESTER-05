@@ -13,7 +13,7 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 - [x] Live end-to-end run of every user story (`scripts/e2e_live.py`, evidence E2E00–E2E09)
 - [x] Evidence screenshots: GA01–02, GH01–04, JK01–03, K801, NP01–02, RL01–04, RS01–02, RS04, UI01–06, AO01–03, RT01, FT01 (cluster captures native from the WSL 2 Minikube rerun)
 - [x] Active protection on `main`, checked PR into `main`, and the merge-conflict PR #5 (merged)
-- [x] Project report PDF (9-page body plus screenshot appendix, source in `docs/report/`) and screenshot captions
+- [x] Project report PDF (title page, contents, 10-page body and screenshot appendix, source in `docs/report/`) and screenshot captions
 
 ## Remaining
 - [ ] Update the report: v2 fine-tuning table and no-help case, on-demand scouting no longer a known limit; commit its source

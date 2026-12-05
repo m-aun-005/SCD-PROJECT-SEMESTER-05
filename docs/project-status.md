@@ -48,7 +48,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Item | Status |
 |---|---|
 | Repository with a README that lets someone start the system | Done (README rewritten 2026-12-05) |
-| Report PDF (at most 10 pages) | [Report](../output/pdf/CS4032-Idea-Validator-Report.pdf): 9-page body covering every §6.2 section, with Appendix A holding all screenshots and captions (26 pages in all). Source `docs/report/report.html`, rebuilt with `scripts/build_report.sh` |
+| Report PDF (at most 10 pages) | [Report](../output/pdf/CS4032-Idea-Validator-Report.pdf): plain black-and-white layout with a title page and contents, a 10-page body (pages 3–12) covering every §6.2 section, and Appendix A with all screenshots and captions (30 pages in all). Source `docs/report/report.html`, rebuilt with `scripts/build_report.sh` |
 | Screenshot: protected `main` and a PR with required checks | GH01 shows the active ruleset and GH02 shows [PR #2 checks](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/2/checks) |
 | Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5) (approved and merged). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |

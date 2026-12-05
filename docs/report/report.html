@@ -12,42 +12,42 @@
 
 <!-- ============================== COVER + CONTENTS ============================== -->
 <header class="cover" id="cover">
-  <p class="course">CS4032 · Software Construction and Development · Semester 5</p>
+  <p class="course">CS4032 Software Construction and Development<br>Semester 5</p>
   <h1 class="title">Idea Validator</h1>
   <p class="subtitle">Idea Generator with Go / No-Go: evidence-based discovery and validation of student project ideas</p>
   <table class="people">
-    <tr><th>Muhammad Aoun</th><td>24P-3099</td><td>Backend M1 API–M13, repository owner</td><td>GitHub <code>m-aun-005</code></td></tr>
-    <tr><th>Taaha Urfan</th><td>24i-3083</td><td>M1 web UI, M14 platform (Docker, CI/CD, Kubernetes)</td><td>GitHub <code>T-Urfan</code></td></tr>
+    <tr><th>Muhammad Aoun</th><td>24P-3099</td><td>backend (M1 API to M13)</td></tr>
+    <tr><th>Taaha Urfan</th><td>24i-3083</td><td>web UI and platform (M1 UI, M14)</td></tr>
   </table>
-  <p class="meta">Repository <a href="https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05">github.com/m-aun-005/SCD-PROJECT-SEMESTER-05</a> · report version of 5 December 2026 (branch <code>dev</code>) · source <code>docs/report/report.html</code>, built with <code>scripts/build_report.sh</code> · main body pages 1–9 (limit 10); Appendix A screenshots from page 10</p>
+  <p class="meta">Project report<br>5 December 2026<br><br>Repository: <a href="https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05">github.com/m-aun-005/SCD-PROJECT-SEMESTER-05</a></p>
 </header>
 
 <div class="front">
   <nav class="toc" id="contents" aria-label="Contents">
     <h2 class="nonum">Contents</h2>
     <ol>
-      <li><a href="#s1">Summary and changes from the specified architecture</a><span class="pg">1</span></li>
-      <li><a href="#s2">Modules and architecture</a><span class="pg">2</span></li>
-      <li><a href="#s3">Verdict design and tuning</a><span class="pg">3</span></li>
-      <li><a href="#s4">Knowledge base and retrieval</a><span class="pg">4</span></li>
-      <li><a href="#s5">Fine-tuning the scoring model (M10t)</a><span class="pg">5</span></li>
-      <li><a href="#s6">AgenticOps results (M13)</a><span class="pg">6</span></li>
-      <li><a href="#s7">Platform: pipeline and Kubernetes (M14)</a><span class="pg">7</span></li>
-      <li><a href="#s8">Known limits and next steps</a><span class="pg">8</span></li>
-      <li><a href="#s9">Evidence index</a><span class="pg">8</span></li>
-      <li class="app"><a href="#appendix">Appendix A: screenshots with captions</a><span class="pg">10</span></li>
+      <li><a href="#s1">1  Summary and changes from the specified architecture</a><span class="pg">3</span></li>
+      <li><a href="#s2">2  Modules and architecture</a><span class="pg">3</span></li>
+      <li><a href="#s3">3  Verdict design and tuning</a><span class="pg">5</span></li>
+      <li><a href="#s4">4  Knowledge base and retrieval</a><span class="pg">7</span></li>
+      <li><a href="#s5">5  Fine-tuning the scoring model (M10t)</a><span class="pg">8</span></li>
+      <li><a href="#s6">6  AgenticOps results (M13)</a><span class="pg">9</span></li>
+      <li><a href="#s7">7  Platform: pipeline and Kubernetes (M14)</a><span class="pg">10</span></li>
+      <li><a href="#s8">8  Known limits and next steps</a><span class="pg">11</span></li>
+      <li><a href="#s9">9  Evidence index</a><span class="pg">12</span></li>
+      <li class="app"><a href="#appendix">Appendix A: screenshots with captions</a><span class="pg">13</span></li>
     </ol>
   </nav>
   <aside class="keyfacts" aria-label="Key results">
-    <h2 class="nonum">Key results</h2>
+    <h2 class="nonum">Main results</h2>
     <ul>
-      <li><b>Verdict tuning:</b> agreement with the human labels 76.7% → <b>93.3%</b> on all 30 cases; GO on a human NO-GO: <b>0</b> before and after (§3.6).</li>
-      <li><b>Fine-tuning:</b> scorer-lora@v2 MAE <b>0.885</b> vs hosted 1.871 and base 3.750; 100% valid JSON and real evidence ids (§5).</li>
-      <li><b>Knowledge base:</b> 2,057 cards, 376 niches; retrieval recall@5 <b>1.0</b>, MRR <b>0.94</b> on the 20-query benchmark (§4).</li>
-      <li><b>Live Validate run:</b> GO (BORDERLINE) 83.0 in 33 s for $0.0039; 14 trace steps across 10 agents (§6).</li>
-      <li><b>Platform:</b> 12 images, 15 PR checks, Jenkins delivery; 36,885 load-test responses with 0 failures, HPA 2 → 5 (§7).</li>
+      <li>Verdict tuning raised agreement with our labels from 76.7% to 93.3% over all 30 cases, and the engine never gave GO to an idea we had labelled NO-GO (§3.6).</li>
+      <li>The fine-tuned scorer (scorer-lora@v2) has a mean absolute error of 0.885, against 1.871 for the hosted model and 3.750 for the base model, and always returns valid JSON with real evidence ids (§5).</li>
+      <li>The knowledge base holds 2,057 cards in 376 niches. Retrieval reaches recall@5 of 1.0 and MRR of 0.94 on our 20-query benchmark (§4).</li>
+      <li>A live Validate run returned GO (BORDERLINE) with a score of 83.0 in 33 seconds and cost $0.0039 (§6).</li>
+      <li>The system ships as 12 images behind 15 pull-request checks and a Jenkins delivery job. Under load the gateway served 36,885 requests without a failure and scaled from 2 to 5 pods (§7).</li>
     </ul>
-    <p class="searchtip"><b>Searching this PDF.</b> Every module, user story, figure and file keeps one ID: search <code>M11</code>, <code>U7</code>, <code>ADR-0005</code>, <code>Table 4</code>, <code>GH03</code> or a path such as <code>config/verdict.yaml</code>. The PDF bookmarks follow the headings, and §9 maps every requirement to its section, screenshot and file.</p>
+    <p class="searchtip"><b>Finding things.</b> We use the same IDs as the specification and the repository throughout, so searching the PDF for a module (<code>M11</code>), a user story (<code>U7</code>), a decision record (<code>ADR-0005</code>), a screenshot (<code>GH03</code>) or a file path finds every place it is discussed. The PDF bookmarks follow the section headings, and Section 9 lists where each requirement is answered. The report source is <code>docs/report/report.html</code>; <code>scripts/build_report.sh</code> rebuilds this PDF.</p>
   </aside>
 </div>
 
@@ -85,69 +85,65 @@
 <svg viewBox="0 0 725 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig1-title">
   <title id="fig1-title">Architecture of the Idea Validator, modules M1 to M14</title>
   <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
   </defs>
   <style>
-    .b{fill:#f8fafc;stroke:#94a3b8;stroke-width:1}
-    .core{fill:#eef2ff;stroke:#6366f1}
-    .det{fill:#ecfdf5;stroke:#10b981}
-    .data{fill:#fff7ed;stroke:#f59e0b}
-    .net{fill:#fef2f2;stroke:#ef4444}
-    .ops{fill:#f1f5f9;stroke:#64748b}
-    .t{font:600 11px 'Segoe UI',Arial,sans-serif;fill:#0f172a}
-    .s{font:400 9px 'Segoe UI',Arial,sans-serif;fill:#334155}
-    .l{stroke:#475569;stroke-width:1.2;fill:none;marker-end:url(#ah)}
-    .d{stroke:#475569;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ah)}
-    .lane{font:600 8.5px 'Segoe UI',Arial,sans-serif;fill:#64748b;letter-spacing:.06em}
+    .b,.core,.det,.data,.ops{fill:#fff;stroke:#000;stroke-width:0.9}
+    .net{fill:#fff;stroke:#000;stroke-width:2.2}
+    .det{stroke-width:0.9;stroke-dasharray:none}
+    .t{font:bold 12px 'Times New Roman',Times,serif;fill:#000}
+    .s{font:10.2px 'Times New Roman',Times,serif;fill:#000}
+    .l{stroke:#000;stroke-width:1;fill:none;marker-end:url(#ah)}
+    .d{stroke:#000;stroke-width:1;fill:none;stroke-dasharray:4 3;marker-end:url(#ah)}
   </style>
   <!-- Row 1: edge -->
-  <rect class="b" x="20" y="22" width="110" height="40" rx="5"/><text class="t" x="30" y="39">Student browser</text><text class="s" x="30" y="53">React app, live SSE</text>
-  <rect class="b" x="160" y="22" width="110" height="40" rx="5"/><text class="t" x="170" y="39">Ingress (nginx)</text><text class="s" x="170" y="53">/ → UI · /api → gateway</text>
-  <rect class="core" x="300" y="8" width="190" height="28" rx="5"/><text class="t" x="310" y="26">M1 Web UI</text><text class="s" x="375" y="26">React + Vite (nginx)</text>
-  <rect class="core" x="300" y="44" width="190" height="32" rx="5"/><text class="t" x="310" y="58">M1 API gateway</text><text class="s" x="310" y="70">FastAPI · auth · runs · SSE · HPA 2–5</text>
-  <rect class="data" x="520" y="14" width="185" height="56" rx="5"/><text class="t" x="530" y="31">M2 Postgres + Redis</text><text class="s" x="530" y="45">16 tables (Alembic) · cache keyed</text><text class="s" x="530" y="57">by profile and rubric versions</text>
+  <rect class="b" x="20" y="22" width="110" height="40" rx="2"/><text class="t" x="30" y="39">Student browser</text><text class="s" x="30" y="53">React app, live SSE</text>
+  <rect class="b" x="160" y="22" width="110" height="40" rx="2"/><text class="t" x="170" y="39">Ingress (nginx)</text><text class="s" x="170" y="53">/ → UI · /api → gateway</text>
+  <rect class="core" x="300" y="8" width="190" height="28" rx="2"/><text class="t" x="310" y="26">M1 Web UI</text><text class="s" x="375" y="26">React + Vite (nginx)</text>
+  <rect class="core" x="300" y="44" width="190" height="32" rx="2"/><text class="t" x="310" y="58">M1 API gateway</text><text class="s" x="310" y="70">FastAPI · auth · runs · SSE · HPA 2–5</text>
+  <rect class="data" x="520" y="14" width="185" height="56" rx="2"/><text class="t" x="530" y="31">M2 Postgres + Redis</text><text class="s" x="530" y="45">16 tables (Alembic) · cache keyed</text><text class="s" x="530" y="57">by profile and rubric versions</text>
   <path class="l" d="M130 42 H158"/>
   <path class="l" d="M270 36 L298 24"/>
   <path class="l" d="M270 50 L298 60"/>
   <path class="l" d="M490 58 H518"/>
   <!-- Row 2: orchestrator -->
-  <rect class="core" x="20" y="100" width="685" height="44" rx="6"/>
+  <rect class="core" x="20" y="100" width="685" height="44" rx="2"/>
   <text class="t" x="32" y="118">M3 Orchestrator</text>
   <text class="s" x="32" y="133">Discover and Validate state machines · budgets and approvals (U4) · clarifying questions · resumable checkpoints · re-score after a what-if</text>
   <path class="l" d="M395 76 V98"/>
   <path class="d" d="M612 70 V98"/>
   <!-- Row 3: agents -->
-  <rect class="b" x="20" y="182" width="125" height="52" rx="5"/><text class="t" x="28" y="199">M7 Niche analyst</text><text class="s" x="28" y="212">named niches, monthly</text><text class="s" x="28" y="224">trends, gap list</text>
-  <rect class="b" x="160" y="182" width="125" height="52" rx="5"/><text class="t" x="168" y="199">M8 Idea agents</text><text class="s" x="168" y="212">Ideator · Gap Analyst ·</text><text class="s" x="168" y="224">Skeptic, ≤ 3 rounds</text>
-  <rect class="b" x="300" y="182" width="125" height="52" rx="5"/><text class="t" x="308" y="199">M9 Scorers (4)</text><text class="s" x="308" y="212">parallel, 6 dimensions,</text><text class="s" x="308" y="224">cite ids or abstain</text>
-  <rect class="b" x="440" y="182" width="125" height="52" rx="5"/><text class="t" x="448" y="199">M12 Critic</text><text class="s" x="448" y="212">claim vs evidence, input</text><text class="s" x="448" y="224">rail, injection defence</text>
-  <rect class="det" x="580" y="182" width="125" height="52" rx="5"/><text class="t" x="588" y="199">M11 Verdict engine</text><text class="s" x="588" y="212">deterministic, no LLM;</text><text class="s" x="588" y="224">sensitivity, what-if</text>
+  <rect class="b" x="20" y="182" width="125" height="52" rx="2"/><text class="t" x="28" y="199">M7 Niche analyst</text><text class="s" x="28" y="212">named niches, monthly</text><text class="s" x="28" y="224">trends, gap list</text>
+  <rect class="b" x="160" y="182" width="125" height="52" rx="2"/><text class="t" x="168" y="199">M8 Idea agents</text><text class="s" x="168" y="212">Ideator · Gap Analyst ·</text><text class="s" x="168" y="224">Skeptic, ≤ 3 rounds</text>
+  <rect class="b" x="300" y="182" width="125" height="52" rx="2"/><text class="t" x="308" y="199">M9 Scorers (4)</text><text class="s" x="308" y="212">parallel, 6 dimensions,</text><text class="s" x="308" y="224">cite ids or abstain</text>
+  <rect class="b" x="440" y="182" width="125" height="52" rx="2"/><text class="t" x="448" y="199">M12 Critic</text><text class="s" x="448" y="212">claim vs evidence, input</text><text class="s" x="448" y="224">rail, injection defence</text>
+  <rect class="det" x="580" y="182" width="125" height="52" rx="2"/><text class="t" x="588" y="199">M11 Verdict engine</text><text class="s" x="588" y="212">deterministic, no LLM;</text><text class="s" x="588" y="224">sensitivity, what-if</text>
   <path class="l" d="M82 144 V180"/><path class="l" d="M222 144 V180"/><path class="l" d="M362 144 V180"/><path class="l" d="M502 144 V180"/><path class="l" d="M642 144 V180"/>
   <!-- Row 4 -->
-  <rect class="data" x="20" y="268" width="265" height="44" rx="5"/><text class="t" x="28" y="285">M6 Knowledge base (RAG)</text><text class="s" x="28" y="299">keyword + vector search, fusion, rerank · card_id#cN</text>
+  <rect class="data" x="20" y="268" width="265" height="44" rx="2"/><text class="t" x="28" y="285">M6 Knowledge base (RAG)</text><text class="s" x="28" y="299">keyword + vector search, fusion, rerank · card_id#cN</text>
   <path class="l" d="M82 266 V236"/><path class="l" d="M222 266 V236"/>
-  <rect class="det" x="300" y="268" width="125" height="44" rx="5"/><text class="t" x="308" y="285">M10 Model server</text><text class="s" x="308" y="299">scorer-lora@v2 GGUF, CPU</text>
-  <rect class="b" x="440" y="268" width="125" height="44" rx="5"/><text class="t" x="448" y="285">Hosted LLM</text><text class="s" x="448" y="299">gpt-oss-120b (Groq)</text>
+  <rect class="det" x="300" y="268" width="125" height="44" rx="2"/><text class="t" x="308" y="285">M10 Model server</text><text class="s" x="308" y="299">scorer-lora@v2 GGUF, CPU</text>
+  <rect class="b" x="440" y="268" width="125" height="44" rx="2"/><text class="t" x="448" y="285">Hosted LLM</text><text class="s" x="448" y="299">gpt-oss-120b (Groq)</text>
   <path class="l" d="M362 234 V266"/>
   <path class="d" d="M425 290 H438"/>
-  <rect class="ops" x="580" y="268" width="125" height="44" rx="5"/><text class="t" x="588" y="285">ConfigMap</text><text class="s" x="588" y="299">config/verdict.yaml</text>
+  <rect class="ops" x="580" y="268" width="125" height="44" rx="2"/><text class="t" x="588" y="285">ConfigMap</text><text class="s" x="588" y="299">config/verdict.yaml</text>
   <path class="l" d="M642 268 V236"/>
   <!-- Row 5: collection -->
-  <rect class="data" x="20" y="348" width="125" height="44" rx="5"/><text class="t" x="28" y="365">M6i Ingestion</text><text class="s" x="28" y="379">dedupe, chunk, embed</text>
-  <rect class="b" x="160" y="348" width="125" height="44" rx="5"/><text class="t" x="168" y="365">M4 Scouts</text><text class="s" x="168" y="379">CronJobs + on demand</text>
-  <rect class="net" x="300" y="348" width="125" height="44" rx="5"/><text class="t" x="308" y="365">M5 Tool layer</text><text class="s" x="308" y="379">allow-list, robots, budget</text>
-  <rect class="net" x="440" y="348" width="265" height="44" rx="5"/><text class="t" x="448" y="365">Internet sources</text><text class="s" x="448" y="379">HN · GitHub · YC · Reddit · Product Hunt (M5 egress only)</text>
+  <rect class="data" x="20" y="348" width="125" height="44" rx="2"/><text class="t" x="28" y="365">M6i Ingestion</text><text class="s" x="28" y="379">dedupe, chunk, embed</text>
+  <rect class="b" x="160" y="348" width="125" height="44" rx="2"/><text class="t" x="168" y="365">M4 Scouts</text><text class="s" x="168" y="379">CronJobs + on demand</text>
+  <rect class="net" x="300" y="348" width="125" height="44" rx="2"/><text class="t" x="308" y="365">M5 Tool layer</text><text class="s" x="308" y="379">allow-list, robots, budget</text>
+  <rect class="net" x="440" y="348" width="265" height="44" rx="2"/><text class="t" x="448" y="365">Internet sources</text><text class="s" x="448" y="379">HN · GitHub · YC · Reddit · Product Hunt (M5 egress only)</text>
   <path class="l" d="M82 348 V314"/>
   <path class="l" d="M160 370 H147"/>
   <path class="l" d="M285 370 H298"/>
   <path class="l" d="M425 370 H438"/>
   <!-- Row 6: ops -->
-  <rect class="ops" x="20" y="412" width="685" height="38" rx="6"/>
+  <rect class="ops" x="20" y="412" width="685" height="38" rx="2"/>
   <text class="t" x="32" y="428">M13 AgenticOps</text>
   <text class="s" x="32" y="442">traces, replay, prompt and rubric registry, evaluation harness, budgets, drift report, dashboard and /metrics · receives telemetry from every module</text>
   <text class="s" x="440" y="428">M14: 12 images · GitHub Actions · Jenkins · Kubernetes</text>
 </svg>
-<figcaption><b>Figure 1.</b> Architecture as deployed. Blue: request path; green: deterministic or fine-tuned parts; orange: data; red: the only components with internet access. Dashed arrows: optional paths (fallback, run storage).</figcaption>
+<figcaption>Figure 1. The system as deployed. The two boxes with a thick border are the only parts allowed to reach the internet. Dashed arrows are optional paths (the hosted fallback and run storage).</figcaption>
 </figure>
 
 <table class="long t-compact" id="tbl-2">
@@ -223,8 +219,8 @@
 </tbody>
 </table>
 <ul class="tight">
-<li><b>Spec rules (70 / 50 / 1.5):</b> 70.5 ≥ 70 gives <b>GO, BORDERLINE</b>. 4 of the 14 runs flip to PIVOT: competition weight +20% (69.42), feasibility weight −20% (69.87), learning weight −20% (69.53) and competition score −1 (67.5). Raising competition 2 → 3 gives 73.5, GO STABLE.</li>
-<li><b>Tuned rules (71 / 51 / 1.75):</b> 70.5 &lt; 71 gives <b>PIVOT, BORDERLINE</b>, confidence 0.86, weakest dimension competition. The smallest change found is feasibility +0.5 → 73.0 (GO). The student instead applied competition +1 as a what-if (U7, UI05): version 2 scores 73.5, <b>GO, BORDERLINE</b>.</li>
+<li><b>Spec rules (70 / 50 / 1.5):</b> 70.5 ≥ 70 gives <b>GO, BORDERLINE</b>. 4 of the 14 runs flip to PIVOT: competition weight +20% (69.42), feasibility weight −20% (69.87), learning weight −20% (69.53) and competition score −1 (67.5). Raising competition from 2 to 3 gives 73.5, GO and STABLE.</li>
+<li><b>Tuned rules (71 / 51 / 1.75):</b> 70.5 &lt; 71 gives <b>PIVOT, BORDERLINE</b>, confidence 0.86, weakest dimension competition. The smallest change the engine found was raising feasibility by 0.5, which gives 73.0 and GO. The student instead applied competition +1 as a what-if (U7, UI05): version 2 scores 73.5, <b>GO, BORDERLINE</b>.</li>
 <li><b>Challenge (U8, UI04):</b> a competition claim whose citation did not resolve was removed by the critic.</li>
 </ul>
 
@@ -234,9 +230,9 @@
 <caption>Table 6. Agreement with the human verdict; GO on a human NO-GO reported separately</caption>
 <thead><tr><th>Rules</th><th>Tune (24)</th><th>Holdout (6)</th><th>All 30</th><th>GO on a NO-GO</th></tr></thead>
 <tbody>
-<tr><td>Spec starting rules 70 / 50 / 1.5</td><td>20 · 83.3%</td><td>3 · 50.0%</td><td>23 · 76.7%</td><td>0</td></tr>
-<tr><td>Added rules only, at 70 / 50 / 1.5</td><td>20 · 83.3%</td><td>5 · 83.3%</td><td>25 · 83.3%</td><td>0</td></tr>
-<tr><td><b>Deployed: added rules + 71 / 51 / 1.75</b></td><td><b>23 · 95.8%</b></td><td><b>5 · 83.3%</b></td><td><b>28 · 93.3%</b></td><td><b>0</b></td></tr>
+<tr><td>Spec starting rules 70 / 50 / 1.5</td><td>20 (83.3%)</td><td>3 (50.0%)</td><td>23 (76.7%)</td><td>0</td></tr>
+<tr><td>Added rules only, at 70 / 50 / 1.5</td><td>20 (83.3%)</td><td>5 (83.3%)</td><td>25 (83.3%)</td><td>0</td></tr>
+<tr><td><b>Deployed: added rules + 71 / 51 / 1.75</b></td><td><b>23 (95.8%)</b></td><td><b>5 (83.3%)</b></td><td><b>28 (93.3%)</b></td><td><b>0</b></td></tr>
 </tbody>
 </table>
 <div class="matrices" id="tbl-7">
@@ -265,7 +261,7 @@
 <tr><td><b>Total</b></td><td class="r"><b>2,057</b></td><td></td><td>376 named niches, 48 gaps (M7)</td></tr>
 </tbody>
 </table>
-<p><b>Ingestion (M6i).</b> Every record passes through M5, which applies the allow-list, robots.txt, per-host rate limits, a cache and the prompt-injection sanitiser. Ingestion removes duplicates by URL and text hash, splits cards into chunks with stable ids <code>card_id#cN</code>, embeds them and indexes them. After each ingestion M7 rebuilds the niches and their monthly counts (emerging, flat or saturated) and M13 writes a drift report. A scheduled run that added 30 Hacker News cards (2,057 → 2,087) is recorded in <code>AO03_drift-after-ingestion.txt</code>.</p>
+<p><b>Ingestion (M6i).</b> Every record passes through M5, which applies the allow-list, robots.txt, per-host rate limits, a cache and the prompt-injection sanitiser. Ingestion removes duplicates by URL and text hash, splits cards into chunks with stable ids <code>card_id#cN</code>, embeds them and indexes them. After each ingestion M7 rebuilds the niches and their monthly counts (emerging, flat or saturated) and M13 writes a drift report. A run that added 30 Hacker News cards (from 2,057 to 2,087) is recorded in <code>AO03_drift-after-ingestion.txt</code>.</p>
 <p><b>Search (M6).</b> Keyword search finds exact names such as <code>LogSniff</code>; the vector search finds paraphrased problems. The two rankings are fused with reciprocal-rank fusion, filtered (source, date, niche) and reranked. Every answer cites the chunk id, so the critic (M12) can check that a claim matches its quote.</p>
 
 <h3 id="s4-2">4.2 Retrieval results</h3>
@@ -316,7 +312,7 @@
 <ul class="tight">
 <li><b>MAE</b> is the mean absolute error on the 0–5 scale over rows where the model returned a score. Local latency is laptop CPU time; the hosted model runs on Groq GPUs.</li>
 <li>The base model often scores out of 10 and writes free-text feedback. The hosted model follows the rubric text but invents its own JSON shape and never cites evidence ids. The fine-tuned model learned the schema and the citation habit, which the verdict engine depends on.</li>
-<li><b>v1 → v2.</b> The first adapter (v1, 63 rows, before three template labels were replaced) had MAE 1.698 and 39.7% within 1 point. v2 roughly halves the error.</li>
+<li><b>v1 and v2.</b> The first adapter (v1, 63 rows, before three template labels were replaced) had MAE 1.698 and 39.7% within 1 point. v2 roughly halves the error.</li>
 <li><b>Cost.</b> Local scoring is free but slow on CPU (≈16 s per dimension); the hosted fallback is 12× faster and costs about $0.0003 per score. M9 uses the model server first and falls back to the hosted model on a timeout or invalid output.</li>
 </ul>
 
@@ -383,7 +379,7 @@
 <ul class="tight">
 <li><b>Git.</b> <code>main</code> is protected by a ruleset: changes only by pull request, one approval and passing checks (GH01, GH02). Work happens on <code>dev</code> and feature branches; PR #5 recorded and resolved a real add/add merge conflict (GH03, GH04).</li>
 <li><b>GitHub Actions</b> (<code>.github/workflows/pr-checks.yml</code>, every PR to <code>main</code> or <code>dev</code>): <i>test-and-lint</i> (ruff, mypy, pytest, retrieval gate, behaviour harness), <i>ui-checks</i> (vitest, production build), <i>docker-build-and-scan</i> for 12 images with Trivy failing on any CRITICAL finding, and <i>k8s-manifest-validation</i>: 15 checks in all. GA02 is a real failure: the first UI image had critical vulnerabilities in its runtime packages; moving to a patched Alpine nginx made it green (GA01).</li>
-<li><b>Jenkins</b> (<code>Jenkinsfile</code>): Checkout → Build (images tagged with the commit) → Push (Docker Hub) → Deploy (<code>kubectl set image</code>, including the scout CronJobs) → Smoke (health, readiness and UI config) → Eval. A timer (<code>H 2 * * *</code>) runs delivery plus the nightly evaluation (JK03). JK02 shows an invalid image build stopping the pipeline before deployment.</li>
+<li><b>Jenkins</b> (<code>Jenkinsfile</code>): the stages are Checkout, Build (images tagged with the commit), Push (to Docker Hub), Deploy (<code>kubectl set image</code>, including the scout CronJobs), Smoke (health, readiness and UI config) and Eval. A timer (<code>H 2 * * *</code>) runs delivery plus the nightly evaluation (JK03). JK02 shows an invalid image build stopping the pipeline before deployment.</li>
 </ul>
 
 <h3 id="s7-2">7.2 Kubernetes design (k8s/)</h3>
@@ -407,7 +403,7 @@
 <thead><tr><th>Workload</th><th>Idle (max)</th><th>Under load (max)</th><th>Request</th><th>Limit</th><th class="l">Reading</th></tr></thead>
 <tbody>
 <tr><td>UI</td><td>20m, 3 MiB</td><td>27m, 4 MiB</td><td>50m, 64 MiB</td><td>150m, 128 MiB</td><td class="l">ample headroom</td></tr>
-<tr><td>Gateway</td><td>3m, 82 MiB</td><td>448m, 84 MiB</td><td>100m, 192 MiB</td><td>500m, 384 MiB</td><td class="l">CPU above 75% of request → HPA scaled 2 → 5 (RS04)</td></tr>
+<tr><td>Gateway</td><td>3m, 82 MiB</td><td>448m, 84 MiB</td><td>100m, 192 MiB</td><td>500m, 384 MiB</td><td class="l">CPU went above 75% of the request, so the HPA scaled from 2 to 5 pods (RS04)</td></tr>
 <tr><td>Model server</td><td>3m, 1,202 MiB</td><td>2,001m, 1,209 MiB</td><td>1 CPU, 1,536 MiB</td><td>2 CPU, 2,560 MiB</td><td class="l">CPU-bound at the limit while scoring; memory stable</td></tr>
 <tr><td>Orchestrator</td><td>3m, 93 MiB</td><td>121m, 94 MiB</td><td>200m, 256 MiB</td><td>1 CPU, 768 MiB</td><td class="l">short peaks only</td></tr>
 <tr><td>KB</td><td>3m, 112 MiB</td><td>150m, 116 MiB</td><td>100m, 192 MiB</td><td>500m, 384 MiB</td><td class="l">search is CPU work, not memory</td></tr>
@@ -441,7 +437,7 @@
 <h2>9 Evidence index</h2>
 <p>Each requirement of Project.pdf §6 and the Guide, where it is answered, and the screenshot (Appendix A) and file that show it. Screenshot IDs are the file-name prefixes in <code>docs/evidence/screenshots/</code>; logs are in <code>docs/evidence/logs/</code>.</p>
 <table class="long t-compact index" id="tbl-17">
-<caption>Table 17. Requirement → section → screenshot → file</caption>
+<caption>Table 17. Where each requirement is answered</caption>
 <thead><tr><th>Requirement</th><th>§</th><th>Screenshot</th><th>File</th></tr></thead>
 <tbody>
 <tr><td>Summary, changes from the architecture</td><td><a href="#s1">1</a></td><td>–</td><td><code>docs/decisions/</code></td></tr>
@@ -478,44 +474,44 @@
 <p>Not counted in the 10-page limit (Project.pdf §6.2). Each figure keeps the ID of its file in <code>docs/evidence/screenshots/</code>; the captions follow that folder's README.</p>
 
 <h3 id="a1">A.1 Git, CI and delivery</h3>
-<figure class="shot tall" id="GH01"><img src="../evidence/screenshots/GH01_protected-main.png" alt="GH01"><figcaption><b>GH01</b> · The active GitHub ruleset requires PR approval and passing checks on the default branch. <span class="file">GH01_protected-main.png</span></figcaption></figure>
-<figure class="shot" id="GH02"><img src="../evidence/screenshots/GH02_required-checks.png" alt="GH02"><figcaption><b>GH02</b> · PR #2 merged into <code>main</code> with its 13 passing checks; the workflow has since grown to 15 jobs. <span class="file">GH02_required-checks.png</span></figcaption></figure>
-<figure class="shot" id="GH03"><img src="../evidence/screenshots/GH03_merge-conflict.png" alt="GH03"><figcaption><b>GH03</b> · GitHub reports PR #5 as conflicting and Git reproduces the add/add conflict in the WSL terminal. <span class="file">GH03_merge-conflict.png</span></figcaption></figure>
-<figure class="shot" id="GH04"><img src="../evidence/screenshots/GH04_conflict-resolved.png" alt="GH04"><figcaption><b>GH04</b> · PR #5 lists the commit that preserved both rollout instructions and resolved the conflict. <span class="file">GH04_conflict-resolved.png</span></figcaption></figure>
-<figure class="shot" id="GA01"><img src="../evidence/screenshots/GA01_actions-green-run.png" alt="GA01"><figcaption><b>GA01</b> · GitHub Actions passes the PR workflow. <span class="file">GA01_actions-green-run.png</span></figcaption></figure>
-<figure class="shot" id="GA02"><img src="../evidence/screenshots/GA02_actions-failing-run.png" alt="GA02"><figcaption><b>GA02</b> · GitHub Actions records a failed run: the Trivy scan found critical vulnerabilities in the first UI image. <span class="file">GA02_actions-failing-run.png</span></figcaption></figure>
-<figure class="shot" id="JK01"><img src="../evidence/screenshots/JK01_jenkins-green-run.png" alt="JK01"><figcaption><b>JK01</b> · Jenkins builds and pushes the Docker Hub images, deploys, and smoke-tests. <span class="file">JK01_jenkins-green-run.png</span></figcaption></figure>
-<figure class="shot" id="JK01b"><img src="../evidence/screenshots/JK01_jenkins-local-smoke.png" alt="JK01 smoke"><figcaption><b>JK01 (smoke)</b> · The end of the same delivery: every pod running on kind and "Smoke tests passed!". <span class="file">JK01_jenkins-local-smoke.png</span></figcaption></figure>
-<figure class="shot" id="JK02"><img src="../evidence/screenshots/JK02_jenkins-failing-run.png" alt="JK02"><figcaption><b>JK02</b> · An invalid image build stops Jenkins before deployment. <span class="file">JK02_jenkins-failing-run.png</span></figcaption></figure>
-<figure class="shot" id="JK03"><img src="../evidence/screenshots/JK03_jenkins-nightly-eval.png" alt="JK03"><figcaption><b>JK03</b> · The timer starts a Jenkins delivery and nightly evaluation. <span class="file">JK03_jenkins-nightly-eval.png</span></figcaption></figure>
+<figure class="shot tall" id="GH01"><img src="../evidence/screenshots/GH01_protected-main.png" alt="GH01"><figcaption>Figure A1. <b>GH01</b>: The active GitHub ruleset requires PR approval and passing checks on the default branch. <span class="file">(GH01_protected-main.png)</span></figcaption></figure>
+<figure class="shot" id="GH02"><img src="../evidence/screenshots/GH02_required-checks.png" alt="GH02"><figcaption>Figure A2. <b>GH02</b>: PR #2 merged into <code>main</code> with its 13 passing checks; the workflow has since grown to 15 jobs. <span class="file">(GH02_required-checks.png)</span></figcaption></figure>
+<figure class="shot" id="GH03"><img src="../evidence/screenshots/GH03_merge-conflict.png" alt="GH03"><figcaption>Figure A3. <b>GH03</b>: GitHub reports PR #5 as conflicting and Git reproduces the add/add conflict in the WSL terminal. <span class="file">(GH03_merge-conflict.png)</span></figcaption></figure>
+<figure class="shot" id="GH04"><img src="../evidence/screenshots/GH04_conflict-resolved.png" alt="GH04"><figcaption>Figure A4. <b>GH04</b>: PR #5 lists the commit that preserved both rollout instructions and resolved the conflict. <span class="file">(GH04_conflict-resolved.png)</span></figcaption></figure>
+<figure class="shot" id="GA01"><img src="../evidence/screenshots/GA01_actions-green-run.png" alt="GA01"><figcaption>Figure A5. <b>GA01</b>: GitHub Actions passes the PR workflow. <span class="file">(GA01_actions-green-run.png)</span></figcaption></figure>
+<figure class="shot" id="GA02"><img src="../evidence/screenshots/GA02_actions-failing-run.png" alt="GA02"><figcaption>Figure A6. <b>GA02</b>: GitHub Actions records a failed run: the Trivy scan found critical vulnerabilities in the first UI image. <span class="file">(GA02_actions-failing-run.png)</span></figcaption></figure>
+<figure class="shot" id="JK01"><img src="../evidence/screenshots/JK01_jenkins-green-run.png" alt="JK01"><figcaption>Figure A7. <b>JK01</b>: Jenkins builds and pushes the Docker Hub images, deploys, and smoke-tests. <span class="file">(JK01_jenkins-green-run.png)</span></figcaption></figure>
+<figure class="shot" id="JK01b"><img src="../evidence/screenshots/JK01_jenkins-local-smoke.png" alt="JK01 smoke"><figcaption>Figure A8. <b>JK01 (smoke)</b>: The end of the same delivery: every pod running on kind and "Smoke tests passed!". <span class="file">(JK01_jenkins-local-smoke.png)</span></figcaption></figure>
+<figure class="shot" id="JK02"><img src="../evidence/screenshots/JK02_jenkins-failing-run.png" alt="JK02"><figcaption>Figure A9. <b>JK02</b>: An invalid image build stops Jenkins before deployment. <span class="file">(JK02_jenkins-failing-run.png)</span></figcaption></figure>
+<figure class="shot" id="JK03"><img src="../evidence/screenshots/JK03_jenkins-nightly-eval.png" alt="JK03"><figcaption>Figure A10. <b>JK03</b>: The timer starts a Jenkins delivery and nightly evaluation. <span class="file">(JK03_jenkins-nightly-eval.png)</span></figcaption></figure>
 
 <h3 id="a2">A.2 Kubernetes (Minikube on WSL 2)</h3>
-<figure class="shot" id="K801"><img src="../evidence/screenshots/K801_all-pods-running.png" alt="K801"><figcaption><b>K801</b> · Pod readiness and completed setup jobs in the application namespace. <span class="file">K801_all-pods-running.png</span></figcaption></figure>
-<figure class="shot" id="RL01"><img src="../evidence/screenshots/RL01_rollout.png" alt="RL01"><figcaption><b>RL01</b> · Kubernetes rolls out the working UI release. <span class="file">RL01_rollout.png</span></figcaption></figure>
-<figure class="shot" id="RL02"><img src="../evidence/screenshots/RL02_bad-release.png" alt="RL02"><figcaption><b>RL02</b> · The invalid image fails to pull while the working replica remains available. <span class="file">RL02_bad-release.png</span></figcaption></figure>
-<figure class="shot" id="RL03"><img src="../evidence/screenshots/RL03_rollback.png" alt="RL03"><figcaption><b>RL03</b> · Kubernetes undoes the bad release and returns the UI to ready. <span class="file">RL03_rollback.png</span></figcaption></figure>
-<figure class="shot" id="RL04"><img src="../evidence/screenshots/RL04_rollout-history.png" alt="RL04"><figcaption><b>RL04</b> · Deployment history after the rollout and rollback. <span class="file">RL04_rollout-history.png</span></figcaption></figure>
-<figure class="shot" id="NP01"><img src="../evidence/screenshots/NP01_networkpolicy-test.png" alt="NP01"><figcaption><b>NP01</b> · NetworkPolicy test: the gateway is blocked by the egress policy while the tools workload reaches the public test endpoint. <span class="file">NP01_networkpolicy-test.png</span></figcaption></figure>
-<figure class="shot" id="NP02"><img src="../evidence/screenshots/NP02_networkpolicies.png" alt="NP02"><figcaption><b>NP02</b> · The egress policies applied to the application namespace. <span class="file">NP02_networkpolicies.png</span></figcaption></figure>
-<figure class="shot" id="RS01"><img src="../evidence/screenshots/RS01_top-idle.png" alt="RS01"><figcaption><b>RS01</b> · Pod CPU and memory at idle. <span class="file">RS01_top-idle.png</span></figcaption></figure>
-<figure class="shot" id="RS02"><img src="../evidence/screenshots/RS02_top-under-load.png" alt="RS02"><figcaption><b>RS02</b> · Pod CPU and memory during the HTTP load test. <span class="file">RS02_top-under-load.png</span></figcaption></figure>
-<figure class="shot" id="RS04"><img src="../evidence/screenshots/RS04_hpa.png" alt="RS04"><figcaption><b>RS04</b> · The gateway autoscaler records the increase from two to five replicas. <span class="file">RS04_hpa.png</span></figcaption></figure>
+<figure class="shot" id="K801"><img src="../evidence/screenshots/K801_all-pods-running.png" alt="K801"><figcaption>Figure A11. <b>K801</b>: Pod readiness and completed setup jobs in the application namespace. <span class="file">(K801_all-pods-running.png)</span></figcaption></figure>
+<figure class="shot" id="RL01"><img src="../evidence/screenshots/RL01_rollout.png" alt="RL01"><figcaption>Figure A12. <b>RL01</b>: Kubernetes rolls out the working UI release. <span class="file">(RL01_rollout.png)</span></figcaption></figure>
+<figure class="shot" id="RL02"><img src="../evidence/screenshots/RL02_bad-release.png" alt="RL02"><figcaption>Figure A13. <b>RL02</b>: The invalid image fails to pull while the working replica remains available. <span class="file">(RL02_bad-release.png)</span></figcaption></figure>
+<figure class="shot" id="RL03"><img src="../evidence/screenshots/RL03_rollback.png" alt="RL03"><figcaption>Figure A14. <b>RL03</b>: Kubernetes undoes the bad release and returns the UI to ready. <span class="file">(RL03_rollback.png)</span></figcaption></figure>
+<figure class="shot" id="RL04"><img src="../evidence/screenshots/RL04_rollout-history.png" alt="RL04"><figcaption>Figure A15. <b>RL04</b>: Deployment history after the rollout and rollback. <span class="file">(RL04_rollout-history.png)</span></figcaption></figure>
+<figure class="shot" id="NP01"><img src="../evidence/screenshots/NP01_networkpolicy-test.png" alt="NP01"><figcaption>Figure A16. <b>NP01</b>: NetworkPolicy test: the gateway is blocked by the egress policy while the tools workload reaches the public test endpoint. <span class="file">(NP01_networkpolicy-test.png)</span></figcaption></figure>
+<figure class="shot" id="NP02"><img src="../evidence/screenshots/NP02_networkpolicies.png" alt="NP02"><figcaption>Figure A17. <b>NP02</b>: The egress policies applied to the application namespace. <span class="file">(NP02_networkpolicies.png)</span></figcaption></figure>
+<figure class="shot" id="RS01"><img src="../evidence/screenshots/RS01_top-idle.png" alt="RS01"><figcaption>Figure A18. <b>RS01</b>: Pod CPU and memory at idle. <span class="file">(RS01_top-idle.png)</span></figcaption></figure>
+<figure class="shot" id="RS02"><img src="../evidence/screenshots/RS02_top-under-load.png" alt="RS02"><figcaption>Figure A19. <b>RS02</b>: Pod CPU and memory during the HTTP load test. <span class="file">(RS02_top-under-load.png)</span></figcaption></figure>
+<figure class="shot" id="RS04"><img src="../evidence/screenshots/RS04_hpa.png" alt="RS04"><figcaption>Figure A20. <b>RS04</b>: The gateway autoscaler records the increase from two to five replicas. <span class="file">(RS04_hpa.png)</span></figcaption></figure>
 
 <h3 id="a3">A.3 Student interface</h3>
-<figure class="shot ui" id="UI01"><img src="../evidence/screenshots/UI01_profile.png" alt="UI01"><figcaption><b>UI01</b> · Student profile and saved preferences in the browser (U1). <span class="file">UI01_profile.png</span></figcaption></figure>
-<figure class="shot ui" id="UI02"><img src="../evidence/screenshots/UI02_discover-results.png" alt="UI02"><figcaption><b>UI02</b> · Five ranked ideas from the live Discover run (U2). <span class="file">UI02_discover-results.png</span></figcaption></figure>
-<figure class="shot ui" id="UI03"><img src="../evidence/screenshots/UI03_verdict-card.png" alt="UI03"><figcaption><b>UI03</b> · Verdict card for the CI log triage idea, the worked example of §3.5 (U6). <span class="file">UI03_verdict-card.png</span></figcaption></figure>
-<figure class="shot ui" id="UI04"><img src="../evidence/screenshots/UI04_challenge.png" alt="UI04"><figcaption><b>UI04</b> · The challenge removes an unsupported competition claim (U8). <span class="file">UI04_challenge.png</span></figcaption></figure>
-<figure class="shot ui" id="UI05"><img src="../evidence/screenshots/UI05_what-if-v2.png" alt="UI05"><figcaption><b>UI05</b> · The what-if change produces version 2 for comparison (U7). <span class="file">UI05_what-if-v2.png</span></figcaption></figure>
-<figure class="shot ui" id="UI06"><img src="../evidence/screenshots/UI06_insufficient-evidence.png" alt="UI06"><figcaption><b>UI06</b> · The verdict explains the INSUFFICIENT_EVIDENCE outcome (U10). <span class="file">UI06_insufficient-evidence.png</span></figcaption></figure>
+<figure class="shot ui" id="UI01"><img src="../evidence/screenshots/UI01_profile.png" alt="UI01"><figcaption>Figure A21. <b>UI01</b>: Student profile and saved preferences in the browser (U1). <span class="file">(UI01_profile.png)</span></figcaption></figure>
+<figure class="shot ui" id="UI02"><img src="../evidence/screenshots/UI02_discover-results.png" alt="UI02"><figcaption>Figure A22. <b>UI02</b>: Five ranked ideas from the live Discover run (U2). <span class="file">(UI02_discover-results.png)</span></figcaption></figure>
+<figure class="shot ui" id="UI03"><img src="../evidence/screenshots/UI03_verdict-card.png" alt="UI03"><figcaption>Figure A23. <b>UI03</b>: Verdict card for the CI log triage idea, the worked example of §3.5 (U6). <span class="file">(UI03_verdict-card.png)</span></figcaption></figure>
+<figure class="shot ui" id="UI04"><img src="../evidence/screenshots/UI04_challenge.png" alt="UI04"><figcaption>Figure A24. <b>UI04</b>: The challenge removes an unsupported competition claim (U8). <span class="file">(UI04_challenge.png)</span></figcaption></figure>
+<figure class="shot ui" id="UI05"><img src="../evidence/screenshots/UI05_what-if-v2.png" alt="UI05"><figcaption>Figure A25. <b>UI05</b>: The what-if change produces version 2 for comparison (U7). <span class="file">(UI05_what-if-v2.png)</span></figcaption></figure>
+<figure class="shot ui" id="UI06"><img src="../evidence/screenshots/UI06_insufficient-evidence.png" alt="UI06"><figcaption>Figure A26. <b>UI06</b>: The verdict explains the INSUFFICIENT_EVIDENCE outcome (U10). <span class="file">(UI06_insufficient-evidence.png)</span></figcaption></figure>
 
 <h3 id="a4">A.4 AgenticOps, retrieval and fine-tuning</h3>
-<figure class="shot" id="AO01"><img src="../evidence/screenshots/AO01_trace.png" alt="AO01"><figcaption><b>AO01</b> · AgenticOps trace for the live Validate run: 14 steps with tokens, cost and latency. <span class="file">AO01_trace.png</span></figcaption></figure>
-<figure class="shot tall" id="AO02"><img src="../evidence/screenshots/AO02_dashboard.png" alt="AO02"><figcaption><b>AO02</b> · Verdict distribution, costs and cache metrics on the AgenticOps dashboard. <span class="file">AO02_dashboard.png</span></figcaption></figure>
-<figure class="shot" id="AO03"><img src="../evidence/screenshots/AO03_drift-report.png" alt="AO03"><figcaption><b>AO03</b> · Drift and freshness report after ingestion. <span class="file">AO03_drift-report.png</span></figcaption></figure>
-<figure class="shot" id="RT01"><img src="../evidence/screenshots/RT01_retrieval-result.png" alt="RT01"><figcaption><b>RT01</b> · Retrieval regression benchmark results: recall@5 1.0, MRR 0.94. <span class="file">RT01_retrieval-result.png</span></figcaption></figure>
-<figure class="shot" id="FT01"><img src="../evidence/screenshots/FT01_finetune-comparison.png" alt="FT01"><figcaption><b>FT01</b> · Base, fine-tuned (scorer-lora@v2) and hosted models on the 65 test rows: fine-tuned MAE 0.885, hosted 1.871, base 3.750. <span class="file">FT01_finetune-comparison.png</span></figcaption></figure>
-<figure class="shot" id="FT01v1"><img src="../evidence/screenshots/FT01_finetuning-v1-comparison.png" alt="FT01 v1"><figcaption><b>FT01 v1</b> · Archived three-way comparison for the v1 adapter, base model and hosted model. <span class="file">FT01_finetuning-v1-comparison.png</span></figcaption></figure>
+<figure class="shot" id="AO01"><img src="../evidence/screenshots/AO01_trace.png" alt="AO01"><figcaption>Figure A27. <b>AO01</b>: AgenticOps trace for the live Validate run: 14 steps with tokens, cost and latency. <span class="file">(AO01_trace.png)</span></figcaption></figure>
+<figure class="shot tall" id="AO02"><img src="../evidence/screenshots/AO02_dashboard.png" alt="AO02"><figcaption>Figure A28. <b>AO02</b>: Verdict distribution, costs and cache metrics on the AgenticOps dashboard. <span class="file">(AO02_dashboard.png)</span></figcaption></figure>
+<figure class="shot" id="AO03"><img src="../evidence/screenshots/AO03_drift-report.png" alt="AO03"><figcaption>Figure A29. <b>AO03</b>: Drift and freshness report after ingestion. <span class="file">(AO03_drift-report.png)</span></figcaption></figure>
+<figure class="shot" id="RT01"><img src="../evidence/screenshots/RT01_retrieval-result.png" alt="RT01"><figcaption>Figure A30. <b>RT01</b>: Retrieval regression benchmark results: recall@5 1.0, MRR 0.94. <span class="file">(RT01_retrieval-result.png)</span></figcaption></figure>
+<figure class="shot" id="FT01"><img src="../evidence/screenshots/FT01_finetune-comparison.png" alt="FT01"><figcaption>Figure A31. <b>FT01</b>: Base, fine-tuned (scorer-lora@v2) and hosted models on the 65 test rows: fine-tuned MAE 0.885, hosted 1.871, base 3.750. <span class="file">(FT01_finetune-comparison.png)</span></figcaption></figure>
+<figure class="shot" id="FT01v1"><img src="../evidence/screenshots/FT01_finetuning-v1-comparison.png" alt="FT01 v1"><figcaption>Figure A32. <b>FT01 v1</b>: Archived three-way comparison for the v1 adapter, base model and hosted model. <span class="file">(FT01_finetuning-v1-comparison.png)</span></figcaption></figure>
 </section>
 
 </body>
