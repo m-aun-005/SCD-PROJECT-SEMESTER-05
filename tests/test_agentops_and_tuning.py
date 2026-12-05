@@ -77,6 +77,8 @@ def test_m13_trace_replay_drift_dashboard_and_metrics(
     assert page.status_code == 200
     assert "text/html" in page.headers["content-type"]
     assert "blocked injections" in page.text and "run_ops_1" in page.text
+    drift_page = client.get("/drift/page")
+    assert drift_page.status_code == 200 and "Drift report" in drift_page.text
     trace_page = client.get("/runs/run_ops_1/trace/page")
     assert trace_page.status_code == 200
     assert "demand_pain_scorer" in trace_page.text and "3 steps" in trace_page.text

@@ -65,6 +65,43 @@ def recent_run_ids(traces_dir: str, limit: int = 10) -> list[str]:
     return [f.stem for f in files[:limit]]
 
 
+def _drift_section(drift: dict[str, Any]) -> str:
+    labels = sorted(set(drift["baseline_distribution"]) | set(drift["current_distribution"]))
+    shift = _table(
+        ["verdict", "baseline", "current", "shift"],
+        [
+            [
+                lbl,
+                drift["baseline_distribution"].get(lbl, 0.0),
+                drift["current_distribution"].get(lbl, 0.0),
+                drift["distribution_shift"].get(lbl, 0.0),
+            ]
+            for lbl in labels
+        ],
+        numeric={1, 2, 3},
+    )
+    alert = (
+        "<span class='alert'>DRIFT ALERT</span>"
+        if drift["drift_alert"]
+        else "<span class='ok'>no drift alert</span>"
+    )
+    return (
+        f"<div class='sub'>{alert} · cards {drift['total_cards']} · newest "
+        f"card {escape(str(drift['newest_card_published_at']))} (age "
+        f"{escape(str(drift['freshness_age_days']))} days) · niches covered "
+        f"{drift['covered_niches']} of {drift['total_niches']}</div>{shift}"
+    )
+
+
+def render_drift(drift: dict[str, Any]) -> str:
+    return _page(
+        "Drift report (M13)",
+        f"Generated {escape(str(drift['generated_at']))} · data freshness, niche coverage and "
+        "shift of the verdict distribution against the baseline · JSON: /drift",
+        _drift_section(drift),
+    )
+
+
 def render_dashboard(dash: dict[str, Any], drift: dict[str, Any], runs: list[str]) -> str:
     tiles = "".join(
         [
@@ -88,25 +125,7 @@ def render_dashboard(dash: dict[str, Any], drift: dict[str, Any], runs: list[str
         ["verdict", "count"], [[k, v] for k, v in sorted(dash["verdict_distribution"].items())],
         numeric={1},
     )
-    labels = sorted(set(drift["baseline_distribution"]) | set(drift["current_distribution"]))
-    shift = _table(
-        ["verdict", "baseline", "current", "shift"],
-        [
-            [
-                lbl,
-                drift["baseline_distribution"].get(lbl, 0.0),
-                drift["current_distribution"].get(lbl, 0.0),
-                drift["distribution_shift"].get(lbl, 0.0),
-            ]
-            for lbl in labels
-        ],
-        numeric={1, 2, 3},
-    )
-    alert = (
-        "<span class='alert'>DRIFT ALERT</span>"
-        if drift["drift_alert"]
-        else "<span class='ok'>no drift alert</span>"
-    )
+    drift_html = _drift_section(drift)
     run_links = "".join(
         f"<li><a href='runs/{escape(r)}/trace/page'>{escape(r)}</a></li>" for r in runs
     )
@@ -114,10 +133,7 @@ def render_dashboard(dash: dict[str, Any], drift: dict[str, Any], runs: list[str
         f"<h2>Agents</h2><div class='tiles'>{tiles}</div>"
         f"<h2>Latency per agent</h2>{latency}"
         f"<h2>Verdict distribution</h2>{verdicts}"
-        f"<h2>Drift report</h2><div class='sub'>{alert} · cards {drift['total_cards']} · newest "
-        f"card {escape(str(drift['newest_card_published_at']))} (age "
-        f"{escape(str(drift['freshness_age_days']))} days) · niches covered "
-        f"{drift['covered_niches']} of {drift['total_niches']}</div>{shift}"
+        f"<h2>Drift report</h2>{drift_html}"
         f"<h2>Recent runs</h2><ul>{run_links or '<li>none</li>'}</ul>"
     )
     return _page(

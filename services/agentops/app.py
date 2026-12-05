@@ -4,7 +4,12 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 
-from services.agentops.pages import recent_run_ids, render_dashboard, render_trace
+from services.agentops.pages import (
+    recent_run_ids,
+    render_dashboard,
+    render_drift,
+    render_trace,
+)
 from services.agentops.tracker import (
     append_trace_record,
     compute_dashboard_summary,
@@ -93,3 +98,8 @@ def dashboard_page(db: Annotated[Session, Depends(get_db)]) -> str:
 @app.get("/runs/{run_id}/trace/page", response_class=HTMLResponse)
 def run_trace_page(run_id: str) -> str:
     return render_trace(run_id, read_trace_records(run_id, traces_dir=get_settings().traces_dir))
+
+
+@app.get("/drift/page", response_class=HTMLResponse)
+def drift_page(db: Annotated[Session, Depends(get_db)]) -> str:
+    return render_drift(compute_drift_report(db))
