@@ -4,6 +4,8 @@
 ``SERVICE_MODE=http`` (Kubernetes / Compose) calls each module's container over the network, so
 every module really runs as its own deployable unit:
 
+* M8 Idea agents     -> ``POST {IDEATION_SERVICE_URL}/debate`` and ``/challenge``
+* M9 Scorers         -> ``POST {VALIDATORS_SERVICE_URL}/score-idea``
 * M6 Knowledge Base  -> ``POST {KB_SERVICE_URL}/search``
 * M11 Verdict Engine -> ``POST {VERDICT_SERVICE_URL}/verdict`` and ``/whatif``
 * M12 Critic         -> ``POST {CRITIC_SERVICE_URL}/check``
@@ -11,9 +13,9 @@ every module really runs as its own deployable unit:
 """
 
 import logging
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from sqlalchemy import select
@@ -22,11 +24,14 @@ from sqlalchemy.orm import Session
 from services.analyst.analyzer import NicheGap, extract_gaps
 from services.common.config import Settings, get_settings
 from services.common.exceptions import ExternalServiceError
+from services.common.llm.client import LLMClient, LLMResponse
 from services.common.models import EvidenceChunk
 from services.common.schemas.idea_run import TraceRecordSchema
 from services.common.schemas.knowledge import EvidenceItemSchema
+from services.common.schemas.profile import StudentProfileOut
 from services.common.schemas.verdict import (
     DimensionName,
+    DimensionScoreSchema,
     VerdictRequest,
     VerdictResponse,
     WhatIfRequest,
@@ -35,6 +40,10 @@ from services.common.schemas.verdict import (
 from services.critic.guardrails import ClaimCheckResult, ClaimInput, verify_claims
 
 logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:  # imported lazily at run time: not every image ships the agent packages
+    from services.ideation.debate import DebateSummary
+    from services.validators.scorers import ValidationScoringOutput
 
 
 @dataclass
@@ -46,6 +55,7 @@ class KBHit:
     published_at: date | None = None
     card_summary: str = ""
     card_customer: str = ""
+    cached: bool = False  # served from the retrieval cache
 
 
 def kbhit_to_dict(hit: KBHit) -> dict[str, Any]:
@@ -81,10 +91,12 @@ class ServiceClients:
         self.timeout = self.settings.service_timeout_seconds
 
     # ---- helpers -------------------------------------------------------------------------
-    def _post(self, base_url: str, path: str, payload: dict[str, Any]) -> Any:
+    def _post(
+        self, base_url: str, path: str, payload: dict[str, Any], timeout: float | None = None
+    ) -> Any:
         url = f"{base_url.rstrip('/')}{path}"
         try:
-            with httpx.Client(timeout=self.timeout) as client:
+            with httpx.Client(timeout=timeout or self.timeout) as client:
                 resp = client.post(url, json=payload)
         except httpx.HTTPError as exc:
             raise ExternalServiceError(f"{url} unreachable: {exc}") from exc
@@ -102,6 +114,118 @@ class ServiceClients:
         if resp.status_code >= 400:
             raise ExternalServiceError(f"{url} returned HTTP {resp.status_code}: {resp.text[:200]}")
         return resp.json()
+
+    # ---- M9 ------------------------------------------------------------------------------
+    def run_scorers(
+        self,
+        *,
+        idea_title: str,
+        idea_text: str,
+        profile: StudentProfileOut,
+        evidence: list[EvidenceItemSchema],
+        estimated_hours: float,
+        llm: LLMClient,
+        extra_features: dict[str, Any] | None = None,
+        dimensions: set[DimensionName] | None = None,
+    ) -> "ValidationScoringOutput":
+        from services.validators.scorers import (
+            ScorerCallTelemetry,
+            ValidationScoringOutput,
+            run_parallel_scorers,
+        )
+
+        if not self.http_mode:
+            return run_parallel_scorers(
+                idea_title=idea_title,
+                idea_text=idea_text,
+                profile=profile,
+                evidence=evidence,
+                estimated_hours=estimated_hours,
+                llm_client=llm,
+                extra_features=extra_features,
+                dimensions=dimensions,
+            )
+        data = self._post(
+            self.settings.validators_service_url,
+            "/score-idea",
+            {
+                "idea_title": idea_title,
+                "idea_text": idea_text,
+                "profile": profile.model_dump(mode="json"),
+                "evidence": [e.model_dump(mode="json") for e in evidence],
+                "estimated_hours": estimated_hours,
+                "extra_features": extra_features,
+                "dimensions": sorted(d.value for d in dimensions) if dimensions else None,
+            },
+            timeout=self.settings.agent_service_timeout_seconds,
+        )
+        return ValidationScoringOutput(
+            scores=[DimensionScoreSchema(**s) for s in data["scores"]],
+            telemetry=[ScorerCallTelemetry(**t) for t in data["telemetry"]],
+            blocked_injections=int(data["blocked_injections"]),
+            flags=dict(data["flags"]),
+        )
+
+    # ---- M8 ------------------------------------------------------------------------------
+    def run_debate(
+        self,
+        *,
+        profile: StudentProfileOut,
+        gaps: list[NicheGap],
+        evidence: list[EvidenceItemSchema],
+        niche_wish: str | None,
+        constraints: str | None,
+        max_ideas: int,
+        max_rounds: int,
+        llm: LLMClient,
+    ) -> "DebateSummary":
+        from services.ideation.debate import DebateSummary, ProposedIdea, run_ideation_debate
+
+        if not self.http_mode:
+            return run_ideation_debate(
+                profile=profile,
+                gaps=gaps,
+                evidence=evidence,
+                niche_wish=niche_wish,
+                constraints=constraints,
+                max_ideas=max_ideas,
+                max_rounds=max_rounds,
+                llm_client=llm,
+            )
+        data = self._post(
+            self.settings.ideation_service_url,
+            "/debate",
+            {
+                "profile": profile.model_dump(mode="json"),
+                "gaps": [asdict(g) for g in gaps],
+                "evidence": [e.model_dump(mode="json") for e in evidence],
+                "niche_wish": niche_wish,
+                "constraints": constraints,
+                "max_ideas": max_ideas,
+                "max_rounds": max_rounds,
+            },
+            timeout=self.settings.agent_service_timeout_seconds,
+        )
+        return DebateSummary(
+            **{**data, "survivors": [ProposedIdea(**i) for i in data["survivors"]]}
+        )
+
+    def skeptic_challenge(
+        self, *, title: str, score_lines: str, evidence_block: str, llm: LLMClient
+    ) -> LLMResponse:
+        if not self.http_mode:
+            from services.ideation.challenge import run_skeptic_challenge
+
+            return run_skeptic_challenge(
+                title=title, score_lines=score_lines, evidence_block=evidence_block, llm=llm
+            )
+        data = self._post(
+            self.settings.ideation_service_url,
+            "/challenge",
+            {"title": title, "score_lines": score_lines, "evidence_block": evidence_block},
+            timeout=self.settings.agent_service_timeout_seconds,
+        )
+        return LLMResponse(**data)
 
     # ---- M7 ------------------------------------------------------------------------------
     def niche_gaps(self, niche: str | None = None) -> list[NicheGap]:
@@ -133,13 +257,15 @@ class ServiceClients:
                     ),
                     card_summary=str(item.get("card_summary", "")),
                     card_customer=str(item.get("card_customer", "")),
+                    cached=bool(data.get("cache_hit", False)),
                 )
                 for item in data.get("results", [])
             ]
         if self.db is None:
             raise ExternalServiceError("In-process KB search needs a database session")
-        from services.kb.search import hybrid_search
+        from services.kb.retrieval import cached_search
 
+        found, cache_hit = cached_search(self.db, query=query, top_k=top_k, niche=niche)
         return [
             KBHit(
                 evidence=h.evidence,
@@ -149,8 +275,9 @@ class ServiceClients:
                 published_at=h.published_at,
                 card_summary=h.card_summary,
                 card_customer=h.card_customer,
+                cached=cache_hit,
             )
-            for h in hybrid_search(self.db, query=query, top_k=top_k, niche=niche)
+            for h in found
         ]
 
     def evidence_hits(self, ids: list[str]) -> list[KBHit]:

@@ -38,6 +38,7 @@ def run_ideation_debate(
     gaps: list[NicheGap],
     evidence: list[EvidenceItemSchema],
     niche_wish: str | None = None,
+    constraints: str | None = None,
     max_ideas: int = 3,
     max_rounds: int = 3,
     llm_client: LLMClient | None = None,
@@ -63,6 +64,7 @@ def run_ideation_debate(
         f"available_hours={profile.total_available_hours}, interests={profile.interests}\n"
         f"NICHE REQUEST: {niche_wish or 'general'}\n"
         f"MAX IDEAS: {max_ideas}\n"
+        f"STUDENT CONSTRAINTS (every idea must respect them): {constraints or 'none'}\n"
         f"NICHE GAPS:\n{gap_lines or '(none)'}\n"
         f"EVIDENCE:\n{sanitized_ev or '(none)'}"
     )
@@ -118,7 +120,10 @@ def run_ideation_debate(
         )
         s_resp = llm.chat(
             system_prompt=skeptic_sys,
-            user_prompt=f"CANDIDATES:\n{cand_text}\nEVIDENCE:\n{sanitized_ev or '(none)'}",
+            user_prompt=(
+                f"STUDENT CONSTRAINTS: {constraints or 'none'}\nCANDIDATES:\n{cand_text}\n"
+                f"EVIDENCE:\n{sanitized_ev or '(none)'}"
+            ),
             json_mode=True,
         )
         total_cost += s_resp.cost_usd

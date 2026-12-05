@@ -8,6 +8,7 @@ from services.common.exceptions import register_exception_handlers
 from services.common.logging import configure_logging
 from services.common.schemas.common import HealthResponse, ReadyResponse
 from services.tools.fetcher import ToolFetcher
+from services.tools.llm_proxy import router as llm_router
 
 settings = get_settings()
 configure_logging(service_name="tools", level=settings.log_level)
@@ -20,6 +21,8 @@ app = FastAPI(
     ),
 )
 register_exception_handlers(app)
+
+app.include_router(llm_router)
 
 _fetcher = ToolFetcher()
 

@@ -28,6 +28,7 @@ from services.common.schemas.verdict import (
     VerdictRequest,
     VerdictResponse,
 )
+from services.gateway.repositories.conversation_repo import ConversationRepository
 from services.gateway.repositories.idea_repo import IdeaRepository
 from services.gateway.repositories.run_repo import RunRepository
 from services.gateway.repositories.user_repo import UserRepository
@@ -61,6 +62,7 @@ class RunService:
         self.db = db
         self.run_repo = RunRepository(db)
         self.idea_repo = IdeaRepository(db)
+        self.chat = ConversationRepository(db)
         self.user_repo = UserRepository(db)
         self.cache = cache or get_cache_client()
         self.background = background
@@ -134,6 +136,9 @@ class RunService:
         )
         self.run_repo.append_event(
             run, agent="intake", step="intake", message=f"Created idea '{idea.title}' (v1)."
+        )
+        self.chat.add_turn(
+            idea.id, role="user", kind="idea", text=payload.description, run_id=run.id
         )
 
         if not manual:
@@ -247,6 +252,10 @@ class RunService:
         self.run_repo.append_event(
             run, agent="intake", step="clarify", message=f"User answered {key} = {shown}."
         )
+        if run.idea_id:
+            self.chat.add_turn(
+                run.idea_id, role="user", kind="answer", text=payload.answer.strip(), run_id=run.id
+            )
 
         if run_payload.get("mode") == "manual":
             return self._resume_manual(run, user_id, key, value)
@@ -295,6 +304,14 @@ class RunService:
             step="approval",
             message=f"User {payload.decision}d '{action}' (est. ${est_cost:.4f}).",
         )
+        if run.idea_id:
+            self.chat.add_turn(
+                run.idea_id,
+                role="user",
+                kind="approval",
+                text="Approve" if payload.decision == "approve" else "Decline",
+                run_id=run.id,
+            )
         if payload.decision == "decline" and action == ACTION_SCOUT_ON_DEMAND:
             # Live scouting is optional: declining it continues with the current evidence
             declined = list(dict(run.payload or {}).get("declined_actions") or [])
@@ -359,11 +376,12 @@ class RunService:
 
     def get_metrics(self) -> MetricsResponse:
         snap = self.run_repo.get_metrics_snapshot()
+        cache_hits, cache_misses = self.cache.stats()
         return MetricsResponse(
             runs_total=snap["runs_total"],
             verdicts_total=snap["verdicts_total"],
-            cache_hits=self.cache.hits,
-            cache_misses=self.cache.misses,
+            cache_hits=cache_hits,
+            cache_misses=cache_misses,
             total_cost_usd=snap["total_cost_usd"],
             avg_latency_ms=snap["avg_latency_ms"],
             verdict_distribution=snap["verdict_distribution"],

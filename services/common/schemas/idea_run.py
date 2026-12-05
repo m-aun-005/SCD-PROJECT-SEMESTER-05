@@ -102,6 +102,23 @@ class IdeaVersionResponse(BaseModel):
     created_at: datetime
 
 
+class ConversationTurn(BaseModel):
+    id: int
+    role: str  # user | agent
+    kind: str
+    text: str
+    run_id: str | None = None
+    ts: datetime
+
+
+class ConversationResponse(BaseModel):
+    idea_id: str
+    title: str
+    run_id: str | None = None  # the run the chat is following
+    turns: list[ConversationTurn] = Field(default_factory=list)
+    verdict: VerdictResponse | None = None  # latest version, after any follow-ups
+
+
 class CompareResponse(BaseModel):
     left: IdeaVersionResponse
     right: IdeaVersionResponse

@@ -362,7 +362,9 @@ def test_rate_limit_returns_429(
 def test_http_service_mode_calls_each_module_api(
     seeded_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """SERVICE_MODE=http: M6 /search, M12 /check, M11 /verdict, M13 /trace over their APIs."""
+    """SERVICE_MODE=http: M6, M8, M9, M11, M12 and M13 are each called over their own API."""
+    import services.ideation.app as ideation
+    import services.validators.app as validators
     from services.agentops.app import app as agentops_app
     from services.common.clients import ServiceClients
     from services.critic.app import app as critic_app
@@ -378,10 +380,18 @@ def test_http_service_mode_calls_each_module_api(
         get_settings().critic_service_url: TestClient(critic_app),
         get_settings().verdict_service_url: TestClient(verdict_app),
         get_settings().agentops_service_url: TestClient(agentops_app),
+        get_settings().ideation_service_url: TestClient(ideation.app),
+        get_settings().validators_service_url: TestClient(validators.app),
     }
     called: list[str] = []
 
-    def fake_post(self: ServiceClients, base_url: str, path: str, payload: dict[str, Any]) -> Any:
+    def fake_post(
+        self: ServiceClients,
+        base_url: str,
+        path: str,
+        payload: dict[str, Any],
+        timeout: float | None = None,
+    ) -> Any:
         called.append(path)
         resp = apps[base_url].post(path, json=payload)
         assert resp.status_code < 400, resp.text
@@ -390,6 +400,10 @@ def test_http_service_mode_calls_each_module_api(
     monkeypatch.setattr(ServiceClients, "_post", fake_post)
     ids = _all_evidence_ids()
     factory = _install_llm(ids)
+    agent_llm = factory()
+    # The agent containers build their own client; give them the replay one
+    monkeypatch.setattr(ideation, "LLMClient", lambda: agent_llm)
+    monkeypatch.setattr("services.validators.scorers.LLMClient", lambda: agent_llm)
     with get_session_factory()() as db:
         result = run_validate_workflow(
             db,
@@ -406,7 +420,7 @@ def test_http_service_mode_calls_each_module_api(
         )
     assert result.status == "completed"
     assert result.verdict is not None
-    assert {"/search", "/check", "/verdict", "/trace"} <= set(called)
+    assert {"/search", "/score-idea", "/challenge", "/check", "/verdict", "/trace"} <= set(called)
 
 
 def test_evidence_sources_resolves_citation_urls(seeded_client: TestClient) -> None:

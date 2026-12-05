@@ -12,7 +12,8 @@ from services.common.health import ready_or_503
 from services.common.logging import configure_logging
 from services.common.schemas.common import HealthResponse, ReadyResponse
 from services.common.schemas.knowledge import EvidenceItemSchema
-from services.kb.search import get_kb_coverage, hybrid_search
+from services.kb.retrieval import cached_search
+from services.kb.search import get_kb_coverage
 
 settings = get_settings()
 configure_logging(service_name="kb", level=settings.log_level)
@@ -49,6 +50,8 @@ class SearchResponse(BaseModel):
     query: str
     total: int
     results: list[SearchResultItem]
+    cache_hit: bool = False
+    vector_backend: str = "local"
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -71,7 +74,7 @@ def post_search(
     payload: SearchRequest,
     db: Annotated[Session, Depends(get_db)],
 ) -> SearchResponse:
-    hits = hybrid_search(
+    hits, cache_hit = cached_search(
         db,
         query=payload.query,
         top_k=payload.top_k,
@@ -92,7 +95,13 @@ def post_search(
         )
         for h in hits
     ]
-    return SearchResponse(query=payload.query, total=len(items), results=items)
+    return SearchResponse(
+        query=payload.query,
+        total=len(items),
+        results=items,
+        cache_hit=cache_hit,
+        vector_backend=hits[0].vector_backend if hits else "local",
+    )
 
 
 app.include_router(router)

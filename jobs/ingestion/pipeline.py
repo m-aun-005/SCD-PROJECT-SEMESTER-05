@@ -1,4 +1,5 @@
 import hashlib
+import logging
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse, urlunparse
@@ -6,10 +7,12 @@ from uuid import uuid4
 
 from services.common.config import get_settings
 from services.common.models import Card, CardSource, EvidenceChunk, IngestionRun, Niche
-from services.kb.embeddings import QdrantSyncClient, compute_embedding
+from services.kb.embeddings import QdrantSyncClient, build_point
 from services.scouts.connectors import RawScoutRecord
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 
 def canonicalize_url(url: str) -> str:
@@ -63,9 +66,11 @@ def ingest_records(
     *,
     source: str,
     records: list[RawScoutRecord],
-    sync_qdrant: bool = False,
+    sync_qdrant: bool | None = None,
 ) -> dict[str, Any]:
     """Repeatable ingestion pipeline: dedupe by URL & hash, chunk with card IDs, index."""
+    if sync_qdrant is None:
+        sync_qdrant = get_settings().qdrant_enabled
     run = IngestionRun(source=source, status="running", added=0, dropped=0)
     db.add(run)
     db.flush()
@@ -138,22 +143,14 @@ def ingest_records(
             )
             if sync_qdrant:
                 qdrant_points.append(
-                    {
-                        "id": int.from_bytes(
-                            hashlib.blake2b(ev_id.encode("utf-8"), digest_size=8).digest(),
-                            "little",
-                        ),
-                        "vector": compute_embedding(chunk_str),
-                        "payload": {
-                            "evidence_id": ev_id,
-                            "card_id": card.id,
-                            "source": rec.source,
-                            "niche_tags": rec.niche_tags,
-                            "published_at": str(rec.published_at) if rec.published_at else None,
-                        },
-                    }
+                    build_point(
+                        evidence_id=ev_id,
+                        card_id=card.id,
+                        card_name=card.name,
+                        text=chunk_str,
+                        source=rec.source,
+                    )
                 )
-
         added += 1
 
     run.added = added
@@ -162,7 +159,10 @@ def ingest_records(
     run.finished_at = datetime.now(UTC)
     db.commit()
 
-    if sync_qdrant and qdrant_points:
-        QdrantSyncClient(get_settings().qdrant_url).upsert_points(qdrant_points)
+    # qdrant_points is only filled when sync is on
+    if qdrant_points and not QdrantSyncClient(get_settings().qdrant_url).upsert_points(
+        qdrant_points
+    ):
+        logger.warning("Qdrant sync failed; run `python -m jobs.ingestion.snapshot_kb sync`")
 
     return {"run_id": run.id, "source": source, "added": added, "dropped": dropped}

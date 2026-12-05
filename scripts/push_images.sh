@@ -4,7 +4,7 @@
 set -euo pipefail
 TAG="${1:?Usage: push_images.sh <tag> <registry> [services]}"
 REGISTRY="${2:?registry, e.g. docker.io/<user>}"
-SERVICES="${3:-gateway verdict tools kb analyst scorer critic agentops orchestrator scouts model_server ui}"
+SERVICES="${3:-gateway verdict tools kb analyst scorer critic agentops orchestrator ideation validators scouts model_server ui}"
 for svc in $SERVICES; do
   docker push "${REGISTRY}/${svc}:${TAG}"
 done

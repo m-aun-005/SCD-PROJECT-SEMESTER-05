@@ -9,6 +9,7 @@ from services.common.exceptions import AppError, NotFoundError
 from services.common.models import IdeaVersion, Profile, Verdict
 from services.common.schemas.idea_run import (
     CompareResponse,
+    ConversationResponse,
     IdeaSummary,
     IdeaVersionResponse,
 )
@@ -32,6 +33,7 @@ from services.common.schemas.verdict import (
     WhatIfOption,
 )
 from services.critic.guardrails import ClaimInput
+from services.gateway.repositories.conversation_repo import ConversationRepository
 from services.gateway.repositories.idea_repo import IdeaRepository
 from services.gateway.repositories.run_repo import RunRepository
 from services.gateway.repositories.user_repo import UserRepository
@@ -315,6 +317,19 @@ class IdeaService:
                     )
                 )
 
+        chat = ConversationRepository(self.db)
+        asked = [
+            f"Challenge the {payload.claim_dimension.value.replace('_', ' ')} claim"
+        ] if payload.claim_dimension is not None else []
+        asked += [f"Objection: {o.claim}" for o in payload.objections or []]
+        chat.add_turn(idea.id, role="user", kind="challenge", text="\n".join(asked))
+        chat.add_turn(
+            idea.id,
+            role="agent",
+            kind="challenge_result",
+            text="\n".join(f"{c.action.capitalize()}: {c.reason}" for c in checks),
+        )
+
         if not changed:
             current = verdict_model_to_schema(
                 latest_ver.verdicts[-1], idea.id, latest_ver.version
@@ -337,6 +352,41 @@ class IdeaService:
             version_id=new_ver.id, run_id=req.run_id, result=result_verdict
         )
         return ChallengeResponse(verdict=result_verdict, checks=checks, new_version_created=True)
+
+    def _chat_whatif(
+        self, idea_id: str, change: str, projected: VerdictResponse, run_id: str | None
+    ) -> None:
+        chat = ConversationRepository(self.db)
+        chat.add_turn(
+            idea_id, role="user", kind="whatif", text=f"Apply change: {change}", run_id=run_id
+        )
+        chat.add_turn(
+            idea_id,
+            role="agent",
+            kind="projection",
+            text=f"Version {projected.version} saved. {projected.summary_reason}",
+            run_id=run_id,
+        )
+
+    def get_conversation(self, user_id: str, idea_id: str) -> ConversationResponse:
+        """M1: the saved chat for one of the user's ideas."""
+        idea = self.idea_repo.get_idea_for_user(idea_id, user_id)
+        if idea is None:
+            raise NotFoundError("Idea not found")
+        saved = ConversationRepository(self.db).get_for_idea(idea.id)
+        latest = self.idea_repo.get_latest_version(idea.id)
+        verdict = (
+            verdict_model_to_schema(latest.verdicts[-1], idea.id, latest.version)
+            if latest and latest.verdicts
+            else None
+        )
+        return ConversationResponse(
+            idea_id=idea.id,
+            title=idea.title,
+            run_id=saved.run_id if saved else None,
+            turns=saved.turns if saved else [],
+            verdict=verdict,
+        )
 
     def whatif_idea(
         self,
@@ -400,7 +450,13 @@ class IdeaService:
 
         if llm_available_for_runs():
             gate_raw = dict((latest_ver.structured_data or {}).get("gate_inputs", {}))
-            run = RunRepository(self.db).create_run(
+            # "Re-run only what changed": hand over the old scores and evidence
+            runs = RunRepository(self.db)
+            previous_run = runs.get_run(latest_ver.verdicts[-1].run_id or "")
+            checkpoint = (
+                (previous_run.payload or {}).get("checkpoint_hits") if previous_run else None
+            )
+            run = runs.create_run(
                 user_id=user_id,
                 idea_id=idea.id,
                 workflow_type="validate",
@@ -411,14 +467,20 @@ class IdeaService:
                     "version": new_ver.version,
                     "target_user": (latest_ver.structured_data or {}).get("target_user", ""),
                     "estimated_hours": gate_raw.get("estimated_hours"),
+                    "rescore_dimension": dimension.value,
+                    "previous_scores": [sc.model_dump(mode="json") for sc in req.scores],
+                    "previous_gate_inputs": gate_raw,
+                    **({"checkpoint_hits": checkpoint} if checkpoint else {}),
                 },
                 status="queued",
             )
             applied_res.run_id = run.id
             self.idea_repo.save_verdict(version_id=new_ver.id, run_id=run.id, result=applied_res)
+            self._chat_whatif(idea.id, change_text, applied_res, run.id)
             dispatch_run(run.id, background)
         else:
             self.idea_repo.save_verdict(
                 version_id=new_ver.id, run_id=req.run_id, result=applied_res
             )
+            self._chat_whatif(idea.id, change_text, applied_res, None)
         return applied_res
