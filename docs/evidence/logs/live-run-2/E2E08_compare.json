@@ -1,0 +1,802 @@
+{
+  "left": {
+    "id": "iv_b162681dd24b",
+    "idea_id": "idea_c2c997c2f73e",
+    "version": 2,
+    "text": "A web dashboard that groups pull requests opened by AI coding agents, shows what each agent changed and why, runs the tests and highlights risky files, so a developer can review a day of agent output in minutes instead of reading every diff.\n[Change applied: Raise demand_pain by +1.0]",
+    "structured_data": {
+      "target_user": "",
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_436fcabd#c2",
+            "card_5c6d47b6#c2",
+            "card_9f06642e#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Four independent mentions from Hacker News and GitHub describe the recurring pain of reviewing AI\u2011generated pull requests, indicating a clear need for a dashboard solution.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 5.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_142ef6cd#c0",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows developers resort to manual workarounds and give up line\u2011by\u2011line review, indicating no direct competitors targeting this segment.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.5,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_5c6d47b6#c2",
+            "card_436fcabd#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence highlights a clear gap: inability to efficiently review large volumes of AI\u2011generated PRs and detect risky changes, which the proposed dashboard addresses with a distinct workflow.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "profile#hours"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 80\u202fh < available 120\u202fh (\u224833% margin) and the student already has Python/FastAPI/React/SQL skills and a laptop, matching the required stack for a web dashboard.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2",
+            "card_44ad8c93#c5"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows the idea is about internal code review of AI\u2011generated PRs, using standard public APIs and no handling of sensitive PII or restricted content. No legal, privacy, safety, or compliance concerns are mentioned, indicating no blocker.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 5.0,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "profile#goal",
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Building an AI\u2011agent PR review dashboard uses the student\u2019s existing stack and produces a concrete end\u2011to\u2011end product that showcases portfolio\u2011relevant dev\u2011tools expertise.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ],
+      "gate_inputs": {
+        "n_sources": 7,
+        "n_platforms": 2,
+        "estimated_hours": 80.0,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "whatif_applied": {
+        "dimension": "demand_pain",
+        "delta": 1.0,
+        "change": "Raise demand_pain by +1.0",
+        "from_version": 1
+      }
+    },
+    "verdict": {
+      "idea_id": "idea_c2c997c2f73e",
+      "version": 2,
+      "run_id": "run_446f83647ebd",
+      "verdict": "GO",
+      "stability": "STABLE",
+      "score": 92.5,
+      "confidence": 0.8425,
+      "gates": {
+        "evidence": "pass",
+        "feasibility": "pass",
+        "risk": "pass",
+        "duplicate": "pass",
+        "reasons": []
+      },
+      "weights": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "thresholds": {
+        "T_go": 71.0,
+        "T_no": 51.0,
+        "floor": 1.75
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 4.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_436fcabd#c2",
+            "card_5c6d47b6#c2",
+            "card_9f06642e#c0"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Four independent mentions from Hacker News and GitHub describe the recurring pain of reviewing AI\u2011generated pull requests, indicating a clear need for a dashboard solution.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 5.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_142ef6cd#c0",
+            "card_5c6d47b6#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows developers resort to manual workarounds and give up line\u2011by\u2011line review, indicating no direct competitors targeting this segment.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 3.5,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_5c6d47b6#c2",
+            "card_436fcabd#c2"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence highlights a clear gap: inability to efficiently review large volumes of AI\u2011generated PRs and detect risky changes, which the proposed dashboard addresses with a distinct workflow.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "profile#hours"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 80\u202fh < available 120\u202fh (\u224833% margin) and the student already has Python/FastAPI/React/SQL skills and a laptop, matching the required stack for a web dashboard.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 0.7,
+          "evidence_ids": [
+            "card_142ef6cd#c1",
+            "card_5c6d47b6#c2",
+            "card_44ad8c93#c5"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows the idea is about internal code review of AI\u2011generated PRs, using standard public APIs and no handling of sensitive PII or restricted content. No legal, privacy, safety, or compliance concerns are mentioned, indicating no blocker.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 5.0,
+          "confidence": 0.85,
+          "evidence_ids": [
+            "profile#goal",
+            "card_8d5ed207#c8"
+          ],
+          "features": {
+            "n_sources": 7,
+            "n_platforms": 2,
+            "n_chunks": 8,
+            "estimated_hours": 80.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.0,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Building an AI\u2011agent PR review dashboard uses the student\u2019s existing stack and produces a concrete end\u2011to\u2011end product that showcases portfolio\u2011relevant dev\u2011tools expertise.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ],
+      "weakest_dimension": "differentiation",
+      "what_would_make_go": [],
+      "sensitivity": {
+        "runs": 14,
+        "flipped": 0,
+        "flips": []
+      },
+      "versions": {
+        "engine": "m11@v2",
+        "rubrics": "r1",
+        "profile_weights": "w1",
+        "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+        "model": "openai/gpt-oss-120b"
+      },
+      "summary_reason": "Weighted score 92.5 >= 71 with all gates passing (STABLE).",
+      "cache_hit": false
+    },
+    "created_at": "2026-12-05T12:50:22.163581"
+  },
+  "right": {
+    "id": "iv_16d792e3083e",
+    "idea_id": "idea_7bcb9ad805b4",
+    "version": 1,
+    "text": "An integrated productivity and learning dashboard that aggregates coding statistics (via a self\u2011hosted WakaTime\u2011compatible backend), study session tracking, and task management. Built with FastAPI, React, and a SQL database, it provides educators and students a single view of code time, project progress, and learning milestones, filling the gap of fragmented developer\u2011productivity tools.",
+    "structured_data": {
+      "target_user": "Students, teachers, and self\u2011learners who want to monitor both coding activity and educational progress in one place",
+      "niche": "developer-tools",
+      "gap_evidence_ids": [
+        "card_0ea67097#c0",
+        "card_69abd94f#c0",
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ],
+      "objections": [
+        "Open\u2011source projects like wakapi already offer a self\u2011hosted WakaTime\u2011compatible backend for coding statistics, and other tools exist for developer productivity, so the dashboard may not provide a differentiated solution. (['card_0ea67097#c0', 'card_69abd94f#c0'])"
+      ],
+      "discover_run_id": "run_1216173ba712",
+      "gate_inputs": {
+        "n_sources": 13,
+        "n_platforms": 3,
+        "estimated_hours": 60.0,
+        "risk_blocker": null,
+        "duplicate_product": null
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.0,
+          "confidence": 0.4,
+          "evidence_ids": [
+            "card_e1693e25#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Only a single Hacker News post mentions the need for an integrated dashboard to manage coding time, tasks and study sessions; no multiple independent sources across platforms are present to demonstrate broader demand.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 5.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows only component\u2011level tools (wakapi for coding stats) and unrelated dashboards (JPing monitoring) exist; no product combines coding metrics, study tracking, and task management for educators/students, matching rubric level 5.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "The idea offers a distinct integrated workflow (coding stats + study sessions + task management) that existing single\u2011purpose tools lack, aligning with rubric level 4 for a clear architectural advantage.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 60\u202fh vs 120\u202fh available (>30% margin) and required stack (FastAPI, React, SQL) matches student skills; self\u2011hosted WakaTime\u2011compatible backend already exists (Wakapi) so no major new tooling needed.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_0ea67097#c0"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "The dashboard relies on a self\u2011hosted, open\u2011source WakaTime\u2011compatible backend (Wakapi) and does not depend on third\u2011party APIs that impose legal, privacy, or compliance constraints, resulting in no identifiable risk blockers.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Project delivers an end\u2011to\u2011end full\u2011stack portfolio artifact using the student's target stack while integrating a real\u2011world developer\u2011productivity tool, providing strong learning and showcase value.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ]
+    },
+    "verdict": {
+      "idea_id": "idea_7bcb9ad805b4",
+      "version": 1,
+      "run_id": "run_1216173ba712",
+      "verdict": "PIVOT",
+      "stability": "BORDERLINE",
+      "score": 85.0,
+      "confidence": 0.79,
+      "gates": {
+        "evidence": "pass",
+        "feasibility": "pass",
+        "risk": "pass",
+        "duplicate": "pass",
+        "reasons": []
+      },
+      "weights": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "thresholds": {
+        "T_go": 71.0,
+        "T_no": 51.0,
+        "floor": 1.75
+      },
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": 1.0,
+          "confidence": 0.4,
+          "evidence_ids": [
+            "card_e1693e25#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Only a single Hacker News post mentions the need for an integrated dashboard to manage coding time, tasks and study sessions; no multiple independent sources across platforms are present to demonstrate broader demand.",
+          "rubric_version": "demand_pain@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "competition",
+          "score": 5.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Evidence shows only component\u2011level tools (wakapi for coding stats) and unrelated dashboards (JPing monitoring) exist; no product combines coding metrics, study tracking, and task management for educators/students, matching rubric level 5.",
+          "rubric_version": "competition@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 0.6,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "The idea offers a distinct integrated workflow (coding stats + study sessions + task management) that existing single\u2011purpose tools lack, aligning with rubric level 4 for a clear architectural advantage.",
+          "rubric_version": "differentiation@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "feasibility",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Estimated 60\u202fh vs 120\u202fh available (>30% margin) and required stack (FastAPI, React, SQL) matches student skills; self\u2011hosted WakaTime\u2011compatible backend already exists (Wakapi) so no major new tooling needed.",
+          "rubric_version": "feasibility@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "card_0ea67097#c0"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "The dashboard relies on a self\u2011hosted, open\u2011source WakaTime\u2011compatible backend (Wakapi) and does not depend on third\u2011party APIs that impose legal, privacy, or compliance constraints, resulting in no identifiable risk blockers.",
+          "rubric_version": "risk@v1",
+          "model": "openai/gpt-oss-120b"
+        },
+        {
+          "dimension": "learning",
+          "score": 5.0,
+          "confidence": 0.9,
+          "evidence_ids": [
+            "card_0ea67097#c0",
+            "card_c700f0e7#c1"
+          ],
+          "features": {
+            "n_sources": 13,
+            "n_platforms": 3,
+            "n_chunks": 14,
+            "estimated_hours": 60.0,
+            "available_hours": 120.0,
+            "skill_overlap_ratio": 0.75,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "niche": "devtools",
+            "niche_size": 586,
+            "trend_growth": 4.3029,
+            "niche_status": "rising"
+          },
+          "reason": "Project delivers an end\u2011to\u2011end full\u2011stack portfolio artifact using the student's target stack while integrating a real\u2011world developer\u2011productivity tool, providing strong learning and showcase value.",
+          "rubric_version": "learning@v1",
+          "model": "openai/gpt-oss-120b"
+        }
+      ],
+      "weakest_dimension": "demand_pain",
+      "what_would_make_go": [
+        {
+          "dimension": "demand_pain",
+          "delta": 1.0,
+          "change": "Raise demand_pain from 1.0 to 2.0",
+          "new_score": 88.0,
+          "new_verdict": "GO",
+          "new_stability": "BORDERLINE"
+        }
+      ],
+      "sensitivity": {
+        "runs": 14,
+        "flipped": 1,
+        "flips": [
+          {
+            "perturbation": "score:demand_pain:+1",
+            "resulting_verdict": "GO",
+            "resulting_score": 88.0
+          }
+        ]
+      },
+      "versions": {
+        "engine": "m11@v2",
+        "rubrics": "r1",
+        "profile_weights": "w1",
+        "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+        "model": "openai/gpt-oss-120b"
+      },
+      "summary_reason": "Dimension 'demand_pain' (1.00) is below floor 1.8; pivot recommended.",
+      "cache_hit": false
+    },
+    "created_at": "2026-12-05T12:54:59.376725"
+  },
+  "dimension_diffs": {
+    "demand_pain": 3.0,
+    "competition": 0.0,
+    "differentiation": -0.5,
+    "feasibility": 0.0,
+    "risk": 0.0,
+    "learning": 0.0
+  }
+}
