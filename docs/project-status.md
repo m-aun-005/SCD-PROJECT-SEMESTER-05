@@ -48,7 +48,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Item | Status |
 |---|---|
 | Repository with a README that lets someone start the system | Done (README rewritten 2026-12-05) |
-| Report PDF (at most 10 pages) | [Five-page report](../output/pdf/CS4032-Idea-Validator-Report.pdf). Pages 4–5 need the v2 and scouting update (§4) |
+| Report PDF (at most 10 pages) | [Report](../output/pdf/CS4032-Idea-Validator-Report.pdf): 9-page body covering every §6.2 section, with Appendix A holding all screenshots and captions (26 pages in all). Source `docs/report/report.html`, rebuilt with `scripts/build_report.sh` |
 | Screenshot: protected `main` and a PR with required checks | GH01 shows the active ruleset and GH02 shows [PR #2 checks](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/2/checks) |
 | Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5) (approved and merged). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |
@@ -64,8 +64,8 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 ## 4. Gaps, by owner
 
 **MA**
-- Report: pages 4–5 still show the v1 fine-tuning table and call on-demand scouting a known limit.
-  Replace them with the v2 results (`eval/finetune/README.md`) and ADR-0006, and commit the source.
+- Report: rebuild it with `scripts/build_report.sh` if any figure changes (for example a new GH02
+  after the release PR), and both members read it once before submission.
 - Guide §4.2 asks for one issue per task linked to its PR. Only issue #4 exists.
 - Open the release PR from `dev` to `main` once the report is updated.
 - Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
