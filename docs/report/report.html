@@ -151,12 +151,12 @@
 <thead><tr><th>ID</th><th>Module (owner)</th><th>Code</th><th>Checked by</th></tr></thead>
 <tbody>
 <tr><td>M1</td><td>API gateway (MA), web UI (TU)</td><td><code>services/gateway</code>, <code>services/ui</code></td><td>API tests, 8 UI tests, UI01–UI06</td></tr>
-<tr><td>M2</td><td>Persistence and cache (MA)</td><td><code>services/common</code>, Alembic</td><td>16 tables; versions, verdicts and decisions stored</td></tr>
-<tr><td>M3</td><td>Orchestrator (MA)</td><td><code>services/orchestrator</code></td><td>Resume tests, E2E02–E2E07, scouting tests</td></tr>
+<tr><td>M2</td><td>Persistence and cache (MA, TU)</td><td><code>services/common</code>, Alembic</td><td>16 tables; versions, verdicts and decisions stored</td></tr>
+<tr><td>M3</td><td>Orchestrator (MA, TU)</td><td><code>services/orchestrator</code></td><td>Resume tests, E2E02–E2E07, scouting tests</td></tr>
 <tr><td>M4</td><td>Scouts (MA)</td><td><code>services/scouts</code></td><td>CronJobs, AO03 ingestion, <code>tests/test_scout_on_demand.py</code></td></tr>
 <tr><td>M5</td><td>Tool layer (MA)</td><td><code>services/tools</code></td><td>Allow-list and budget tests, NP01</td></tr>
 <tr><td>M6, M6i</td><td>Knowledge base, ingestion (MA)</td><td><code>services/kb</code>, <code>jobs/ingestion</code></td><td>RT01 retrieval gate (§4)</td></tr>
-<tr><td>M7</td><td>Niche and trend analyst (MA)</td><td><code>services/analyst</code></td><td>376 niches, 48 gaps after ingestion</td></tr>
+<tr><td>M7</td><td>Niche and trend analyst (MA, TU)</td><td><code>services/analyst</code></td><td>376 niches, 48 gaps after ingestion</td></tr>
 <tr><td>M8, M9</td><td>Idea agents, scorers (MA)</td><td><code>services/ideation</code>, <code>services/validators</code></td><td>Behaviour harness 6/6, E2E07</td></tr>
 <tr><td>M10, M10t</td><td>Scoring model, fine-tuning (MA)</td><td><code>services/model_server</code>, <code>jobs/finetune</code></td><td>§5, FT01</td></tr>
 <tr><td>M11</td><td>Verdict engine (MA)</td><td><code>services/verdict</code></td><td>§3, tuning report</td></tr>
@@ -165,7 +165,7 @@
 <tr><td>M14</td><td>Platform (TU)</td><td><code>services/*/Dockerfile</code>, <code>.github/</code>, <code>Jenkinsfile</code>, <code>k8s/</code></td><td>GA01–JK03, K801, RL, NP, RS</td></tr>
 </tbody>
 </table>
-<p class="note">MA = Muhammad Aoun, TU = Taaha Urfan. Design decisions are recorded in <code>docs/decisions/</code> as ADR-0001 to ADR-0006.</p>
+<p class="note">MA = Muhammad Aoun, TU = Taaha Urfan. M2, M3 and M7 were pair-programmed (commits from MA's account). Decisions: ADR-0001 to ADR-0006.</p>
 </section>
 
 <!-- ============================== 3 VERDICT ============================== -->

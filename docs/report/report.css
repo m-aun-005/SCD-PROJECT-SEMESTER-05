@@ -52,6 +52,8 @@ table.num td:first-child, table.num th:first-child, table.num td.l, table.num th
 td.r, th.r { text-align: right; }
 table.index td:nth-child(2) { white-space: nowrap; }
 #tbl-17 { table-layout: fixed; }
+#tbl-2 { table-layout: fixed; }
+#tbl-2 th:nth-child(1) { width: 7%; } #tbl-2 th:nth-child(2) { width: 25%; } #tbl-2 th:nth-child(3) { width: 31%; } #tbl-2 th:nth-child(4) { width: 37%; }
 #tbl-17 th:nth-child(1) { width: 37%; } #tbl-17 th:nth-child(2) { width: 8%; } #tbl-17 th:nth-child(3) { width: 17%; } #tbl-17 th:nth-child(4) { width: 38%; }
 
 .matrices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 4pt 0 10pt; break-inside: avoid; }
