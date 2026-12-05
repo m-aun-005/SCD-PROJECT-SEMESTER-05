@@ -1,0 +1,6 @@
+Local Discover spending approval verification
+run_a33cba1cfb95: awaiting_approval; action=ideation_and_validation; estimate=0.02; budget=0.005; spend=0.0
+decline: stopped; budget=0.005; spend=0.0
+run_9350a717e0cf: awaiting_approval; action=ideation_and_validation; estimate=0.02; budget=0.005; spend=0.0
+approve: queued; budget=0.025; spend=0.0
+After approval: completed; step=result; spend=0.000373; results=0; error=None

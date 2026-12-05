@@ -17,5 +17,8 @@ mkdir -p "$(dirname "$OUT")"
   status=$?
   echo
   echo "# exit code: $status"
+  exit "$status"
 } | tee "$OUT"
+result=$?
 echo "Saved $OUT"
+exit "$result"

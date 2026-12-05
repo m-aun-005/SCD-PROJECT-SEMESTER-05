@@ -1,0 +1,8 @@
+Real hosted-agent resource measurement
+Local Windows in-process gateway; CPU is process percent, RSS is MiB. These samples do not measure Kubernetes workloads.
+Idle samples (CPU %, RSS MiB): [(0.0, 117.3), (0.0, 117.3), (0.0, 117.3)]
+Run ID: run_62ba74eca19b
+Status: completed
+Cost: 0.003829
+Ranked results: 1
+Active samples (step, CPU %, RSS MiB): [('queued', 46.2, 125.2), ('queued', 54.7, 125.4), ('queued', 12.5, 125.3), ('ideation', 12.5, 126.1), ('ideation', 0.0, 126.1), ('ideation', 9.4, 128.2), ('intake', 52.3, 130.7), ('intake', 101.6, 126.8), ('scorers', 62.5, 127.9), ('scorers', 0.0, 128.0), ('scorers', 0.0, 128.0), ('scorers', 0.0, 128.0), ('scorers', 0.0, 128.0), ('scorers', 0.0, 128.0), ('scorers', 12.5, 128.3), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 0.0, 128.4), ('scorers', 42.2, 128.4), ('scorers', 17.2, 128.8), ('scorers', 0.0, 128.8), ('scorers', 0.0, 128.8), ('scorers', 0.0, 128.8), ('scorers', 12.5, 129.4), ('scorers', 12.5, 129.7), ('scorers', 0.0, 129.7), ('scorers', 0.0, 129.7), ('scorers', 0.0, 129.7), ('scorers', 0.0, 129.7), ('scorers', 0.0, 129.7), ('scorers', 4.7, 129.7), ('scorers', 7.8, 129.7)]

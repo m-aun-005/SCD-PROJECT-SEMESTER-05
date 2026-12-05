@@ -11,6 +11,7 @@ Everything you need is in this repository. You do **not** need any file from Muh
 | this page | the order of work and the rules |
 | `docs/deployment-guide.md` | installing tools, cluster, Jenkins, demonstrations, evidence names |
 | `docs/frontend-handoff.md` | the screens, the API they call, running the backend locally |
+| `docs/taaha-implementation-plan.md` | acceptance criteria for each story, delivery steps and submission evidence |
 | `Project.pdf` §2, §4, §6 and `Project_Guide.pdf` §3, §4, §8, §9, §12 | what the markers check |
 
 ---

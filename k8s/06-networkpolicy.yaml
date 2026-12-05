@@ -15,7 +15,11 @@ metadata:
   name: allow-dns-and-internal
   namespace: idea-validator
 spec:
-  podSelector: {}
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: NotIn
+        values: [ui]
   policyTypes: [Egress]
   egress:
     - to:
@@ -30,6 +34,36 @@ spec:
           port: 53
     - to:
         - podSelector: {}
+---
+# The UI may resolve cluster service names and send application traffic to the gateway only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ui-gateway
+  namespace: idea-validator
+spec:
+  podSelector:
+    matchLabels:
+      app: ui
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app: gateway
+      ports:
+        - protocol: TCP
+          port: 8000
 ---
 # 3. Allow external internet egress ONLY for M5 Tool Layer pods (role: egress-tools)
 apiVersion: networking.k8s.io/v1

@@ -1,0 +1,9 @@
+# RS04_hpa
+# date:   2026-12-05 00:43:21 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl get hpa -n idea-validator
+
+NAME          REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+gateway-hpa   Deployment/gateway   cpu: 152%/75%   2         5         2          3m6s
+
+# exit code: 0

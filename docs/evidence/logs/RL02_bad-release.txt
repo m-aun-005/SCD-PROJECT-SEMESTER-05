@@ -1,0 +1,10 @@
+# RL02_bad-release
+# date:   2026-12-05 00:47:33 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl get pods -n idea-validator -l app=ui
+
+NAME                  READY   STATUS         RESTARTS   AGE
+ui-7969cc46df-jfw7l   0/1     ErrImagePull   0          8s
+ui-7b584d7c68-q9whm   1/1     Running        0          66s
+
+# exit code: 0
