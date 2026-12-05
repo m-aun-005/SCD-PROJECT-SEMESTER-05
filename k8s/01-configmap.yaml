@@ -8,6 +8,7 @@ data:
   LOG_LEVEL: "INFO"
   REDIS_URL: "redis://redis:6379/0"
   QDRANT_URL: "http://qdrant:6333"
+  QDRANT_ENABLED: "true"
   VERDICT_SERVICE_URL: "http://verdict:8001"
   ORCHESTRATOR_SERVICE_URL: "http://orchestrator:8002"
   TOOLS_SERVICE_URL: "http://tools:8003"
@@ -16,9 +17,12 @@ data:
   CRITIC_SERVICE_URL: "http://critic:8006"
   AGENTOPS_SERVICE_URL: "http://agentops:8007"
   ANALYST_SERVICE_URL: "http://analyst:8008"
+  IDEATION_SERVICE_URL: "http://ideation:8011"
+  VALIDATORS_SERVICE_URL: "http://validators:8012"
   # Every module is its own container: calls go over the cluster network
   SERVICE_MODE: "http"
   SERVICE_TIMEOUT_SECONDS: "60"
+  AGENT_SERVICE_TIMEOUT_SECONDS: "300"
   # M9 scorers call M10 (fine-tuned model via model-server, hosted fallback inside M10)
   USE_SCORING_MODEL: "true"
   M10_MODEL_URL: "http://model-server:8010/v1"
@@ -32,7 +36,9 @@ data:
   RUBRICS_DIR: "rubrics"
   LLM_PROVIDER: "groq"
   LLM_MODEL: "openai/gpt-oss-120b"
-  LLM_BASE_URL: "https://api.groq.com/openai/v1"
+  # Only M5 may reach the internet, so hosted-model calls go through it (NetworkPolicy)
+  LLM_BASE_URL: "http://tools:8003/llm"
+  LLM_UPSTREAM_BASE_URL: "https://api.groq.com/openai/v1"
   DEFAULT_RUN_BUDGET_USD: "0.50"
   MAX_TOKENS_PER_RUN: "60000"
   MAX_STEPS_PER_RUN: "80"

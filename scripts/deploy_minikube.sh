@@ -12,7 +12,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 TAG="${TAG:-$(git rev-parse --short HEAD)}"
 REGISTRY="${REGISTRY:-local}"
-SERVICES="gateway verdict tools kb analyst scorer critic agentops orchestrator scouts ui"
+SERVICES="gateway verdict tools kb analyst scorer critic agentops orchestrator ideation validators scouts ui"
 
 for cmd in minikube kubectl docker git; do
   command -v "$cmd" >/dev/null || { echo "Missing tool: $cmd"; exit 1; }
@@ -44,6 +44,7 @@ echo "=== config, secrets check, data stores"
 kubectl apply -f "$OUT/01-configmap.yaml"
 kubectl apply -f "$OUT/03-postgres-redis-qdrant.yaml"
 kubectl rollout status statefulset/postgres -n "$NS" --timeout=300s
+kubectl rollout status statefulset/qdrant -n "$NS" --timeout=300s
 
 echo "=== database migration and knowledge-base snapshot"
 kubectl delete job db-migrate kb-seed -n "$NS" --ignore-not-found
@@ -65,7 +66,7 @@ if [ "${SKIP_MODEL_SERVER:-0}" = "1" ]; then
   kubectl scale deploy/model-server -n "$NS" --replicas=0
 fi
 
-for dep in gateway verdict tools kb analyst scorer critic agentops orchestrator ui; do
+for dep in gateway verdict tools kb analyst scorer critic agentops orchestrator ideation validators ui; do
   kubectl rollout status "deploy/$dep" -n "$NS" --timeout=300s
 done
 if [ "${SKIP_MODEL_SERVER:-0}" != "1" ]; then

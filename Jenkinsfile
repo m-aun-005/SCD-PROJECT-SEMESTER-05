@@ -22,8 +22,8 @@ pipeline {
   }
   environment {
     NAMESPACE = 'idea-validator'
-    SERVICES  = 'gateway verdict tools kb analyst scorer critic agentops orchestrator scouts model_server ui'
-    DEPLOYS   = 'gateway verdict tools kb analyst scorer critic agentops orchestrator model-server ui'
+    SERVICES  = 'gateway verdict tools kb analyst scorer critic agentops orchestrator ideation validators scouts model_server ui'
+    DEPLOYS   = 'gateway verdict tools kb analyst scorer critic agentops orchestrator ideation validators model-server ui'
   }
   stages {
     stage('Checkout') {
@@ -61,6 +61,7 @@ pipeline {
           sh '''
             scripts/render_manifests.sh "$REGISTRY" "$TAG" rendered
             kubectl apply -f rendered/01-configmap.yaml
+            kubectl apply -f rendered/04-services-deployments.yaml
             kubectl apply -f rendered/11-ui.yaml
             for dep in $DEPLOYS; do
               image_name=$(printf '%s' "$dep" | tr '-' '_')
