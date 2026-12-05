@@ -4,10 +4,12 @@ import { Profile } from './Profile'
 import { WorkflowForm } from './Workflows'
 import { RunView } from './RunView'
 import { History } from './History'
+import { Chat } from './Chat'
 import type { Request } from './domain'
 
 const navigation = [
   { path: 'overview', name: 'Overview', icon: '◈' },
+  { path: 'chat', name: 'Chat', icon: '❝' },
   { path: 'discover', name: 'Discover', icon: '✦' },
   { path: 'validate', name: 'Validate', icon: '✓' },
   { path: 'history', name: 'History', icon: '◷' },
@@ -47,7 +49,8 @@ export function Workspace({ token, onSignOut, onUnauthorized }: {
       <button className="secondary logout" onClick={onSignOut}>Sign out <span aria-hidden="true">↗</span></button>
     </aside>
     <main className="work-area" id="main-content">
-      {page === 'run' && id ? <RunView key={id} runId={id} token={token} request={request} onUnauthorized={onUnauthorized} /> :
+      {page === 'chat' ? <Chat key={id ?? 'new'} ideaId={id} token={token} request={request} onUnauthorized={onUnauthorized} /> :
+        page === 'run' && id ? <RunView key={id} runId={id} token={token} request={request} onUnauthorized={onUnauthorized} /> :
         page === 'discover' || page === 'validate' ? <WorkflowForm key={page} mode={page} request={request}
           onRun={(runId) => { window.location.hash = `run/${runId}` }} /> :
         page === 'history' ? <History key={id ?? 'history'} ideaId={id} request={request} /> :
