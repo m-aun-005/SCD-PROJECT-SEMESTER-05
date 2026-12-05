@@ -40,7 +40,7 @@ Mapped directly from `Project.pdf` (Semester Project: Description) and `Project_
 | M11 | Verdict Engine | Deterministic rules engine (NO LLM) | `POST /verdict`, `POST /whatif`, 4 hard gates, goal weights, thresholds, confidence, sensitivity, challenge, what-if, ConfigMap rules | Done |
 | M12 | Critic and Guardrails | Claim verification & safety rails | `POST /check`, claim vs evidence verification, prompt injection defense, input rail, approval gate | Done |
 | M13 | AgenticOps | Tracing, budgets, registry, evals, drift, metrics | `POST /trace`, `GET /runs/{id}/trace`, replay command, prompt/rubric registry, eval harness, drift reports, `/metrics` | Done |
-| M14 | Platform (Git, CI/CD, K8s) | Repo workflow, GitHub Actions, Jenkins, Docker, K8s | Protected `main`, PR checks, SHA-tagged non-root multi-stage images (>=6), Jenkinsfile, K8s `idea-validator` namespace + NetworkPolicy | Done on kind; native screenshots pending |
+| M14 | Platform (Git, CI/CD, K8s) | Repo workflow, GitHub Actions, Jenkins, Docker, K8s | Protected `main`, PR checks, SHA-tagged non-root multi-stage images (>=6), Jenkinsfile, K8s `idea-validator` namespace + NetworkPolicy | Done on kind (Jenkins delivery) and WSL 2 Minikube (native screenshots K801, NP, RL, RS) |
 
 ---
 

@@ -1,0 +1,79 @@
+/* Print stylesheet for the CS4032 report: plain black and white. Built to A4 PDF by scripts/build_report.sh. */
+@page {
+  size: A4;
+  margin: 20mm 20mm 20mm 20mm;
+  @bottom-center { content: counter(page); font: 10pt "Times New Roman", Times, serif; color: #000; }
+}
+@page :first { @bottom-center { content: none; } }
+
+* { box-sizing: border-box; }
+body { font-family: "Times New Roman", Times, "Liberation Serif", serif; font-size: 11pt; line-height: 1.35; color: #000; background: #fff; margin: 0; }
+a { color: #000; text-decoration: none; }
+code { font-family: "Courier New", Courier, monospace; font-size: 0.88em; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+b { font-weight: bold; }
+
+h2 { font-size: 14pt; font-weight: bold; margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font-size: 12pt; font-weight: bold; margin: 10pt 0 4pt; break-after: avoid; }
+section.newpage { break-before: page; }
+
+/* Title page */
+.cover { text-align: center; padding-top: 55mm; height: 250mm; break-after: page; }
+.course { font-size: 12pt; margin: 0 0 30mm; }
+.title { font-size: 24pt; font-weight: bold; margin: 0 0 6pt; }
+.subtitle { font-size: 14pt; margin: 0 0 30mm; text-align: center; }
+.people { border: 0; border-collapse: collapse; margin: 0 auto 20mm; font-size: 12pt; width: auto; }
+.people th, .people td { border: 0; padding: 2pt 8pt; text-align: left; font-weight: normal; }
+.meta { font-size: 10.5pt; text-align: center; }
+.cover p { text-align: center; }
+.searchtip { text-align: left; }
+
+/* Contents and key results */
+.toc h2, .keyfacts h2 { margin-top: 0; }
+.toc ol { margin: 0 0 12pt; padding-left: 0; list-style: none; }
+.toc li { margin: 3pt 0; display: flex; }
+.toc li a { flex: none; }
+.toc li::after { content: ""; flex: 1; border-bottom: 1px dotted #000; margin: 0 4pt 4pt; order: 1; }
+.toc .pg { order: 2; }
+.keyfacts ul { margin: 0 0 6pt; padding-left: 16pt; }
+.keyfacts li { margin: 2pt 0; }
+.front { break-after: page; }
+
+/* Tables: three rules, no fills */
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.5pt; line-height: 1.25; break-inside: avoid; border-top: 1.2pt solid #000; border-bottom: 1.2pt solid #000; }
+table.long { break-inside: auto; }
+tr { break-inside: avoid; }
+caption { caption-side: top; text-align: left; font-size: 10pt; padding-bottom: 3pt; break-after: avoid; }
+th, td { padding: 2.5pt 5pt; vertical-align: top; text-align: left; }
+thead th { font-weight: bold; border-bottom: 0.8pt solid #000; }
+table.num td, table.num th { text-align: right; }
+table.num td:first-child, table.num th:first-child, table.num td.l, table.num th.l { text-align: left; }
+#tbl-15 td:not(.l) { white-space: nowrap; }
+td.r, th.r { text-align: right; }
+table.index td:nth-child(2) { white-space: nowrap; }
+
+.matrices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 4pt 0 10pt; break-inside: avoid; }
+.matrices .caption { grid-column: 1 / -1; font-size: 10pt; margin: 0; text-align: left; }
+table.cm { margin: 0; font-size: 9.5pt; }
+table.cm caption { font-size: 9.5pt; font-style: italic; }
+table.cm th, table.cm td { text-align: center; padding: 1.5pt 2pt; }
+table.cm tr:first-child th { border-bottom: 0.8pt solid #000; }
+td.dg { font-weight: bold; }
+
+ul.tight { margin: 2pt 0 6pt; padding-left: 16pt; }
+ul.tight li { margin: 2pt 0; text-align: justify; }
+.note { font-size: 9.5pt; }
+
+figure { margin: 6pt 0 10pt; break-inside: avoid; }
+figure.arch svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 10pt; margin-top: 4pt; text-align: center; }
+
+/* Appendix */
+figure.shot { text-align: center; margin: 4pt 0 14pt; }
+figure.shot img { max-width: 100%; max-height: 105mm; object-fit: contain; border: 0.5pt solid #000; }
+figure.shot.ui img { max-height: 90mm; }
+figure.shot.tall img { max-height: 210mm; }
+figure.shot figcaption { font-size: 10pt; }
+figure.shot .file { font-family: "Courier New", monospace; font-size: 9pt; }
+
+@media screen { body { max-width: 170mm; margin: 10mm auto; } }
