@@ -11,6 +11,20 @@ anchors:
   0: "Explicit legal, safety, or ToS blocker."
 features: [pii_exposure, platform_dependency, legal_flags, tos_flags]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "Uses official public REST APIs with no user PII stored."
     expected: { score: 4.5, evidence_ids: ["card_demo#c3"] }
+  - input: "Offline desktop tool on the student's own files; no accounts, no PII, no third-party API."
+    expected: { score: 5, evidence_ids: ["card_demo#c16"] }
+  - input: "Uses the official GitHub REST API within its limits; stores only public repository names."
+    expected: { score: 4, evidence_ids: ["card_demo#c3"] }
+  - input: "Depends on one third-party API with a 100 requests/hour limit; caching keeps usage inside it."
+    expected: { score: 3, evidence_ids: ["card_demo#c17"] }
+  - input: "Stores students' grades and emails (PII) or scrapes a site whose terms restrict scraping."
+    expected: { score: 2, evidence_ids: ["card_demo#c18"] }
+  - input: "Redistributes copyrighted lecture videos with no licence and no plan to get one."
+    expected: { score: 1, evidence_ids: ["card_demo#c19"] }
+  - input: "Bypasses a platform's paywall: an explicit terms-of-service and legal blocker."
+    expected: { score: 0, evidence_ids: ["card_demo#c20"] }
