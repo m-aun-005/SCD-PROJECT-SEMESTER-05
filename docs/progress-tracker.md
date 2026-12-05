@@ -13,11 +13,9 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 - [x] Live end-to-end run of every user story (`scripts/e2e_live.py`, evidence E2E00–E2E09)
 - [x] Evidence screenshots: GA01–02, GH01–04, JK01–03, K801, NP01–02, RL01–04, RS01–02, RS04, UI01–06, AO01–03, RT01, FT01 (cluster captures native from the WSL 2 Minikube rerun)
 - [x] Active protection on `main`, checked PR into `main`, and the merge-conflict PR #5 (merged)
-- [x] Project report PDF (5 pages) and screenshot captions
+- [x] Project report PDF (5 pages), editable report source, v2 comparison and scouting update, and screenshot captions
 
 ## Remaining
-- [ ] Update the report: v2 fine-tuning table and no-help case, on-demand scouting no longer a known limit; commit its source
-- [ ] Issues for the remaining tasks, linked to their PRs
-- [ ] Release PR from `dev` to `main` (approval from the other member, all required checks)
+- [ ] Confirm the [report update](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/7) and [release](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/8) are in `main` after the required checks and teammate approval
 - [ ] Confirm personal review notes in the AI-usage log and enter both contribution hours and signatures
 - [ ] Submit through GCR after team verification
