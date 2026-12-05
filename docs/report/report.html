@@ -448,7 +448,7 @@
 <tr><td>Knowledge base: sources, card counts</td><td><a href="#s4">4.1</a></td><td><a href="#AO03">AO03</a></td><td><code>jobs/ingestion/snapshot/</code></td></tr>
 <tr><td>Retrieval results, tests and behaviour harness</td><td><a href="#s4-2">4.2</a>, <a href="#s6-3">6.3</a></td><td><a href="#RT01">RT01</a>, <a href="#TS01">TS01</a></td><td><code>RT01_retrieval-result.txt</code></td></tr>
 <tr><td>Scout on demand</td><td><a href="#s4-3">4.3</a></td><td>–</td><td><code>services/orchestrator/scouting.py</code></td></tr>
-<tr><td>Fine-tuning: data, settings, comparison</td><td><a href="#s5">5.1–5.3</a></td><td><a href="#FT01">FT01</a>, <a href="#FT01v1">FT01 v1</a>, <a href="#FT02a">FT02a–e</a></td><td><code>eval/finetune/comparison.md</code></td></tr>
+<tr><td>Fine-tuning: data, settings, comparison</td><td><a href="#s5">5.1–5.3</a></td><td><a href="#FT01">FT01</a>, <a href="#FT01v1">FT01 v1</a>, <a href="#FT02a">FT02a–e</a>, <a href="#FT03">FT03</a></td><td><code>eval/finetune/comparison.md</code></td></tr>
 <tr><td>Case where fine-tuning did not help</td><td><a href="#s5-4">5.4</a></td><td>–</td><td><code>eval/finetune/no_help_examples.json</code></td></tr>
 <tr><td>AgenticOps: trace, dashboard, drift</td><td><a href="#s6">6</a></td><td><a href="#AO01">AO01</a>, <a href="#AO02">AO02</a>, <a href="#AO03">AO03</a></td><td><code>AO01_trace.json</code>, <code>AO02_*</code>, <code>AO03_*</code></td></tr>
 <tr><td>End-to-end run, user stories U1–U10</td><td><a href="#s6-1">6.1</a></td><td><a href="#LV01">LV01</a>, <a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>E2E00_summary.md</code></td></tr>
@@ -514,7 +514,7 @@
 <figure class="shot" id="FT01v1"><img src="../evidence/screenshots/FT01_finetuning-v1-comparison.png" alt="FT01 v1"><figcaption>Figure A33. <b>FT01 v1</b>: Archived three-way comparison for the v1 adapter, base model and hosted model. <span class="file">(FT01_finetuning-v1-comparison.png)</span></figcaption></figure>
 
 <h3 id="a5">A.5 Backend runs and evaluation</h3>
-<p>Screenshots of the WSL terminal on 5 December 2026 (VT01, TS01, LV01) and of the Kaggle notebook during an earlier fine-tuning run on 1 December (FT02a–e).</p>
+<p>Screenshots of the WSL terminal on 5 December 2026 (VT01, TS01, LV01, FT03) and of the Kaggle notebook during an earlier fine-tuning run on 1 December (FT02a–e).</p>
 <figure class="shot" id="VT01"><img src="../evidence/screenshots/VT01_verdict-tuning.png" alt="VT01"><figcaption>Figure A34. <b>VT01</b>: <code>python -m eval.verdict.tune_and_eval</code> on the 30 labelled ideas: the settings and the tune split before tuning. The run rewrote <code>tuning_report.md</code> unchanged. <span class="file">(VT01_verdict-tuning.png)</span></figcaption></figure>
 <figure class="shot" id="VT01b"><img src="../evidence/screenshots/VT01b_verdict-tuning.png" alt="VT01b"><figcaption>Figure A35. <b>VT01b</b>: Continued: holdout before tuning (50.0%), the ADR-0005 rules at the spec thresholds, and the start of the tuned rules. <span class="file">(VT01b_verdict-tuning.png)</span></figcaption></figure>
 <figure class="shot" id="VT01c"><img src="../evidence/screenshots/VT01c_verdict-tuning.png" alt="VT01c"><figcaption>Figure A36. <b>VT01c</b>: Continued: with <code>config/verdict.yaml</code> the tune split reaches 95.8% and the holdout 83.3%, with no GO on a NO-GO idea (Tables 6 and 7). <span class="file">(VT01c_verdict-tuning.png)</span></figcaption></figure>
@@ -525,6 +525,7 @@
 <figure class="shot" id="FT02c"><img src="../evidence/screenshots/FT02c_kaggle-epoch-2.png" alt="FT02c"><figcaption>Figure A41. <b>FT02c</b>: Kaggle: evaluation after epoch 2 (loss 1.097, token accuracy 78.3%). <span class="file">(FT02c_kaggle-epoch-2.png)</span></figcaption></figure>
 <figure class="shot" id="FT02d"><img src="../evidence/screenshots/FT02d_kaggle-epoch-3.png" alt="FT02d"><figcaption>Figure A42. <b>FT02d</b>: Kaggle: evaluation after epoch 3 (loss 1.074, token accuracy 78.9%). <span class="file">(FT02d_kaggle-epoch-3.png)</span></figcaption></figure>
 <figure class="shot" id="FT02e"><img src="../evidence/screenshots/FT02e_kaggle-adapter-saved.png" alt="FT02e"><figcaption>Figure A43. <b>FT02e</b>: Kaggle: training finished in 631 s (training loss 1.4); the LoRA adapter and the merged model were saved. This earlier run differs from the v2 run whose results §5 reports. <span class="file">(FT02e_kaggle-adapter-saved.png)</span></figcaption></figure>
+<figure class="shot" id="FT03"><img src="../evidence/screenshots/FT03_training-log-v2.png" alt="FT03"><figcaption>Figure A44. <b>FT03</b>: The training log of the v2 Kaggle run (4 December) whose results §5 reports: QLoRA 4-bit, 3 epochs, 295 training and 65 test rows; test loss 1.438, 1.255 and 1.222 after each epoch, token accuracy 75.0% at the end. <span class="file">(FT03_training-log-v2.png)</span></figcaption></figure>
 </section>
 
 </body>

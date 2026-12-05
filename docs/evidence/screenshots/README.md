@@ -75,4 +75,5 @@ Screenshots of the WSL terminal on 2026-12-05 and of the Kaggle notebook on 2026
 | [TS01](TS01_backend-tests.png) | `pytest -q` (78 passed), the retrieval gate and the 6/6 behaviour scenarios. |
 | [LV01](LV01_live-e2e-run.png) | Second live run, `python scripts/e2e_live.py --out-dir docs/evidence/logs/live-run-2`: Validate GO, STABLE at 95.0, what-if version 2 at 98.0, Discover with two ranked ideas, compare and the M13 trace. Logs in [`../logs/live-run-2/`](../logs/live-run-2/). |
 | [FT02a](FT02a_kaggle-training-start.png)–[FT02e](FT02e_kaggle-adapter-saved.png) | Kaggle fine-tuning run of 2026-12-01: start, the test-set evaluation after each of the 3 epochs (loss 1.258, 1.097, 1.074), and the saved adapter. An earlier run than the v2 results in `eval/finetune/`. |
+| [FT03](FT03_training-log-v2.png) | `cat eval/finetune/training_log_v2.md`: the v2 Kaggle run of 2026-12-04 used in the report, test loss 1.438, 1.255, 1.222 after epochs 1 to 3. |
 | [GH05](GH05_release-pr-checks.png) | PR #1, the first release from `dev` to `main`: 13 checks passed, no conflicts. |

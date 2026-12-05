@@ -57,7 +57,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
-| Extra backend screenshots | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 second live run, FT02a–e Kaggle fine-tuning run, GH05 release PR #1 checks |
+| Extra backend screenshots | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 second live run, FT02a–e Kaggle fine-tuning run, FT03 v2 training log, GH05 release PR #1 checks |
 | AI-usage log | Present. Kept as it is by team decision; four `[TO FILL]` notes and some "review pending" rows remain |
 | At least 3 design decision records | Done (6 ADRs) |
 | Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 15) and signatures (M.A., T.U.) entered |
