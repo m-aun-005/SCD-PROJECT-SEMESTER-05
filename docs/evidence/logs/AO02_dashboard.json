@@ -1,0 +1,29 @@
+{
+  "verdicts_total": 31,
+  "total_cost_usd": 0.081508,
+  "cost_per_verdict_usd": 0.002629,
+  "approvals_total": 0,
+  "total_trace_steps": 262,
+  "cache_hit_rate": 0.0229,
+  "trace_errors_count": 15,
+  "avg_latency_ms_by_agent": {
+    "analyst": 1297.67,
+    "competition_diff_scorer": 25594.71,
+    "critic": 1.0,
+    "demand_pain_scorer": 22125.46,
+    "feasibility_learning_scorer": 24742.92,
+    "gate_checker": 1.0,
+    "ideation_debate": 1.0,
+    "intake": 1.0,
+    "kb_retriever": 1200.57,
+    "risk_scorer": 22371.92,
+    "skeptic": 11142.08,
+    "verdict_engine": 1.0
+  },
+  "verdict_distribution": {
+    "GO": 13,
+    "INSUFFICIENT_EVIDENCE": 15,
+    "NO-GO": 1,
+    "PIVOT": 2
+  }
+}

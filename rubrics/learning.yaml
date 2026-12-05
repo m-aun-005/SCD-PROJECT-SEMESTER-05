@@ -11,6 +11,20 @@ anchors:
   0: "No relevant learning or portfolio value."
 features: [new_skills_count, interest_match, portfolio_depth]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "Teaches FastAPI, RAG evaluation, and Kubernetes deployment for ML/backend role."
     expected: { score: 4.5, evidence_ids: ["profile#goal"] }
+  - input: "Goal is an ML-engineer portfolio; builds RAG, fine-tuning and Kubernetes deployment end to end."
+    expected: { score: 5, evidence_ids: ["profile#goal", "profile#skills"] }
+  - input: "Goal is portfolio; adds async FastAPI, Postgres and CI, matching the student's backend interest."
+    expected: { score: 4, evidence_ids: ["profile#goal"] }
+  - input: "Practises React and REST APIs the student already knows; a normal CRUD portfolio piece."
+    expected: { score: 3, evidence_ids: ["profile#goal"] }
+  - input: "Mostly forms and boilerplate in a stack the student already uses daily."
+    expected: { score: 2, evidence_ids: ["profile#skills"] }
+  - input: "A static landing page; little new skill and weak CV value for a backend role."
+    expected: { score: 1, evidence_ids: ["profile#goal"] }
+  - input: "No relation to the student's goal or interests (manual data entry task)."
+    expected: { score: 0, evidence_ids: ["profile#goal"] }

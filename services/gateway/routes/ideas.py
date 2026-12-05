@@ -2,10 +2,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from services.common.database import get_db
 from services.common.models import User
+from services.common.models.knowledge import Card, EvidenceChunk
 from services.common.schemas.idea_run import (
     CompareResponse,
     IdeaSummary,
@@ -27,6 +29,21 @@ class IdeaWhatIfBody(BaseModel):
     dimension: DimensionName | None = None
     delta: float | None = None
     apply: bool = False
+
+
+@router.get("/evidence/sources")
+def evidence_sources(
+    ids: Annotated[list[str], Query(min_length=1, max_length=50)],
+    _current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict[str, str]:
+    """Resolve public citation URLs, including evidence ingested after the snapshot."""
+    rows = db.execute(
+        select(EvidenceChunk.id, Card.url)
+        .join(Card, Card.id == EvidenceChunk.card_id)
+        .where(EvidenceChunk.id.in_(ids))
+    )
+    return {chunk_id: url for chunk_id, url in rows if url.startswith(("https://", "http://"))}
 
 
 @router.get("/ideas", response_model=list[IdeaSummary])

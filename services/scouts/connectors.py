@@ -24,8 +24,9 @@ class M5Transport(Protocol):
 
 
 class LocalM5Transport:
-    def __init__(self, fetcher: ToolFetcher | None = None) -> None:
+    def __init__(self, fetcher: ToolFetcher | None = None, run_id: str | None = None) -> None:
         self.fetcher = fetcher or ToolFetcher()
+        self.run_id = run_id  # M5 counts this run's pages against the page budget
 
     def fetch_json(
         self,
@@ -41,6 +42,7 @@ class LocalM5Transport:
             headers=headers,
             json_body=json_body,
             respect_robots=True,
+            run_id=self.run_id,
         )
         return res.json_data
 
@@ -48,9 +50,12 @@ class LocalM5Transport:
 class HttpM5Transport:
     """Calls the M5 Tools container over internal cluster HTTP."""
 
-    def __init__(self, base_url: str | None = None, timeout: float = 20.0) -> None:
+    def __init__(
+        self, base_url: str | None = None, timeout: float = 20.0, run_id: str | None = None
+    ) -> None:
         self.base_url = (base_url or get_settings().tools_service_url).rstrip("/")
         self.timeout = timeout
+        self.run_id = run_id  # M5 counts this run's pages against the page budget
 
     def fetch_json(
         self,
@@ -68,6 +73,7 @@ class HttpM5Transport:
                     "method": method,
                     "headers": headers or {},
                     "json_body": json_body,
+                    "run_id": self.run_id,
                 },
             )
             if resp.status_code >= 400:
@@ -115,8 +121,9 @@ class HackerNewsScout:
         self.transport = transport
 
     def collect(
-        self, *, query: str = "Show HN", limit: int = 50, page: int = 0
+        self, *, query: str = "Show HN", limit: int = 50, page: int = 0, by_date: bool = True
     ) -> list[RawScoutRecord]:
+        """Newest stories first (scheduled runs) or most relevant first (by_date=False)."""
         params = urlencode(
             {
                 "query": query,
@@ -125,7 +132,8 @@ class HackerNewsScout:
                 "page": page,
             }
         )
-        url = f"https://hn.algolia.com/api/v1/search_by_date?{params}"
+        endpoint = "search_by_date" if by_date else "search"
+        url = f"https://hn.algolia.com/api/v1/{endpoint}?{params}"
         data = self.transport.fetch_json(url)
         if not isinstance(data, dict):
             return []

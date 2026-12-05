@@ -8,7 +8,13 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-from services.common.exceptions import AppError, ExternalServiceError, ForbiddenError
+from services.common.config import get_settings
+from services.common.exceptions import (
+    AppError,
+    BudgetExceededError,
+    ExternalServiceError,
+    ForbiddenError,
+)
 from services.tools.sanitizer import sanitize_external_text
 
 DEFAULT_ALLOWED_DOMAINS: tuple[str, ...] = (
@@ -72,6 +78,8 @@ class ToolFetcher:
         self._client = http_client
 
         self._rate_windows: dict[str, deque[float]] = defaultdict(deque)
+        # Network fetches per run id: the tool-layer side of the run budget (Guide §7)
+        self._pages_by_run: dict[str, int] = defaultdict(int)
         self._cache: dict[str, tuple[float, FetchResult]] = {}
         self._robots_cache: dict[str, RobotFileParser | None] = {}
 
@@ -85,6 +93,19 @@ class ToolFetcher:
         if host not in self.allowed_domains:
             raise ForbiddenError(f"Domain '{host}' is not in M5 allow-list")
         return host
+
+    def _charge_page(self, run_id: str | None, max_pages: int | None) -> None:
+        """Count a network fetch against the run's page cap; cached answers cost nothing."""
+        if not run_id:
+            return
+        cap = get_settings().max_pages_per_run
+        if max_pages is not None:
+            cap = min(cap, max_pages)
+        if self._pages_by_run[run_id] >= cap:
+            raise BudgetExceededError(
+                f"Page budget reached for run '{run_id}' ({cap} pages); approval needed"
+            )
+        self._pages_by_run[run_id] += 1
 
     def _enforce_rate_limit(self, domain: str) -> None:
         now = time.monotonic()
@@ -135,6 +156,8 @@ class ToolFetcher:
         json_body: dict[str, Any] | None = None,
         respect_robots: bool = True,
         use_cache: bool = True,
+        run_id: str | None = None,
+        max_pages: int | None = None,
     ) -> FetchResult:
         domain = self._validate_url(url)
         key = self._cache_key(url, method, str(json_body or ""))
@@ -155,6 +178,7 @@ class ToolFetcher:
                     stripped_patterns=list(cached.stripped_patterns),
                 )
 
+        self._charge_page(run_id, max_pages)
         self._enforce_rate_limit(domain)
 
         req_headers = {"User-Agent": USER_AGENT, **(headers or {})}

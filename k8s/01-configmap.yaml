@@ -22,8 +22,10 @@ data:
   # M9 scorers call M10 (fine-tuned model via model-server, hosted fallback inside M10)
   USE_SCORING_MODEL: "true"
   M10_MODEL_URL: "http://model-server:8010/v1"
-  M10_MODEL_NAME: "scorer-lora@v1"
-  MODEL_GGUF_URL: "https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/releases/download/scorer-lora-v1/scorer-lora-q4_k_m.gguf"
+  M10_MODEL_NAME: "scorer-lora@v2"
+  MODEL_GGUF_URL: "https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/releases/download/scorer-lora-v2/scorer-lora-q4_k_m.gguf"
+  # File name inside the model volume; a new version gets a new name so the import Job downloads it
+  MODEL_FILE: "scorer-lora-v2-q4_k_m.gguf"
   TRACES_DIR: "/app/traces"
   # Verdict rules come from the verdict-config ConfigMap mounted at /etc/verdict
   VERDICT_CONFIG_PATH: "/etc/verdict/verdict.yaml"
@@ -36,6 +38,9 @@ data:
   MAX_STEPS_PER_RUN: "80"
   MAX_PAGES_PER_RUN: "60"
   RATE_LIMIT_PER_MINUTE: "60"
+  SCOUT_ON_DEMAND_ENABLED: "true"
+  SCOUT_ON_DEMAND_MIN_CARDS: "3"
+  SCOUT_ON_DEMAND_LIMIT: "10"
 ---
 # Verdict rules (M11), generated from config/verdict.yaml by
 # scripts/sync_verdict_configmap.py. Do not edit by hand. Mounted read-only at
@@ -48,15 +53,18 @@ metadata:
   namespace: idea-validator
 data:
   verdict.yaml: |
-    engine_version: "m11@v1"
+    engine_version: "m11@v2"
     rubric_bundle_version: "r1"
     profile_weights_version: "w1"
 
     thresholds:
-      T_go: 70.0
-      T_no: 50.0
-      floor: 1.5
+      # Tuned on the labelled set (eval/verdict/tuning_report.md); spec starting values 70 / 50 / 1.5
+      T_go: 71.0
+      T_no: 51.0
+      floor: 1.75
       min_confidence: 0.5
+      # Added rule (see ADR-0005): also abstain when the scorers' own mean confidence is below 0.5
+      min_mean_dimension_confidence: 0.5
       sensitivity_weight_delta_pct: 0.20
       sensitivity_score_delta: 1.0
 
@@ -64,6 +72,9 @@ data:
       min_sources: 3
       min_platforms: 2
       min_differentiation_for_duplicate: 3.0
+      # Added rule (see ADR-0005): risk score <= 1.0 (rubric: serious exposure without mitigation)
+      # fails the Risk gate even when no blocker is named
+      risk_score_blocker_max: 1.0
       coordination_efficiency: 1.0
 
     challenge:

@@ -407,3 +407,31 @@ def test_http_service_mode_calls_each_module_api(
     assert result.status == "completed"
     assert result.verdict is not None
     assert {"/search", "/check", "/verdict", "/trace"} <= set(called)
+
+
+def test_evidence_sources_resolves_citation_urls(seeded_client: TestClient) -> None:
+    """GET /evidence/sources maps evidence ids to their card URLs for the verdict card links."""
+    from services.common.database import get_session_factory
+    from services.common.models import EvidenceChunk
+    from sqlalchemy import select
+
+    with get_session_factory()() as db:
+        known = list(db.scalars(select(EvidenceChunk.id).limit(2)).all())
+    assert len(known) == 2
+
+    assert seeded_client.get("/evidence/sources", params={"ids": known}).status_code == 401
+    headers = _login(seeded_client, "sources@nu.edu.pk")
+    resp = seeded_client.get(
+        "/evidence/sources",
+        params={"ids": [*known, "card_missing#c0", "profile#hours"]},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert set(body) == set(known)  # unknown and profile ids are left out
+    assert all(url.startswith(("http://", "https://")) for url in body.values())
+    # The id list is required and capped
+    assert seeded_client.get("/evidence/sources", headers=headers).status_code == 422
+    too_many = [f"card_x#c{i}" for i in range(51)]
+    resp = seeded_client.get("/evidence/sources", params={"ids": too_many}, headers=headers)
+    assert resp.status_code == 422

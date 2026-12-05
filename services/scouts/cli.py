@@ -1,6 +1,11 @@
 import argparse
+import json
 import os
 import sys
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy.orm import Session
 
 from services.common.database import get_session_factory
 from services.scouts.connectors import (
@@ -13,6 +18,19 @@ from services.scouts.connectors import (
     RedditScout,
     YCDirectoryScout,
 )
+
+
+def post_ingestion_report(db: Session, *, run_id: str) -> dict[str, Any]:
+    """After each ingestion (Guide §7): refresh niches and trends (M7), then a drift report (M13).
+
+    Printed as one JSON line, so it is kept in the CronJob's logs and in the job history.
+    """
+    from services.agentops.tracker import compute_drift_report
+    from services.analyst.analyzer import analyze_niches
+
+    niches = analyze_niches(db)
+    drift = compute_drift_report(db)
+    return {"event": "drift_report", "ingestion_run_id": run_id, "niches": niches, **drift}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,7 +56,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    transport = HttpM5Transport() if args.via_http else LocalM5Transport()
+    # One run id per scout run, so M5 can enforce the per-run page budget
+    run_id = f"scout-{args.source}-{datetime.now(UTC):%Y%m%dT%H%M%S}"
+    transport = (
+        HttpM5Transport(run_id=run_id) if args.via_http else LocalM5Transport(run_id=run_id)
+    )
     records: list[RawScoutRecord] = []
 
     if args.source == "hn":
@@ -72,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"Ingested run={stats['run_id']} added={stats['added']} dropped={stats['dropped']}"
             )
+            if stats["added"]:
+                print(json.dumps(post_ingestion_report(db, run_id=str(stats["run_id"]))))
 
     return 0
 

@@ -1,0 +1,20 @@
+{
+  "skills": [
+    "python",
+    "fastapi",
+    "react",
+    "sql"
+  ],
+  "hours_per_week": 10.0,
+  "weeks_available": 12,
+  "team_size": 1,
+  "compute": "laptop",
+  "goal": "portfolio",
+  "interests": [
+    "education",
+    "productivity"
+  ],
+  "user_id": "u_6e30128dfef5",
+  "version": 2,
+  "updated_at": "2026-12-05T05:01:50.374105"
+}

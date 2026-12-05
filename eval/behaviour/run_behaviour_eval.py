@@ -89,6 +89,7 @@ def _run(
         budget_usd=budget,
         llm_client=llm,
         traces_dir=traces_dir,
+        allow_scout=False,  # offline: never scout the internet
     )
 
 

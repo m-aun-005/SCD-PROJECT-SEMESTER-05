@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_timeout_seconds: int = 30
     llm_max_retries: int = 2
+    # Seconds one LLM call may wait out HTTP 429s (Groq free tier: 8,000 tokens/min shared by
+    # the four parallel scorers)
+    llm_max_rate_limit_wait_s: float = 180.0
 
     # Config & rubrics
     verdict_config_path: str = "config/verdict.yaml"
@@ -70,6 +73,11 @@ class Settings(BaseSettings):
     max_steps_per_run: int = 80
     max_pages_per_run: int = 60
     rate_limit_per_minute: int = 60
+
+    # Validate step 2: scout on demand (M4 via M5) when the KB has too few matching cards
+    scout_on_demand_enabled: bool = True
+    scout_on_demand_min_cards: int = 3
+    scout_on_demand_limit: int = 10
 
     @property
     def uses_http_services(self) -> bool:

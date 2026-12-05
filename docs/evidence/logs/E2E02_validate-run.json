@@ -1,0 +1,246 @@
+{
+  "run_id": "run_31c231fa78fb",
+  "user_id": "u_6e30128dfef5",
+  "idea_id": "idea_035ebfcafdfd",
+  "workflow_type": "validate",
+  "status": "completed",
+  "current_step": "card",
+  "budget_usd": 0.5,
+  "cost_usd": 0.00391,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": {
+    "idea_id": "idea_035ebfcafdfd",
+    "version": 1,
+    "run_id": "run_31c231fa78fb",
+    "verdict": "GO",
+    "stability": "BORDERLINE",
+    "score": 83.0,
+    "confidence": 0.7958,
+    "gates": {
+      "evidence": "pass",
+      "feasibility": "pass",
+      "risk": "pass",
+      "duplicate": "pass",
+      "reasons": []
+    },
+    "weights": {
+      "demand_pain": 15.0,
+      "competition": 15.0,
+      "differentiation": 15.0,
+      "feasibility": 25.0,
+      "risk": 10.0,
+      "learning": 20.0
+    },
+    "thresholds": {
+      "T_go": 71.0,
+      "T_no": 51.0,
+      "floor": 1.75
+    },
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 2.5,
+        "confidence": 0.6,
+        "evidence_ids": [
+          "card_142ef6cd#c0",
+          "card_5c6d47b6#c2",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Multiple Hacker News posts describe difficulty reviewing large numbers of AI\u2011generated pull requests and the need for higher\u2011level overviews, indicating a clear recurring pain but without measurable growth data or a larger set of independent sources.",
+        "rubric_version": "demand_pain@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "competition",
+        "score": 4.5,
+        "confidence": 0.6,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_5c6d47b6#c2",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence shows developers struggling to review AI\u2011generated PRs and no existing product directly offers a dashboard that aggregates, tests, and highlights risky files for AI agents, indicating no direct competitors.",
+        "rubric_version": "competition@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 4.5,
+        "confidence": 0.6,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_5c6d47b6#c2",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "The identified need for a high\u2011level review tool for AI\u2011generated pull requests is not met by current tools, representing a clear capability gap that the proposed dashboard would fill.",
+        "rubric_version": "differentiation@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 4.5,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_5c6d47b6#c2",
+          "card_142ef6cd#c0"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Estimated 80\u202fh < 120\u202fh gives >30% margin, matches student skills (python, fastapi, react, sql) and laptop compute; evidence shows strong need for a dashboard to review AI\u2011generated PRs.",
+        "rubric_version": "feasibility@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "risk",
+        "score": 3.0,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_44ad8c93#c5",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "The idea relies on multiple LLM APIs (e.g., OpenAI, Anthropic, Gemini) to power the AI agents, creating a moderate dependency on third\u2011party services and potential rate\u2011limit concerns, but no explicit legal, privacy, or safety blockers are evident.",
+        "rubric_version": "risk@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "learning",
+        "score": 5.0,
+        "confidence": 0.85,
+        "evidence_ids": [
+          "card_9f06642e#c0",
+          "card_44ad8c93#c5"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Builds a full\u2011stack web app using the student's tech stack, creating a portfolio\u2011ready artifact that directly demonstrates AI\u2011agent workflow review skills; evidence highlights relevance of AI agents and technical depth.",
+        "rubric_version": "learning@v1",
+        "model": "openai/gpt-oss-120b"
+      }
+    ],
+    "weakest_dimension": "demand_pain",
+    "what_would_make_go": [
+      {
+        "dimension": "demand_pain",
+        "delta": 0.5,
+        "change": "Raise demand_pain from 2.5 to 3.0",
+        "new_score": 84.5,
+        "new_verdict": "GO",
+        "new_stability": "STABLE"
+      }
+    ],
+    "sensitivity": {
+      "runs": 14,
+      "flipped": 1,
+      "flips": [
+        {
+          "perturbation": "score:demand_pain:-1",
+          "resulting_verdict": "PIVOT",
+          "resulting_score": 80.0
+        }
+      ]
+    },
+    "versions": {
+      "engine": "m11@v2",
+      "rubrics": "r1",
+      "profile_weights": "w1",
+      "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+      "model": "openai/gpt-oss-120b"
+    },
+    "summary_reason": "Weighted score 83.0 >= 71 with all gates passing (BORDERLINE).",
+    "cache_hit": false
+  },
+  "results": [],
+  "error": null,
+  "created_at": "2026-12-05T05:01:50.416654",
+  "updated_at": "2026-12-05T05:02:21.993039",
+  "_handled": [
+    {
+      "question": "Approximately how many hours will the MVP take to build? (Your profile has 120 hours available; this decides the Feasibility gate.)",
+      "key": "estimated_hours",
+      "answer": "80"
+    }
+  ]
+}

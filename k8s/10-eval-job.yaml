@@ -14,9 +14,14 @@ spec:
           image: registry/orchestrator:abc1234
           # Retrieval quality + verdict agreement (live ConfigMap thresholds) + agent behaviour,
           # compared with eval/baseline.json; exits non-zero on any regression.
-          command: ["python", "-m", "eval.run_nightly", "--out-dir", "eval/results"]
+          command: ["python", "-u", "-m", "eval.run_nightly", "--out-dir", "/tmp/eval-results"]
           envFrom:
             - configMapRef: { name: app-config }
+          # The benchmark uses temporary SQLite fixtures and scripted model responses.
+          env:
+            - { name: SERVICE_MODE, value: "inprocess" }
+            - { name: USE_SCORING_MODEL, value: "false" }
+            - { name: REDIS_URL, value: "redis://127.0.0.1:1/0" }
           volumeMounts:
             - { name: verdict-rules, mountPath: /etc/verdict, readOnly: true }
           resources:

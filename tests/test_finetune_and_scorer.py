@@ -10,6 +10,7 @@ from jobs.finetune.evaluate_models import (
     compute_metrics_for_predictions,
     format_comparison_markdown,
 )
+from jobs.finetune.evaluate_models import main as evaluate_main
 from jobs.ingestion.pipeline import ingest_records
 from services.common.database import Base, create_db_engine
 from services.common.llm.client import ReplayLLMClient
@@ -115,6 +116,30 @@ def test_evaluate_models_metrics_calculation() -> None:
     assert metrics.real_evidence_id_rate == 0.5
     md = format_comparison_markdown([metrics])
     assert "ft-qwen" in md
+
+
+def test_evaluate_models_stops_when_model_server_is_down(tmp_path: Path) -> None:
+    """A server that is down must not be scored as invalid model output."""
+    row = {
+        "messages": [
+            {"role": "system", "content": "Score demand_pain"},
+            {"role": "user", "content": "IDEA: A"},
+            {"role": "assistant", "content": json.dumps({"score": 3.0, "evidence_ids": []})},
+        ]
+    }
+    test_file = tmp_path / "test.jsonl"
+    test_file.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    code = evaluate_main(
+        [
+            "--test-file", str(test_file),
+            "--out-dir", str(tmp_path / "out"),
+            "--finetuned-url", "http://127.0.0.1:9/v1",
+            "--skip-hosted",
+        ]
+    )
+    assert code == 2
+    assert not (tmp_path / "out" / "comparison.json").exists()
+    assert not (tmp_path / "out" / "partial_fine_tuned.json").exists()
 
 
 def test_m10_scorer_retries_and_falls_back_to_hosted() -> None:

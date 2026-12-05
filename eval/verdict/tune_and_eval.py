@@ -2,12 +2,15 @@
 
 1. Only cases with a ``human_verdict`` are used; unlabelled cases are reported and skipped.
 2. Inter-rater agreement between member_1_verdict and member_2_verdict (raw % and Cohen's kappa).
-3. "Before" = the thresholds currently in the rules file (the ConfigMap source).
-4. Search T_go, T_no and floor on the ``tune`` split. A GO on a case humans marked NO-GO is the
+3. "Before" = the spec's starting rules (Project.pdf 5.3-5.4: T_go 70, T_no 50, floor 1.5, no
+   added rules). A middle step shows the rules added in ADR-0005 at the spec thresholds, so the
+   effect of the rules and of the thresholds can be read separately.
+4. "After" = the rules file as deployed (config/verdict.yaml, the ConfigMap source).
+5. Search T_go, T_no and floor on the ``tune`` split. A GO on a case humans marked NO-GO is the
    worst error, so it is penalised extra; ties prefer values closest to the current ones so the
-   result does not overfit (Guide §10 step 4).
-5. "After" is reported on the tune split and, separately, on the ``holdout`` split that was not
-   used for the search. Confusion matrices for both.
+   result does not overfit (Guide §10 step 4). Reported as a recommendation.
+6. Every stage is reported on the tune split and, separately, on the ``holdout`` split that was
+   not used for the search. Confusion matrices for each.
 
     python -m eval.verdict.tune_and_eval
 
@@ -26,6 +29,7 @@ from typing import Any
 from services.common.schemas.profile import GoalType
 from services.common.schemas.verdict import (
     ALL_DIMENSIONS,
+    FIRST_FIVE_DIMENSIONS,
     DimensionScoreSchema,
     GateInputs,
     VerdictLabel,
@@ -36,6 +40,7 @@ from services.verdict.engine import (
     _apply_challenges,
     _classify_score,
     _evaluate_gates,
+    _is_abstained,
     _overall_confidence,
     _weighted_score,
     compute_verdict,
@@ -85,6 +90,11 @@ def build_request(case: dict[str, Any]) -> VerdictRequest:
     )
 
 
+def spec_config() -> VerdictConfig:
+    """The spec's starting rules: built-in defaults, ignoring the rules file."""
+    return load_verdict_config(path="__spec_defaults_no_file__.yaml")
+
+
 def _config(t_go: float | None, t_no: float | None, floor: float | None) -> VerdictConfig:
     cfg = load_verdict_config()
     return dataclasses.replace(
@@ -115,7 +125,13 @@ def _prepare(case: dict[str, Any], cfg: VerdictConfig) -> _Prepared:
     _, gate_verdict, _ = _evaluate_gates(req.gate_inputs, score_map, cfg)
     fixed: str | None = gate_verdict.value if gate_verdict is not None else None
     confidence = _overall_confidence(adjusted, req.gate_inputs.n_sources)
-    if fixed is None and confidence < cfg.min_confidence:
+    mean_dim_conf = round(sum(s.confidence for s in adjusted) / len(adjusted), 4)
+    low_confidence = (
+        confidence < cfg.min_confidence
+        or mean_dim_conf < cfg.min_mean_dimension_confidence
+        or any(_is_abstained(score_map[d], cfg) for d in FIRST_FIVE_DIMENSIONS)
+    )
+    if fixed is None and low_confidence:
         fixed = VerdictLabel.INSUFFICIENT_EVIDENCE.value
     return _Prepared(case, fixed, _weighted_score(score_map, weights), score_map, weights)
 
@@ -159,6 +175,11 @@ def evaluate_labelled_set(
     Thresholds default to the current rules file.
     """
     cfg = _config(t_go, t_no, floor)
+    labelled = [c for c in cases if is_labelled(c)]
+    return _score([_prepare(c, cfg) for c in labelled], cfg)
+
+
+def evaluate_with(cases: list[dict[str, Any]], cfg: VerdictConfig) -> dict[str, Any]:
     labelled = [c for c in cases if is_labelled(c)]
     return _score([_prepare(c, cfg) for c in labelled], cfg)
 
@@ -255,17 +276,32 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No labelled tune cases yet ({len(unlabelled)} unlabelled). Nothing to tune.")
         return 1
 
-    base = _config(None, None, None)
-    tuned = search_thresholds(tune, base)
-    after_kw = {"t_go": tuned.t_go, "t_no": tuned.t_no, "floor": tuned.floor}
+    spec = spec_config()
+    current = _config(None, None, None)
+    rules_only = dataclasses.replace(current, t_go=spec.t_go, t_no=spec.t_no, floor=spec.floor)
+    tuned = search_thresholds(tune, current)
+    stages = {"before": spec, "rules_at_spec_thresholds": rules_only, "after": current}
+
+    def _rules(cfg: VerdictConfig) -> dict[str, Any]:
+        return {
+            "T_go": cfg.t_go,
+            "T_no": cfg.t_no,
+            "floor": cfg.floor,
+            "risk_score_blocker_max": cfg.risk_score_blocker_max,
+            "min_mean_dimension_confidence": cfg.min_mean_dimension_confidence,
+        }
+
     report: dict[str, Any] = {
         "labelled": len(labelled),
         "unlabelled": unlabelled,
         "inter_rater": inter_rater(cases),
-        "before": {"tune": evaluate_labelled_set(tune), "holdout": evaluate_labelled_set(holdout)},
-        "after": {
-            "tune": evaluate_labelled_set(tune, **after_kw),
-            "holdout": evaluate_labelled_set(holdout, **after_kw),
+        **{
+            name: {
+                "rules": _rules(cfg),
+                "tune": evaluate_with(tune, cfg),
+                "holdout": evaluate_with(holdout, cfg),
+            }
+            for name, cfg in stages.items()
         },
         "recommended": {"T_go": tuned.t_go, "T_no": tuned.t_no, "floor": tuned.floor},
     }
@@ -274,8 +310,16 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "tuning_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
+    def _desc(cfg: VerdictConfig) -> str:
+        added = (
+            "risk-score blocker and mean-confidence abstain on"
+            if cfg.risk_score_blocker_max >= 0 or cfg.min_mean_dimension_confidence > 0
+            else "no added rules"
+        )
+        return f"T_go={cfg.t_go:g}, T_no={cfg.t_no:g}, floor={cfg.floor:g}; {added}"
+
     ir = report["inter_rater"]
-    b, a = report["before"], report["after"]
+    same = (tuned.t_go, tuned.t_no, tuned.floor) == (current.t_go, current.t_no, current.floor)
     md = [
         "# Verdict Tuning Report (Guide §10)",
         "",
@@ -283,18 +327,28 @@ def main(argv: list[str] | None = None) -> int:
         f"unlabelled (skipped): {len(unlabelled)}",
         f"- Inter-rater agreement: {ir['raw_agreement']} raw, Cohen's kappa {ir['cohen_kappa']} "
         f"over {ir['pairs']} independently labelled case(s)",
-        f"- Before (current rules): T_go={base.t_go:g}, T_no={base.t_no:g}, floor={base.floor:g}",
-        f"- After (searched on tune split): T_go={tuned.t_go:g}, T_no={tuned.t_no:g}, "
-        f"floor={tuned.floor:g}",
+        f"- Before (spec starting rules): {_desc(spec)}",
+        f"- Added rules only (ADR-0005): {_desc(rules_only)}",
+        f"- After (config/verdict.yaml): {_desc(current)}",
+        f"- Threshold search on the tune split recommends T_go={tuned.t_go:g}, "
+        f"T_no={tuned.t_no:g}, floor={tuned.floor:g}"
+        + (" (same as the rules file)" if same else " (differs from the rules file)"),
         "",
-        "## Before",
+        "Rules ADR-0005 added were chosen after looking at holdout errors, so the holdout is no "
+        "longer fully independent for them; the thresholds were searched on the tune split only.",
         "",
-        _matrix_md("Tune split", b["tune"]),
-        _matrix_md("Holdout split", b["holdout"]),
-        "## After",
+        "## Before (spec starting rules)",
         "",
-        _matrix_md("Tune split", a["tune"]),
-        _matrix_md("Holdout split (not used for the search)", a["holdout"]),
+        _matrix_md("Tune split", report["before"]["tune"]),
+        _matrix_md("Holdout split", report["before"]["holdout"]),
+        "## Added rules at the spec thresholds",
+        "",
+        _matrix_md("Tune split", report["rules_at_spec_thresholds"]["tune"]),
+        _matrix_md("Holdout split", report["rules_at_spec_thresholds"]["holdout"]),
+        "## After (config/verdict.yaml)",
+        "",
+        _matrix_md("Tune split", report["after"]["tune"]),
+        _matrix_md("Holdout split (not used for the threshold search)", report["after"]["holdout"]),
     ]
     (out_dir / "tuning_report.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))

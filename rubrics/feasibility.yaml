@@ -11,6 +11,20 @@ anchors:
   0: "Impossible within student's time, skills, or compute budget."
 features: [estimated_hours, available_hours, skill_overlap_ratio, compute_fit]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "Student knows Python/React, 120h available, MVP estimated at 75h on laptop."
     expected: { score: 4.5, evidence_ids: ["profile#hours"] }
+  - input: "MVP 60 h, 120 h available (50% margin); stack is Python/React, which the student knows; runs on a laptop."
+    expected: { score: 5, evidence_ids: ["profile#hours", "profile#skills"] }
+  - input: "MVP 85 h of 120 h; needs one new library (Celery) the student has not used."
+    expected: { score: 4, evidence_ids: ["profile#hours"] }
+  - input: "MVP 110 h of 120 h; requires learning Docker and a vector database."
+    expected: { score: 3, evidence_ids: ["profile#hours"] }
+  - input: "MVP 125 h of 120 h, or training needs a GPU the student only has occasionally (free tier)."
+    expected: { score: 2, evidence_ids: ["profile#hours", "profile#compute"] }
+  - input: "MVP 200 h against 120 h available, or needs paid GPU compute the profile does not have."
+    expected: { score: 1, evidence_ids: ["profile#hours", "profile#compute"] }
+  - input: "Needs 1,000+ h and proprietary hospital data the student cannot access."
+    expected: { score: 0, evidence_ids: ["profile#hours"] }

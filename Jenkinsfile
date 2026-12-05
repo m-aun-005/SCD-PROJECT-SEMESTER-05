@@ -12,14 +12,18 @@ pipeline {
     timestamps()
     disableConcurrentBuilds()
   }
+  parameters {
+    booleanParam(name: 'RUN_NIGHTLY_EVAL', defaultValue: false,
+                 description: 'Run the nightly checks after smoke tests on this build')
+  }
   triggers {
     pollSCM('H/2 * * * *')   // a GitHub webhook cannot reach a laptop, so poll every 2 minutes
     cron('H 2 * * *')        // nightly evaluation
   }
   environment {
     NAMESPACE = 'idea-validator'
-    SERVICES  = 'gateway verdict tools kb analyst scorer critic agentops orchestrator scouts'
-    DEPLOYS   = 'gateway verdict tools kb analyst scorer critic agentops orchestrator'
+    SERVICES  = 'gateway verdict tools kb analyst scorer critic agentops orchestrator scouts model_server ui'
+    DEPLOYS   = 'gateway verdict tools kb analyst scorer critic agentops orchestrator model-server ui'
   }
   stages {
     stage('Checkout') {
@@ -57,8 +61,10 @@ pipeline {
           sh '''
             scripts/render_manifests.sh "$REGISTRY" "$TAG" rendered
             kubectl apply -f rendered/01-configmap.yaml
+            kubectl apply -f rendered/11-ui.yaml
             for dep in $DEPLOYS; do
-              kubectl set image deploy/$dep $dep=$REGISTRY/$dep:$TAG -n $NAMESPACE
+              image_name=$(printf '%s' "$dep" | tr '-' '_')
+              kubectl set image deploy/$dep $dep=$REGISTRY/$image_name:$TAG -n $NAMESPACE
             done
             for cj in scout-hn scout-github scout-yc; do
               kubectl set image cronjob/$cj scout=$REGISTRY/scouts:$TAG -n $NAMESPACE
@@ -79,7 +85,12 @@ pipeline {
     }
 
     stage('Eval') {
-      when { triggeredBy 'TimerTrigger' }
+      when {
+        anyOf {
+          triggeredBy 'TimerTrigger'
+          expression { params.RUN_NIGHTLY_EVAL }
+        }
+      }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh '''

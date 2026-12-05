@@ -1,0 +1,8 @@
+$ eval 'kubectl get networkpolicy -n idea-validator'
+$$ kubectl get networkpolicy -n idea-validator
+NAME                        POD-SELECTOR        AGE
+allow-dns-and-internal      app notin (ui)      7m19s
+allow-m5-internet-egress    role=egress-tools   7m18s
+allow-model-import-egress   role=model-import   7m18s
+allow-ui-gateway            app=ui              7m18s
+default-deny-egress         <none>              7m19s

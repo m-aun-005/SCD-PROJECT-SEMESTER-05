@@ -11,6 +11,20 @@ anchors:
   0: "Completely saturated commodity with identical free/built-in solutions."
 features: [direct_competitor_count, funded_competitor_count, incumbent_share]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "3 open-source scripts exist, none actively maintained in last 12 months."
     expected: { score: 4.0, evidence_ids: ["card_demo#c1"] }
+  - input: "Only spreadsheets and manual copy-paste are used for lab-booking in the cited threads; no product serves this segment."
+    expected: { score: 5, evidence_ids: ["card_demo#c1"] }
+  - input: "One unmaintained open-source tool (last commit 2023) and one paid tool with many complaints."
+    expected: { score: 4, evidence_ids: ["card_demo#c1", "card_demo#c8"] }
+  - input: "Two active players serve enterprises; small teams are not served."
+    expected: { score: 3, evidence_ids: ["card_demo#c2", "card_demo#c9"] }
+  - input: "Five established note-taking apps compete; entry needs a narrow wedge such as lab notebooks for chemistry students."
+    expected: { score: 2, evidence_ids: ["card_demo#c3", "card_demo#c10"] }
+  - input: "Two well-funded incumbents with network effects dominate team chat."
+    expected: { score: 1, evidence_ids: ["card_demo#c4"] }
+  - input: "A free built-in OS feature does exactly this (screenshot to clipboard)."
+    expected: { score: 0, evidence_ids: ["card_demo#c5"] }

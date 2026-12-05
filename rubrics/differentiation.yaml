@@ -11,6 +11,20 @@ anchors:
   0: "Exact clone of an existing product for the same user."
 features: [gap_count, feature_overlap_ratio, unique_value_signals]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "Adds offline local-first mode requested in 6 competitor issues."
     expected: { score: 4.0, evidence_ids: ["card_demo#c2"] }
+  - input: "Competitor reviews in three cards say no tool supports offline sync, and the idea is built around offline sync."
+    expected: { score: 5, evidence_ids: ["card_demo#c2", "card_demo#c11"] }
+  - input: "A local-first architecture answers the top complaint (data leaves the device) in competitor issues."
+    expected: { score: 4, evidence_ids: ["card_demo#c2"] }
+  - input: "Targets Urdu-speaking students, a sub-segment existing tools ignore."
+    expected: { score: 3, evidence_ids: ["card_demo#c12"] }
+  - input: "Same features as the market leader with a cheaper plan."
+    expected: { score: 2, evidence_ids: ["card_demo#c13"] }
+  - input: "Same workflow and features as an existing card; only the colour scheme differs."
+    expected: { score: 1, evidence_ids: ["card_demo#c14"] }
+  - input: "Exact clone of an existing product for the same user (same name pattern, same features)."
+    expected: { score: 0, evidence_ids: ["card_demo#c15"] }

@@ -1,0 +1,61 @@
+Docker Hub delivery on the local kind cluster
+Only selected stage and result lines are included.
+
+Build #2: SUCCESS (823s)
+http://127.0.0.1:8080/job/scd-dockerhub-delivery/2/console
+Trigger: Started by user admin
+[Pipeline] { (Checkout)
+[Pipeline] { (Build)
+[Pipeline] { (Push)
+Pushed 12 images with tag f7fec7b to docker.io/taahaurfan
+[Pipeline] { (Deploy)
+deployment "gateway" successfully rolled out
+deployment "verdict" successfully rolled out
+deployment "tools" successfully rolled out
+deployment "kb" successfully rolled out
+deployment "analyst" successfully rolled out
+deployment "scorer" successfully rolled out
+deployment "critic" successfully rolled out
+deployment "agentops" successfully rolled out
+deployment "orchestrator" successfully rolled out
+deployment "model-server" successfully rolled out
+deployment "ui" successfully rolled out
+[Pipeline] { (Smoke)
+Smoke tests passed!
+[Pipeline] { (Eval)
+retrieval recall@5=1.0 mrr=0.9417
+verdict agreement=0.9333 GO-on-NO-GO=0
+behaviour 6/6
+Nightly evaluation passed (no regression vs baseline).
+Nightly evaluation passed.
+Finished: SUCCESS
+
+Build #3: SUCCESS (88s)
+http://127.0.0.1:8080/job/scd-dockerhub-delivery/3/console
+Trigger: Started by timer
+[Pipeline] { (Checkout)
+[Pipeline] { (Build)
+[Pipeline] { (Push)
+Pushed 12 images with tag f7fec7b to docker.io/taahaurfan
+[Pipeline] { (Deploy)
+deployment "gateway" successfully rolled out
+deployment "verdict" successfully rolled out
+deployment "tools" successfully rolled out
+deployment "kb" successfully rolled out
+deployment "analyst" successfully rolled out
+deployment "scorer" successfully rolled out
+deployment "critic" successfully rolled out
+deployment "agentops" successfully rolled out
+deployment "orchestrator" successfully rolled out
+deployment "model-server" successfully rolled out
+deployment "ui" successfully rolled out
+[Pipeline] { (Smoke)
+Smoke tests passed!
+[Pipeline] { (Eval)
+retrieval recall@5=1.0 mrr=0.9417
+verdict agreement=0.9333 GO-on-NO-GO=0
+behaviour 6/6
+Nightly evaluation passed (no regression vs baseline).
+Nightly evaluation passed.
+Finished: SUCCESS
+

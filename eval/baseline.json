@@ -1,6 +1,6 @@
 {
   "_note": "Nightly evaluation baseline (Guide §8.2). Update deliberately, in a reviewed PR, after an accepted improvement.",
   "retrieval": {"recall_at_5_min": 0.75, "mrr_min": 0.70},
-  "verdict": {"agreement_min": 0.75, "go_on_nogo_errors_max": 0},
+  "verdict": {"agreement_min": 0.9, "go_on_nogo_errors_max": 0},
   "behaviour": {"pass_rate_min": 1.0}
 }

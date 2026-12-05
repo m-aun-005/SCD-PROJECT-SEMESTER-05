@@ -1,0 +1,6 @@
+﻿Nightly evaluation job launched directly on kind-scd-demo as eval-verify. Jenkins did not launch this verification.
+
+retrieval recall@5=1.0 mrr=0.9417
+verdict agreement=0.9333 GO-on-NO-GO=0
+behaviour 6/6
+Nightly evaluation passed (no regression vs baseline).

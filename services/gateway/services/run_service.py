@@ -10,6 +10,7 @@ from services.common.config import get_settings
 from services.common.exceptions import AppError, NotFoundError
 from services.common.models import Idea, IdeaVersion, Profile, Run
 from services.common.schemas.idea_run import (
+    ACTION_SCOUT_ON_DEMAND,
     AnswerRequest,
     ApproveRequest,
     DiscoverRequest,
@@ -294,6 +295,15 @@ class RunService:
             step="approval",
             message=f"User {payload.decision}d '{action}' (est. ${est_cost:.4f}).",
         )
+        if payload.decision == "decline" and action == ACTION_SCOUT_ON_DEMAND:
+            # Live scouting is optional: declining it continues with the current evidence
+            declined = list(dict(run.payload or {}).get("declined_actions") or [])
+            if action not in declined:
+                declined.append(action)
+            self.run_repo.update_payload(run, {"declined_actions": declined})
+            self.run_repo.update_run_state(run, status="queued", current_step="approval")
+            dispatch_run(run.id, self.background)
+            return self.get_run_status(user_id, run.id)
         if payload.decision == "decline":
             self.run_repo.update_run_state(run, status="stopped", current_step="stopped_at_budget")
             return self.get_run_status(user_id, run.id)

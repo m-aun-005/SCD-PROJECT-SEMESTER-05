@@ -12,7 +12,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 TAG="${TAG:-$(git rev-parse --short HEAD)}"
 REGISTRY="${REGISTRY:-local}"
-SERVICES="gateway verdict tools kb analyst scorer critic agentops orchestrator scouts"
+SERVICES="gateway verdict tools kb analyst scorer critic agentops orchestrator scouts ui"
 
 for cmd in minikube kubectl docker git; do
   command -v "$cmd" >/dev/null || { echo "Missing tool: $cmd"; exit 1; }
@@ -25,7 +25,7 @@ if ! kubectl get secret app-secrets -n "$NS" >/dev/null 2>&1; then
 fi
 
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
-  eval "$(minikube docker-env)"   # build straight into the cluster's Docker, no push needed
+  eval "$(minikube docker-env --shell bash)"   # build straight into the cluster's Docker, no push needed
   for svc in $SERVICES; do
     echo "=== building $svc ($REGISTRY/$svc:$TAG)"
     docker build -f "services/$svc/Dockerfile" -t "$REGISTRY/$svc:$TAG" .
@@ -34,7 +34,7 @@ if [ "${SKIP_BUILD:-0}" != "1" ]; then
     echo "=== building model_server (compiles llama.cpp, slow the first time)"
     docker build -f services/model_server/Dockerfile -t "$REGISTRY/model_server:$TAG" .
   fi
-  eval "$(minikube docker-env --unset)"
+  eval "$(minikube docker-env --unset --shell bash)"
 fi
 
 OUT="$(mktemp -d)"
@@ -54,16 +54,23 @@ kubectl logs job/kb-seed -n "$NS" | tail -1
 
 echo "=== services, network policy, ingress, scouts, model"
 kubectl apply -f "$OUT/04-services-deployments.yaml"
+# Jobs cannot be updated in place; the import re-runs quickly and skips a model that is present
+kubectl delete job model-import -n "$NS" --ignore-not-found
 kubectl apply -f "$OUT/08-orchestrator-analyst-model.yaml"
 kubectl apply -f "$OUT/05-scout-cronjobs.yaml"
 kubectl apply -f "$OUT/06-networkpolicy.yaml"
+kubectl apply -f "$OUT/11-ui.yaml"
 kubectl apply -f "$OUT/07-ingress.yaml"
 if [ "${SKIP_MODEL_SERVER:-0}" = "1" ]; then
   kubectl scale deploy/model-server -n "$NS" --replicas=0
 fi
 
-for dep in gateway verdict tools kb analyst scorer critic agentops orchestrator; do
+for dep in gateway verdict tools kb analyst scorer critic agentops orchestrator ui; do
   kubectl rollout status "deploy/$dep" -n "$NS" --timeout=300s
 done
+if [ "${SKIP_MODEL_SERVER:-0}" != "1" ]; then
+  kubectl wait --for=condition=complete job/model-import -n "$NS" --timeout=900s
+  kubectl rollout status deploy/model-server -n "$NS" --timeout=300s
+fi
 kubectl get pods -n "$NS"
 echo "Deployed tag $TAG. Next: ./scripts/smoke_test.sh and ./scripts/test_networkpolicy.sh"

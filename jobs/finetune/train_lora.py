@@ -19,13 +19,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--eval-file", default="jobs/finetune/data/test.jsonl")
     parser.add_argument("--output-dir", default="models/scorer-lora")
     parser.add_argument("--merge", action="store_true", help="Merge LoRA adapter into base model")
+    parser.add_argument("--base-model", default="", help="override base_model from the config")
+    parser.add_argument("--max-steps", type=int, default=-1, help="stop after N steps")
+    parser.add_argument(
+        "--cpu-smoke-test",
+        action="store_true",
+        help="run the full pipeline on CPU without 4-bit quantisation (use with a tiny "
+        "--base-model and --max-steps 2) to check the code before spending GPU time",
+    )
     args = parser.parse_args(argv)
 
     # Heavy ML libraries imported lazily so local 8GB laptop never requires GPU packages
     try:
         import torch
+        import transformers
         from datasets import load_dataset
-        from peft import LoraConfig, prepare_model_for_kbit_training
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
         from transformers import (
             AutoModelForCausalLM,
             AutoTokenizer,
@@ -41,25 +50,40 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     cfg = load_finetune_config(args.config)
-    model_name = str(cfg["base_model"])
+    model_name = args.base_model or str(cfg["base_model"])
     lora_cfg = cfg["lora"]
     train_cfg = cfg["training"]
+    smoke = args.cpu_smoke_test
 
-    bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
-    )
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name,
-        quantization_config=bnb_config,
-        device_map="auto",
+    # Precision: bf16 only on GPUs that really support it (A100/L4/H100); T4 and P100 use fp16.
+    use_bf16 = (
+        not smoke
+        and bool(train_cfg.get("bf16", False))
+        and torch.cuda.is_available()
+        and torch.cuda.is_bf16_supported()
     )
-    model = prepare_model_for_kbit_training(model)
+    use_fp16 = not smoke and not use_bf16
+    compute_dtype = torch.float32 if smoke else (torch.bfloat16 if use_bf16 else torch.float16)
+
+    # Load non-quantised weights in the mixed-precision dtype: newer transformers default to
+    # bfloat16, which breaks the fp16 gradient scaler ("not implemented for 'BFloat16'").
+    major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+    dtype_kw = "dtype" if (major, minor) >= (4, 56) else "torch_dtype"
+    load_kwargs: dict[str, Any] = {dtype_kw: compute_dtype}
+    if not smoke:
+        load_kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=compute_dtype,
+        )
+        load_kwargs["device_map"] = "auto"
+    model = AutoModelForCausalLM.from_pretrained(model_name, **load_kwargs)
+    if not smoke:
+        model = prepare_model_for_kbit_training(model)
 
     peft_config = LoraConfig(
         r=int(lora_cfg["r"]),
@@ -69,23 +93,41 @@ def main(argv: list[str] | None = None) -> int:
         bias="none",
         task_type="CAUSAL_LM",
     )
+    model = get_peft_model(model, peft_config)
+
+    def keep_adapter_fp32() -> None:
+        """Keep trainable LoRA weights in float32 (standard QLoRA) for the fp16 scaler."""
+        if use_bf16:
+            return
+        for param in model.parameters():
+            if param.requires_grad:
+                param.data = param.data.float()
+
+    keep_adapter_fp32()
+    model.print_trainable_parameters()
 
     dataset = load_dataset(
         "json",
         data_files={"train": args.train_file, "validation": args.eval_file},
     )
+    # The scorer only learns from the conversation; metadata columns are not training inputs
+    dataset = dataset.select_columns(["messages"])
 
     training_args = TrainingArguments(
         output_dir=args.output_dir,
         num_train_epochs=float(train_cfg["num_train_epochs"]),
+        max_steps=args.max_steps,
         learning_rate=float(train_cfg["learning_rate"]),
         per_device_train_batch_size=int(train_cfg["per_device_train_batch_size"]),
         gradient_accumulation_steps=int(train_cfg["gradient_accumulation_steps"]),
-        warmup_steps=10,
+        warmup_steps=int(train_cfg.get("warmup_steps", 10)),
         eval_strategy=str(train_cfg["eval_strategy"]),
-        save_strategy=str(train_cfg["save_strategy"]),
-        fp16=bool(train_cfg["fp16"]),
-        logging_steps=10,
+        save_strategy="no" if smoke else str(train_cfg["save_strategy"]),
+        fp16=use_fp16,
+        bf16=use_bf16,
+        use_cpu=smoke,
+        logging_steps=1 if smoke else 10,
+        report_to="none",
         seed=int(cfg.get("seed", 42)),
     )
 
@@ -94,8 +136,15 @@ def main(argv: list[str] | None = None) -> int:
         processing_class=tokenizer,
         train_dataset=dataset["train"],
         eval_dataset=dataset["validation"],
-        peft_config=peft_config,
         args=training_args,
+    )
+    # TRL >= 1.x casts the adapter weights of quantised models to bfloat16 inside SFTTrainer
+    # (QLoRA paper default). That is incompatible with fp16 training on T4/P100, so restore float32
+    # after the trainer is built and before the optimizer is created.
+    keep_adapter_fp32()
+    trainable = {str(p.dtype) for p in model.parameters() if p.requires_grad}
+    print(
+        f"precision: fp16={use_fp16} bf16={use_bf16} smoke={smoke}; trainable dtypes: {trainable}"
     )
     trainer.train()
 

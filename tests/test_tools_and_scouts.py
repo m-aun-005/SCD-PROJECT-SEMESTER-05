@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -213,3 +214,51 @@ def test_m5_http_health_ready() -> None:
     client = TestClient(tools_app)
     assert client.get("/health").status_code == 200
     assert client.get("/ready").status_code == 200
+
+
+def test_post_ingestion_report_refreshes_niches_and_reports_drift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Guide §7: after each ingestion, niche trends are refreshed and a drift report is written."""
+    from eval.retrieval.evaluate import load_benchmark_records
+    from jobs.ingestion.pipeline import ingest_records
+    from services.common.config import get_settings
+    from services.common.database import Base, get_engine, get_session_factory, reset_db_engine
+    from services.scouts.cli import post_ingestion_report
+
+    db_url = f"sqlite:///{tmp_path / 'scouts.db'}"
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    get_settings.cache_clear()
+    reset_db_engine(db_url)
+    import services.common.models  # noqa: F401
+
+    Base.metadata.create_all(bind=get_engine())
+    with get_session_factory()() as db:
+        stats = ingest_records(db, source="benchmark", records=load_benchmark_records())
+        report = post_ingestion_report(db, run_id=str(stats["run_id"]))
+    assert report["event"] == "drift_report"
+    assert report["ingestion_run_id"] == str(stats["run_id"])
+    assert report["niches"]["niches_updated"] >= 1
+    assert report["total_cards"] >= 1
+    assert "freshness_age_days" in report and "distribution_shift" in report
+    reset_db_engine()
+    get_settings.cache_clear()
+
+
+def test_m5_enforces_per_run_page_budget() -> None:
+    """Guide §7: page caps per run are enforced in the tool layer too; cache hits cost nothing."""
+    from services.common.exceptions import BudgetExceededError
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(lambda req: httpx.Response(200, json={"ok": True}))
+    )
+    fetcher = ToolFetcher(http_client=client)
+    url = "https://hn.algolia.com/api/v1/search?query="
+    fetcher.fetch(url + "a", respect_robots=False, run_id="run_pages", max_pages=2)
+    fetcher.fetch(url + "a", respect_robots=False, run_id="run_pages", max_pages=2)  # cache hit
+    fetcher.fetch(url + "b", respect_robots=False, run_id="run_pages", max_pages=2)
+    with pytest.raises(BudgetExceededError):
+        fetcher.fetch(url + "c", respect_robots=False, run_id="run_pages", max_pages=2)
+    # Other runs, and calls without a run id, have their own (or no) page count
+    fetcher.fetch(url + "c", respect_robots=False, run_id="run_other", max_pages=2)
+    fetcher.fetch(url + "d", respect_robots=False)

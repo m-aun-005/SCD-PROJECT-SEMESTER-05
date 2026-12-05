@@ -1,0 +1,23 @@
+Local Jenkins verification on kind
+These jobs do not push images to Docker Hub. The nightly evaluation verification was started manually.
+
+scd-kind-smoke #1: SUCCESS
+http://127.0.0.1:8080/job/scd-kind-smoke/1/console
+Smoke tests passed!
+Finished: SUCCESS
+
+scd-kind-bad-build #1: FAILURE
+http://127.0.0.1:8080/job/scd-kind-bad-build/1/console
+Error response from daemon: dockerfile parse error on line 1: unknown instruction: INVALID_INSTRUCTION
+Build failed before any deployment.
+ERROR: script returned exit code 1
+Finished: FAILURE
+
+scd-kind-nightly-verify #1: SUCCESS
+http://127.0.0.1:8080/job/scd-kind-nightly-verify/1/console
+retrieval recall@5=1.0 mrr=0.9417
+verdict agreement=0.9333 GO-on-NO-GO=0
+behaviour 6/6
+Nightly evaluation passed (no regression vs baseline).
+Nightly evaluation passed.
+Finished: SUCCESS

@@ -285,6 +285,15 @@ def test_m3_budget_gate_and_discover_end_to_end(tmp_path: Path) -> None:
         kb_hits = hybrid_search(db, query="devtools", top_k=5)
         ev_ids = [h.evidence.evidence_id for h in kb_hits]
         assert len(ev_ids) >= 2
+        # A gap card from the Discover search that a search on the idea's own text would miss
+        title_ids = {
+            h.evidence.evidence_id
+            for h in hybrid_search(db, query="LogSniff CLI Fast local CI log triage", top_k=8)
+        }
+        discover_ids = [
+            h.evidence.evidence_id for h in hybrid_search(db, query="devtools", top_k=10)
+        ]
+        seed_id = next(e for e in discover_ids if e not in title_ids)
 
         ideator = json.dumps(
             {
@@ -295,7 +304,7 @@ def test_m3_budget_gate_and_discover_end_to_end(tmp_path: Path) -> None:
                         "target_user": "devs",
                         "niche": "devtools",
                         "estimated_hours": 40,
-                        "gap_evidence_ids": [ev_ids[0]],
+                        "gap_evidence_ids": [ev_ids[0], seed_id],
                     }
                 ]
             }
@@ -394,4 +403,8 @@ def test_m3_budget_gate_and_discover_end_to_end(tmp_path: Path) -> None:
             VerdictLabel.GO,
             VerdictLabel.INSUFFICIENT_EVIDENCE,
         }
+        # The survivor is scored on the gap evidence it was built from, not only on a title search
+        scorer_prompts = [c["user"] for c in replay.calls if "RUBRICS:" in c["user"]]
+        assert scorer_prompts
+        assert all(f'id="{seed_id}"' in prompt for prompt in scorer_prompts)
     engine.dispose()

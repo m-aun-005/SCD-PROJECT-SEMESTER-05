@@ -1,0 +1,14 @@
+$ eval 'kubectl -n idea-validator get hpa; kubectl -n idea-validator get deploy gateway; kubectl -n idea-validator get pods -l app=gateway'
+$$ kubectl -n idea-validator get hpa
+NAME          REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+gateway-hpa   Deployment/gateway   cpu: 447%/75%   2         5         4          9m8s
+$$ kubectl -n idea-validator get deploy gateway
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+gateway   2/5     5            2           9m9s
+$$ kubectl -n idea-validator get pods -l app=gateway
+NAME                       READY   STATUS    RESTARTS   AGE
+gateway-6997557746-462hq   1/1     Running   0          9m10s
+gateway-6997557746-lbvs7   1/1     Running   0          9m10s
+gateway-6997557746-mbzfm   0/1     Running   0          29s
+gateway-6997557746-p5whf   0/1     Running   0          14s
+gateway-6997557746-xxf7v   0/1     Running   0          29s

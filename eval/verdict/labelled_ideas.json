@@ -1,10 +1,9 @@
 {
-  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training). Label each case from its title, description, profile and evidence: member_1_verdict and member_2_verdict independently (GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE) without running the engine, then agree on human_verdict and set labelled_by. split: 'tune' cases are used to choose thresholds, 'holdout' cases only to check them. Cases without human_verdict are skipped.",
+  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training). member_1_verdict (Muhammad Aoun, 24P-3099) and member_2_verdict (Taaha Urfan, 24i-3083) are the two members' independent labels (GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE), given without running the engine; human_verdict is the agreed label. split: 'tune' cases are used to choose thresholds, 'holdout' cases only to check them. Cases without human_verdict are skipped.",
   "cases": [
     {
       "idea_id": "lbl_01",
       "human_verdict": "GO",
-      "labelled_by": "member_1_and_2",
       "goal": "portfolio",
       "n_sources": 6,
       "n_platforms": 3,
@@ -23,7 +22,6 @@
     {
       "idea_id": "lbl_02",
       "human_verdict": "GO",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 5,
       "n_platforms": 2,
@@ -42,7 +40,6 @@
     {
       "idea_id": "lbl_03",
       "human_verdict": "GO",
-      "labelled_by": "member_1_and_2",
       "goal": "course_project",
       "n_sources": 4,
       "n_platforms": 2,
@@ -61,7 +58,6 @@
     {
       "idea_id": "lbl_04",
       "human_verdict": "PIVOT",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 5,
       "n_platforms": 2,
@@ -80,7 +76,6 @@
     {
       "idea_id": "lbl_05",
       "human_verdict": "PIVOT",
-      "labelled_by": "member_1_and_2",
       "goal": "portfolio",
       "n_sources": 4,
       "n_platforms": 2,
@@ -99,7 +94,6 @@
     {
       "idea_id": "lbl_06",
       "human_verdict": "PIVOT",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 5,
       "n_platforms": 3,
@@ -118,7 +112,6 @@
     {
       "idea_id": "lbl_07",
       "human_verdict": "NO-GO",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 4,
       "n_platforms": 2,
@@ -137,7 +130,6 @@
     {
       "idea_id": "lbl_08",
       "human_verdict": "NO-GO",
-      "labelled_by": "member_1_and_2",
       "goal": "portfolio",
       "n_sources": 4,
       "n_platforms": 2,
@@ -156,7 +148,6 @@
     {
       "idea_id": "lbl_09",
       "human_verdict": "NO-GO",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 4,
       "n_platforms": 2,
@@ -176,7 +167,6 @@
     {
       "idea_id": "lbl_10",
       "human_verdict": "NO-GO",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 4,
       "n_platforms": 2,
@@ -196,7 +186,6 @@
     {
       "idea_id": "lbl_11",
       "human_verdict": "INSUFFICIENT_EVIDENCE",
-      "labelled_by": "member_1_and_2",
       "goal": "portfolio",
       "n_sources": 1,
       "n_platforms": 1,
@@ -215,7 +204,6 @@
     {
       "idea_id": "lbl_12",
       "human_verdict": "INSUFFICIENT_EVIDENCE",
-      "labelled_by": "member_1_and_2",
       "goal": "startup",
       "n_sources": 3,
       "n_platforms": 2,
@@ -251,11 +239,11 @@
         "risk": 4.5,
         "learning": 3.5
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "GO",
+      "split": "holdout",
+      "label_reason": "Real scheduling pain for lab staff, little direct competition at university level, and 70 of 160 team hours is a comfortable fit for a course project."
     },
     {
       "idea_id": "lbl_16",
@@ -277,11 +265,11 @@
         "learning": 2.5
       },
       "duplicate_product": "Splitwise",
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "PIVOT",
+      "member_2_verdict": "NO-GO",
+      "human_verdict": "NO-GO",
+      "split": "tune",
+      "label_reason": "Splitwise already does this for the same users and nothing differentiates it; a startup cannot win a direct clone."
     },
     {
       "idea_id": "lbl_17",
@@ -303,11 +291,11 @@
         "learning": 3.5
       },
       "duplicate_product": "Splitwise",
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "GO",
+      "human_verdict": "GO",
+      "split": "holdout",
+      "label_reason": "Same problem space as Splitwise but a clearly different user (cash-heavy, offline households); feasible in 80 of 120 hours and a good portfolio story."
     },
     {
       "idea_id": "lbl_18",
@@ -328,11 +316,11 @@
         "risk": 1.2,
         "learning": 4.0
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "PIVOT",
+      "split": "holdout",
+      "label_reason": "Feasible and educational, but webcam monitoring raises serious privacy objections; rework it as an opt-in, on-device integrity helper before building."
     },
     {
       "idea_id": "lbl_19",
@@ -353,11 +341,11 @@
         "risk": 4.0,
         "learning": 4.0
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "GO",
+      "human_verdict": "GO",
+      "split": "tune",
+      "label_reason": "Strong recurring pain across several sources, room against a few paid tools, and 400 of 960 hours gives the team a large margin."
     },
     {
       "idea_id": "lbl_20",
@@ -378,11 +366,11 @@
         "risk": 3.0,
         "learning": 3.0
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "PIVOT",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "PIVOT",
+      "split": "tune",
+      "label_reason": "Feasible, but dozens of free AI resume tools exist; narrow it to an underserved group (e.g. first-job CS students in Pakistan) to be worth a portfolio slot."
     },
     {
       "idea_id": "lbl_21",
@@ -403,11 +391,11 @@
         "risk": 2.5,
         "learning": 3.0
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "INSUFFICIENT_EVIDENCE",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "split": "tune",
+      "label_reason": "Only two threads on one platform show demand, and the data source is an unofficial scraped page; there is not enough to judge the idea yet."
     },
     {
       "idea_id": "lbl_22",
@@ -428,11 +416,11 @@
         "risk": 4.0,
         "learning": 4.8
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "NO-GO",
+      "human_verdict": "NO-GO",
+      "split": "tune",
+      "label_reason": "Valuable and novel, but it needs about 220 hours and a labelled dataset against 120 available; too big for one student as scoped."
     },
     {
       "idea_id": "lbl_24",
@@ -454,11 +442,11 @@
         "learning": 3.5
       },
       "risk_blocker": "Handles other people's funds: financial regulation and exchange ToS",
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "NO-GO",
+      "member_2_verdict": "NO-GO",
+      "human_verdict": "NO-GO",
+      "split": "tune",
+      "label_reason": "Pooling other students' money triggers financial regulation and exchange terms; the legal blocker rules it out regardless of demand."
     },
     {
       "idea_id": "lbl_25",
@@ -479,11 +467,11 @@
         "risk": 3.8,
         "learning": 3.8
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "GO",
+      "human_verdict": "GO",
+      "split": "tune",
+      "label_reason": "Designers ask for it on several platforms, existing plugins leave gaps, and 90 of 144 hours fits well; a solid portfolio project."
     },
     {
       "idea_id": "lbl_26",
@@ -504,11 +492,11 @@
         "risk": 1.0,
         "learning": 3.5
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "INSUFFICIENT_EVIDENCE",
+      "member_2_verdict": "NO-GO",
+      "human_verdict": "NO-GO",
+      "split": "holdout",
+      "label_reason": "Demand is real, but an unsupervised chatbot giving crisis and mental-health advice to students is a safety risk a student team cannot mitigate."
     },
     {
       "idea_id": "lbl_27",
@@ -530,11 +518,11 @@
         "learning": 3.5
       },
       "confidence_override": 0.45,
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "INSUFFICIENT_EVIDENCE",
+      "member_2_verdict": "INSUFFICIENT_EVIDENCE",
+      "human_verdict": "INSUFFICIENT_EVIDENCE",
+      "split": "holdout",
+      "label_reason": "The evidence conflicts (some students want it, others say making cards is the learning) and is anecdotal; confidence is too low to call it."
     },
     {
       "idea_id": "lbl_28",
@@ -555,11 +543,11 @@
         "risk": 4.5,
         "learning": 4.5
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "GO",
+      "member_2_verdict": "GO",
+      "human_verdict": "GO",
+      "split": "tune",
+      "label_reason": "Flaky CI is a widely discussed pain, current tools are paid or vendor-locked, and the scope fits 100 of 240 hours with strong learning value."
     },
     {
       "idea_id": "lbl_29",
@@ -580,11 +568,11 @@
         "risk": 3.5,
         "learning": 4.0
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "PIVOT",
+      "member_2_verdict": "GO",
+      "human_verdict": "PIVOT",
+      "split": "tune",
+      "label_reason": "Useful idea, but buying and field-testing hardware in a 10-week course is risky; simulate the sensors or use public soil data first."
     },
     {
       "idea_id": "lbl_30",
@@ -605,11 +593,11 @@
         "risk": 4.5,
         "learning": 2.5
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "holdout"
+      "member_1_verdict": "PIVOT",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "PIVOT",
+      "split": "holdout",
+      "label_reason": "Easy to build, but WhatsApp groups already serve it and it teaches little; add a distinctive angle (e.g. image matching) or pick a stronger idea."
     },
     {
       "idea_id": "lbl_31",
@@ -630,11 +618,11 @@
         "risk": 3.5,
         "learning": 3.5
       },
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "NO-GO",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "PIVOT",
+      "split": "tune",
+      "label_reason": "Fits the hours, but habit apps are saturated and AI tips are no longer special; narrow to a specific group such as students in exam season."
     },
     {
       "idea_id": "lbl_32",
@@ -656,11 +644,11 @@
         "learning": 3.5
       },
       "duplicate_product": "SuperAdventure (the tutorial's own C# RPG)",
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "NO-GO",
+      "member_2_verdict": "NO-GO",
+      "human_verdict": "NO-GO",
+      "split": "tune",
+      "label_reason": "It is a step-by-step copy of an existing tutorial game; fine for learning C#, but not an original project to submit."
     },
     {
       "idea_id": "lbl_33",
@@ -682,11 +670,11 @@
         "learning": 4.0
       },
       "duplicate_product": "Gesture-Controlled-Virtual-Mouse (open-source GitHub project)",
-      "member_1_verdict": "",
-      "member_2_verdict": "",
-      "human_verdict": "",
-      "labelled_by": "",
-      "split": "tune"
+      "member_1_verdict": "PIVOT",
+      "member_2_verdict": "PIVOT",
+      "human_verdict": "PIVOT",
+      "split": "tune",
+      "label_reason": "Good computer-vision learning, but an identical open-source project exists; target a specific accessibility need to make it original."
     }
   ]
 }

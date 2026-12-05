@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -86,6 +87,9 @@ def compute_drift_report(
     }
 
 
+_BLOCKED_RE = re.compile(r"blocked_injections=(\d+)")
+
+
 def compute_dashboard_summary(db: Session, traces_dir: str = "traces") -> dict[str, Any]:
     """Aggregate cost per verdict, latency per agent, cache hits, fallbacks, and approvals."""
     verdicts_total = int(db.scalar(select(func.count(Verdict.id))) or 0)
@@ -96,6 +100,8 @@ def compute_dashboard_summary(db: Session, traces_dir: str = "traces") -> dict[s
     cache_hits = 0
     total_steps = 0
     errors_count = 0
+    fallbacks = 0
+    blocked_injections = 0
 
     trace_path = Path(traces_dir)
     if trace_path.exists():
@@ -111,6 +117,12 @@ def compute_dashboard_summary(db: Session, traces_dir: str = "traces") -> dict[s
                     cache_hits += 1
                 if rec.get("error"):
                     errors_count += 1
+                output = str(rec.get("output", ""))
+                if "fallback_used=True" in output:
+                    fallbacks += 1
+                match = _BLOCKED_RE.search(output)
+                if match:
+                    blocked_injections += int(match.group(1))
 
     avg_latency_by_agent = {
         ag: round(sum(vals) / max(1, len(vals)), 2)
@@ -127,6 +139,8 @@ def compute_dashboard_summary(db: Session, traces_dir: str = "traces") -> dict[s
         "total_trace_steps": total_steps,
         "cache_hit_rate": round(cache_hits / max(1, total_steps), 4),
         "trace_errors_count": errors_count,
+        "fallbacks_total": fallbacks,
+        "blocked_injections_total": blocked_injections,
         "avg_latency_ms_by_agent": avg_latency_by_agent,
         "verdict_distribution": verdict_dist,
     }

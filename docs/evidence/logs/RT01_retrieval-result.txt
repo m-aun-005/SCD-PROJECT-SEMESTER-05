@@ -1,0 +1,13 @@
+# RT01_retrieval-result
+# date:   2026-12-05 11:25:38 PKT
+# commit: 8700129  by: m-aun-005
+# cmd:    bash -c REDIS_URL=redis://127.0.0.1:1/0 .venv/bin/python -m eval.run_nightly --out-dir /tmp/claude-1000/-home-aoun-SCD-PROJECT-SEMESTER-5/d4f4dfd9-9ee0-45a0-b255-e4d47a511add/scratchpad/nightly 2>&1 | grep -v "^{\"ts\"" ; .venv/bin/python -m pytest -q eval/retrieval -p no:cacheprovider 2>&1 | tail -2
+
+retrieval recall@5=1.0 mrr=0.9417
+verdict agreement=0.9333 GO-on-NO-GO=0
+behaviour 6/6
+Nightly evaluation passed (no regression vs baseline).
+.                                                                        [100%]
+1 passed in 2.79s
+
+# exit code: 0

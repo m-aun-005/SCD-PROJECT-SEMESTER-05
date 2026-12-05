@@ -1,0 +1,236 @@
+{
+  "run_id": "run_ff75e651de93",
+  "user_id": "u_6e30128dfef5",
+  "idea_id": "idea_035ebfcafdfd",
+  "workflow_type": "validate",
+  "status": "completed",
+  "current_step": "card",
+  "budget_usd": 0.5,
+  "cost_usd": 0.003713,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": {
+    "idea_id": "idea_035ebfcafdfd",
+    "version": 2,
+    "run_id": "run_ff75e651de93",
+    "verdict": "GO",
+    "stability": "BORDERLINE",
+    "score": 79.5,
+    "confidence": 0.825,
+    "gates": {
+      "evidence": "pass",
+      "feasibility": "pass",
+      "risk": "pass",
+      "duplicate": "pass",
+      "reasons": []
+    },
+    "weights": {
+      "demand_pain": 15.0,
+      "competition": 15.0,
+      "differentiation": 15.0,
+      "feasibility": 25.0,
+      "risk": 10.0,
+      "learning": 20.0
+    },
+    "thresholds": {
+      "T_go": 71.0,
+      "T_no": 51.0,
+      "floor": 1.75
+    },
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 2.0,
+        "confidence": 0.6,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_5c6d47b6#c2",
+          "card_142ef6cd#c0",
+          "card_af4568d4#c0"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Several Hacker News posts mention difficulty reviewing AI\u2011generated pull requests and the need for better tooling, indicating a recurring pain. However, all evidence comes from a single platform, lacking the multi\u2011platform coverage required for higher rubric levels.",
+        "rubric_version": "demand_pain@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "competition",
+        "score": 4.0,
+        "confidence": 0.7,
+        "evidence_ids": [
+          "card_af4568d4#c0"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence shows a small existing tool (Mash) that pairs AI agents for review, but it does not provide a human\u2011focused dashboard for aggregating AI\u2011generated PRs, leaving a gap; thus one minor competitor exists with clear gaps.",
+        "rubric_version": "competition@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 5.0,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_5c6d47b6#c2",
+          "card_142ef6cd#c1"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Multiple users express inability to manually review large volumes of AI\u2011generated pull requests and desire higher\u2011level summaries; no known product addresses this specific workflow, indicating a clear, validated capability gap.",
+        "rubric_version": "differentiation@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 4.5,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "profile#hours"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "Estimated 80\u202fh < available 120\u202fh (\u224833% margin) and the project aligns with the student's python/fastapi/react/sql skills and runs on a laptop, meeting the 5\u2011point rubric.",
+        "rubric_version": "feasibility@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "risk",
+        "score": 3.0,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_44ad8c93#c5"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "The dashboard relies on various third\u2011party LLM APIs (Anthropic, OpenAI, Gemini, etc.) for agent output, creating a moderate dependency on external services and potential rate\u2011limit issues, which matches rubric level 3.",
+        "rubric_version": "risk@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "learning",
+        "score": 4.5,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_af4568d4#c0",
+          "card_142ef6cd#c1"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 567,
+          "trend_growth": 4.1405,
+          "niche_status": "rising"
+        },
+        "reason": "The dashboard uses the student's existing stack to create an end\u2011to\u2011end AI\u2011agent review tool, directly expanding portfolio\u2011relevant engineering skills and showcasing AI\u2011agent integration.",
+        "rubric_version": "learning@v1",
+        "model": "openai/gpt-oss-120b"
+      }
+    ],
+    "weakest_dimension": "demand_pain",
+    "what_would_make_go": [
+      {
+        "dimension": "demand_pain",
+        "delta": 1.0,
+        "change": "Raise demand_pain from 2.0 to 3.0",
+        "new_score": 82.5,
+        "new_verdict": "GO",
+        "new_stability": "STABLE"
+      }
+    ],
+    "sensitivity": {
+      "runs": 14,
+      "flipped": 1,
+      "flips": [
+        {
+          "perturbation": "score:demand_pain:-1",
+          "resulting_verdict": "PIVOT",
+          "resulting_score": 76.5
+        }
+      ]
+    },
+    "versions": {
+      "engine": "m11@v2",
+      "rubrics": "r1",
+      "profile_weights": "w1",
+      "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+      "model": "openai/gpt-oss-120b"
+    },
+    "summary_reason": "Weighted score 79.5 >= 71 with all gates passing (BORDERLINE).",
+    "cache_hit": false
+  },
+  "results": [],
+  "error": null,
+  "created_at": "2026-12-05T05:02:23.793832",
+  "updated_at": "2026-12-05T05:03:52.487060",
+  "_handled": []
+}

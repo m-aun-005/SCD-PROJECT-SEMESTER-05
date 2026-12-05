@@ -31,6 +31,9 @@ class FetchRequest(BaseModel):
     json_body: dict[str, Any] | None = None
     respect_robots: bool = True
     use_cache: bool = True
+    # Per-run page budget (Guide §7): fetches for one run id stop at min(max_pages, server cap)
+    run_id: str | None = Field(default=None, max_length=120)
+    max_pages: int | None = Field(default=None, ge=1)
 
 
 class FetchResponse(BaseModel):
@@ -73,6 +76,8 @@ def post_fetch(payload: FetchRequest) -> FetchResponse:
         json_body=payload.json_body,
         respect_robots=payload.respect_robots,
         use_cache=payload.use_cache,
+        run_id=payload.run_id,
+        max_pages=payload.max_pages,
     )
     return FetchResponse(
         url=res.url,

@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+import httpx
 from services.common.llm.client import LLMClient, extract_json_object
 
 _EVIDENCE_ID_RE = re.compile(r"\[(card_[a-z0-9]+#c\d+|profile#[a-z]+)\]")
@@ -87,10 +88,27 @@ def compute_metrics_for_predictions(
 
 
 class HostedBackend:
-    def __init__(self, client: LLMClient, name: str, *, local: bool = False) -> None:
+    def __init__(
+        self, client: LLMClient, name: str, *, local: bool = False, url: str = ""
+    ) -> None:
         self.client = client
         self.name = name
         self.local = local  # self-hosted model: no per-call API cost
+        self.url = url
+
+    def server_down(self) -> bool:
+        """True when a self-hosted model server does not answer at all.
+
+        A failed call on a server that is down says nothing about the model, so the run stops
+        instead of scoring it as invalid output.
+        """
+        if not self.url:
+            return False
+        try:
+            httpx.get(f"{self.url.rstrip('/')}/models", timeout=10.0).raise_for_status()
+        except httpx.HTTPError:
+            return True
+        return False
 
     def run(self, system_prompt: str, user_prompt: str) -> tuple[str, float, float]:
         t0 = time.perf_counter()
@@ -201,6 +219,11 @@ def main(argv: list[str] | None = None) -> int:
         help="comma list of backends (base,fine_tuned) to take from the previous run in --out-dir "
         "instead of re-running them (e.g. to redo only the hosted model)",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue from partial_<backend>.json in --out-dir after an interrupted run",
+    )
     args = parser.parse_args(argv)
 
     rows = load_checked_rows(Path(args.test_file))[: args.limit]
@@ -211,12 +234,18 @@ def main(argv: list[str] | None = None) -> int:
     backends: list[HostedBackend] = []
     if args.base_url:
         backends.append(
-            HostedBackend(_local_client(args.base_url, args.base_model), "base", local=True)
+            HostedBackend(
+                _local_client(args.base_url, args.base_model), "base", local=True,
+                url=args.base_url,
+            )
         )
     if args.finetuned_url:
         backends.append(
             HostedBackend(
-                _local_client(args.finetuned_url, args.finetuned_model), "fine_tuned", local=True
+                _local_client(args.finetuned_url, args.finetuned_model),
+                "fine_tuned",
+                local=True,
+                url=args.finetuned_url,
             )
         )
     if not args.skip_hosted:
@@ -243,19 +272,41 @@ def main(argv: list[str] | None = None) -> int:
             raw_by_backend[name] = prev_raw[name]
         backends = [b for b in backends if b.name not in reuse]
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     for backend in backends:
-        outputs: list[str] = []
-        latencies: list[float] = []
-        costs: list[float] = []
-        for row in rows:
+        # Saved after every row, so an interrupted run resumes where it stopped (--resume)
+        partial_path = out_dir / f"partial_{backend.name}.json"
+        done: dict[str, list[Any]] = {"outputs": [], "latencies": [], "costs": []}
+        if args.resume and partial_path.exists():
+            done = json.loads(partial_path.read_text(encoding="utf-8"))
+            print(f"[{backend.name}] resuming after {len(done['outputs'])} of {len(rows)} rows")
+        outputs: list[str] = list(done["outputs"])
+        latencies: list[float] = list(done["latencies"])
+        costs: list[float] = list(done["costs"])
+        for idx, row in enumerate(rows):
+            if idx < len(outputs):
+                continue
             msgs = row["messages"]
             try:
                 txt, ms, cost = backend.run(str(msgs[0]["content"]), str(msgs[1]["content"]))
             except Exception as exc:  # count as invalid output, keep evaluating
+                if backend.server_down():
+                    print(
+                        f"[{backend.name}] model server at {backend.url} is not answering "
+                        f"(row {idx + 1}: {exc}). Progress is saved: restart the server and "
+                        "run again with --resume.",
+                        flush=True,
+                    )
+                    return 2
                 txt, ms, cost = f"ERROR: {exc}", 0.0, 0.0
             outputs.append(txt)
             latencies.append(ms)
             costs.append(cost)
+            partial_path.write_text(
+                json.dumps({"outputs": outputs, "latencies": latencies, "costs": costs}),
+                encoding="utf-8",
+            )
+            print(f"[{backend.name}] {idx + 1}/{len(rows)}", flush=True)
         raw_by_backend[backend.name] = outputs
         results.append(
             compute_metrics_for_predictions(
@@ -285,6 +336,8 @@ def main(argv: list[str] | None = None) -> int:
             "`no_help_examples.json` (pick one for the report).\n"
         )
     (out_dir / "comparison.md").write_text(report, encoding="utf-8")
+    for backend in backends:
+        (out_dir / f"partial_{backend.name}.json").unlink(missing_ok=True)
     print(report)
     return 0
 

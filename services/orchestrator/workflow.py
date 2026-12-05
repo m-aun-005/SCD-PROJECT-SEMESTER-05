@@ -1,7 +1,8 @@
 """M3 Orchestrator: the Discover and Validate workflows as explicit, testable state machines.
 
 Validate (Project.pdf §3.2):
-  1 intake (input rail, clarify) -> 2 evidence (M6) -> 3 scorers (M9 + M10, parallel)
+  1 intake (input rail, clarify) -> 2 evidence (M6; scout on demand via M4 + M5 when the KB has
+  too few matching cards, after the student approves) -> 3 scorers (M9 + M10, parallel)
   -> 4 features (M6/M7) -> 5 verdict (M11) -> 6 challenge (Skeptic M8 + Critic M12)
   -> 7 stability / what-would-make-GO (M11) -> 8 card (trace + cost to M13)
 
@@ -29,7 +30,7 @@ from services.common.config import get_settings
 from services.common.exceptions import AppError
 from services.common.llm.client import LLMClient, load_prompt_template, prompt_bundle_label
 from services.common.models import Niche
-from services.common.schemas.idea_run import TraceRecordSchema
+from services.common.schemas.idea_run import ACTION_SCOUT_ON_DEMAND, TraceRecordSchema
 from services.common.schemas.knowledge import EvidenceItemSchema
 from services.common.schemas.profile import StudentProfileOut
 from services.common.schemas.verdict import (
@@ -44,6 +45,7 @@ from services.critic.guardrails import ClaimInput, sanitize_evidence_for_prompt,
 from services.ideation.debate import ProposedIdea, run_ideation_debate
 from services.orchestrator.budget import RunBudget
 from services.orchestrator.gates import DuplicateCheck, detect_duplicate, detect_risk_blocker
+from services.orchestrator.scouting import idea_terms, relevant_card_count, scout_on_demand
 from services.validators.scorers import run_parallel_scorers
 
 # Live progress sink: (agent, step, message, cost_delta_usd)
@@ -53,12 +55,14 @@ ACTION_SCORERS = "parallel_validation_scorers"
 ACTION_CHALLENGE = "skeptic_challenge"
 ACTION_DISCOVER = "ideation_and_validation"
 ACTION_EVIDENCE = "deep_search"
+ACTION_SCOUT = ACTION_SCOUT_ON_DEMAND
 
 # Rough per-step estimates used for budget pre-checks (real spend is charged afterwards)
 _EST_SCORER_TOKENS = 4 * 2500
 _EST_CHALLENGE_TOKENS = 2500
 _EST_DISCOVER_TOKENS = 6000
 _EVIDENCE_TOP_K = 8
+_MAX_SEED_EVIDENCE = 6  # gap evidence a Discover idea brings into its validation
 
 
 @dataclass
@@ -309,6 +313,9 @@ def _validate(
     cached_hits: list[KBHit] | None,
     allow_clarify: bool,
     run_challenge: bool,
+    seed_hits: list[KBHit] | None = None,
+    allow_scout: bool = False,
+    declined_actions: set[str] | None = None,
 ) -> OrchestratorResult:
     budget = tracer.budget
 
@@ -345,7 +352,16 @@ def _validate(
         if reason:
             return _pause_for_approval(tracer, ACTION_EVIDENCE, 0.0, reason)
         t0 = time.perf_counter()
-        hits = clients.search_kb(f"{clean_title} {clean_desc}", top_k=_EVIDENCE_TOP_K)
+        hits = _search_evidence(clients, f"{clean_title} {clean_desc}", seed_hits)
+        if allow_scout and db is not None:
+            scouted = _scout_if_thin(
+                db=db, tracer=tracer, clients=clients, title=clean_title, hits=hits,
+                declined=declined_actions or set(),
+            )
+            if isinstance(scouted, OrchestratorResult):
+                return scouted
+            if scouted:
+                hits = _search_evidence(clients, f"{clean_title} {clean_desc}", seed_hits)
         n_cards = len({h.evidence.card_id for h in hits})
         n_platforms = len({h.evidence.source for h in hits})
         tracer.record(
@@ -414,7 +430,7 @@ def _validate(
     for tel in scoring.telemetry:
         tracer.record(
             tel.agent, "llm_call", "score_rubric", clean_title,
-            f"abstained={tel.abstained}",
+            f"abstained={tel.abstained}" + (" fallback_used=True" if tel.fallback_used else ""),
             tokens_in=tel.tokens_in, tokens_out=tel.tokens_out, cost_usd=tel.cost_usd,
             latency_ms=tel.latency_ms, retries=tel.retries, model=tel.model, error=tel.error,
             event_step="scorers",
@@ -506,6 +522,70 @@ def _validate(
     )
 
 
+def _search_evidence(
+    clients: ServiceClients, query: str, seed_hits: list[KBHit] | None
+) -> list[KBHit]:
+    hits = clients.search_kb(query, top_k=_EVIDENCE_TOP_K)
+    if seed_hits:
+        # Discover: the cards the idea was built from come first, then the fresh search
+        seen = {h.evidence.evidence_id for h in seed_hits}
+        hits = list(seed_hits) + [h for h in hits if h.evidence.evidence_id not in seen]
+        hits = hits[: _EVIDENCE_TOP_K + len(seed_hits)]
+    return hits
+
+
+def _scout_if_thin(
+    *,
+    db: Session,
+    tracer: _Tracer,
+    clients: ServiceClients,
+    title: str,
+    hits: list[KBHit],
+    declined: set[str],
+) -> OrchestratorResult | bool:
+    """Validate step 2, "scout on demand" (M4 via M5, then M6i).
+
+    Returns a pause for approval, True when new cards were added (search again), else False.
+    """
+    settings = get_settings()
+    terms = idea_terms(title)
+    matching = relevant_card_count(hits, terms)
+    if (
+        not settings.scout_on_demand_enabled
+        or not terms
+        or matching >= settings.scout_on_demand_min_cards
+    ):
+        return False
+    query = " ".join(terms[:3])
+    if ACTION_SCOUT in declined:
+        tracer.record(
+            "scout", "decision", "scout_on_demand", query, "declined",
+            event_step="evidence",
+            event_message="Live scouting declined: continuing with the knowledge base only.",
+        )
+        return False
+    if ACTION_SCOUT not in tracer.budget.approved_actions:
+        return _pause_for_approval(
+            tracer, ACTION_SCOUT, 0.0,
+            f"Only {matching} card(s) in the knowledge base match '{title}'. Search Hacker News "
+            f"and GitHub live for '{query}'? Up to 4 pages through M5, no model cost; new cards "
+            "are added to the knowledge base. Declining continues with the current evidence.",
+        )
+    t0 = time.perf_counter()
+    report = scout_on_demand(
+        db, terms=terms, transport=clients.scout_transport(tracer.run_id),
+        limit=settings.scout_on_demand_limit,
+    )
+    tracer.record(
+        "scout", "tool_call", "scout_on_demand", query, report.summary(),
+        latency_ms=int((time.perf_counter() - t0) * 1000), pages=report.pages,
+        error="; ".join(f"{s}: {e}" for s, e in report.errors.items()) or None,
+        event_step="evidence",
+        event_message=f"Live scouting for '{query}': {report.summary()}.",
+    )
+    return report.added > 0
+
+
 def _ask(tracer: _Tracer, hits: list[KBHit], key: str, question: str) -> OrchestratorResult:
     tracer.record(
         "intake", "decision", "clarify", key, question,
@@ -563,8 +643,13 @@ def run_validate_workflow(
     run_challenge: bool = True,
     clients: ServiceClients | None = None,
     spent_usd: float = 0.0,
+    declined_actions: set[str] | None = None,
+    allow_scout: bool | None = None,
 ) -> OrchestratorResult:
-    """Execute the Validate workflow for one idea (see module docstring)."""
+    """Execute the Validate workflow for one idea (see module docstring).
+
+    ``allow_scout`` defaults to ``allow_clarify``: re-score runs keep the evidence they had.
+    """
     svc = clients or ServiceClients(db)
     budget = RunBudget.from_settings(budget_usd, approved_actions)
     budget.charge(cost_usd=spent_usd)
@@ -591,6 +676,8 @@ def run_validate_workflow(
         cached_hits=cached_hits,
         allow_clarify=allow_clarify,
         run_challenge=run_challenge,
+        allow_scout=allow_clarify if allow_scout is None else allow_scout,
+        declined_actions=declined_actions,
     )
     return _finish(tracer, result)
 
@@ -685,6 +772,8 @@ def run_discover_workflow(
     validated: list[tuple[ProposedIdea, VerdictResponse]] = []
     gate_inputs_by_id: dict[str, GateInputs] = {}
     for idx, idea in enumerate(debate.survivors):
+        # Validate each idea on the gap evidence it was built from, not only a title search
+        idea_seed = svc.evidence_hits(idea.gap_evidence_ids[:_MAX_SEED_EVIDENCE])
         tracer.emit("orchestrator", "validate", f"Validating survivor {idx + 1}: {idea.title}")
         sub = _validate(
             db=db,
@@ -703,6 +792,7 @@ def run_discover_workflow(
             cached_hits=None,
             allow_clarify=False,
             run_challenge=run_challenge,
+            seed_hits=idea_seed,
         )
         if sub.verdict is not None:
             validated.append((idea, sub.verdict))

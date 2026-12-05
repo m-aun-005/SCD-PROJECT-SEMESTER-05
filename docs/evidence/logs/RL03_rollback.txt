@@ -1,0 +1,9 @@
+# RL03_rollback
+# date:   2026-12-05 00:47:35 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl rollout undo deploy/ui -n idea-validator
+
+Warning: resource deployments/ui was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/ui rolled back
+
+# exit code: 0

@@ -1,0 +1,13 @@
+# NP02_networkpolicies
+# date:   2026-12-05 00:41:08 PST
+# commit: dd86f6c  by: Taaha Urfan
+# cmd:    kubectl get networkpolicy -n idea-validator
+
+NAME                        POD-SELECTOR        AGE
+allow-dns-and-internal      app notin (ui)      2m28s
+allow-m5-internet-egress    role=egress-tools   2m28s
+allow-model-import-egress   role=model-import   2m28s
+allow-ui-gateway            app=ui              2m28s
+default-deny-egress         <none>              2m28s
+
+# exit code: 0

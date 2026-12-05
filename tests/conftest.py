@@ -13,12 +13,14 @@ from services.gateway.app import create_app
 def _hermetic_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Generator[None, None, None]:
-    """No test may use a real model key, http service mode, Redis, or the repo's traces/."""
+    """No test may use a real model key, http service mode, Redis, live scouting or traces/."""
     monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setenv("SERVICE_MODE", "inprocess")
     monkeypatch.setenv("USE_SCORING_MODEL", "false")
     monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:1/0")
     monkeypatch.setenv("TRACES_DIR", str(tmp_path / "traces"))
+    # Never reach the internet; tests that need live scouting enable it with a fake transport
+    monkeypatch.setenv("SCOUT_ON_DEMAND_ENABLED", "false")
     get_settings.cache_clear()
     reset_cache_client()
     yield
@@ -39,6 +41,8 @@ def gateway_client(
     monkeypatch.setenv("USE_SCORING_MODEL", "false")
     monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:1/0")
     monkeypatch.setenv("TRACES_DIR", str(tmp_path / "traces"))
+    # Never reach the internet; tests that need live scouting enable it with a fake transport
+    monkeypatch.setenv("SCOUT_ON_DEMAND_ENABLED", "false")
     get_settings.cache_clear()
     reset_cache_client()
     reset_db_engine(db_url)

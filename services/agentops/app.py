@@ -1,9 +1,15 @@
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 
+from services.agentops.pages import (
+    recent_run_ids,
+    render_dashboard,
+    render_drift,
+    render_trace,
+)
 from services.agentops.tracker import (
     append_trace_record,
     compute_dashboard_summary,
@@ -71,5 +77,29 @@ def get_prometheus_metrics(db: Annotated[Session, Depends(get_db)]) -> str:
         f"idea_validator_trace_steps_total {dash['total_trace_steps']}",
         f"idea_validator_cache_hit_rate {dash['cache_hit_rate']}",
         f"idea_validator_trace_errors_total {dash['trace_errors_count']}",
+        f"idea_validator_fallbacks_total {dash['fallbacks_total']}",
+        f"idea_validator_blocked_injections_total {dash['blocked_injections_total']}",
     ]
     return "\n".join(lines) + "\n"
+
+
+@app.get("/dashboard/page", response_class=HTMLResponse)
+def dashboard_page(db: Annotated[Session, Depends(get_db)]) -> str:
+    """Dashboard page: cost per verdict, latency per agent, cache hits, fallbacks, approvals,
+    blocked injections, verdict distribution and the drift report."""
+    traces_dir = get_settings().traces_dir
+    return render_dashboard(
+        compute_dashboard_summary(db, traces_dir=traces_dir),
+        compute_drift_report(db),
+        recent_run_ids(traces_dir),
+    )
+
+
+@app.get("/runs/{run_id}/trace/page", response_class=HTMLResponse)
+def run_trace_page(run_id: str) -> str:
+    return render_trace(run_id, read_trace_records(run_id, traces_dir=get_settings().traces_dir))
+
+
+@app.get("/drift/page", response_class=HTMLResponse)
+def drift_page(db: Annotated[Session, Depends(get_db)]) -> str:
+    return render_drift(compute_drift_report(db))

@@ -11,6 +11,20 @@ anchors:
   0: "No evidence of the problem."
 features: [n_sources, n_platforms, complaint_count, trend_growth]
 output_schema: [score, confidence, evidence_ids, reason]
+# One worked example per anchor level (Guide §10). They document the anchors; they are
+# not sent to the model, so the rubric version is unchanged.
 examples:
   - input: "Developer survey + 4 HN/Reddit threads complaining about slow CI log triage."
     expected: { score: 4.5, evidence_ids: ["card_demo#c0"] }
+  - input: "Six HN threads and three GitHub issues on two platforms report flaky CI logs; mentions doubled in the last 6 months."
+    expected: { score: 5, evidence_ids: ["card_demo#c0", "card_demo#c4", "card_demo#c7"] }
+  - input: "Four independent sources on HN and GitHub describe the same manual invoice matching pain; users ask for a tool."
+    expected: { score: 4, evidence_ids: ["card_demo#c0", "card_demo#c5"] }
+  - input: "Two HN comments and one GitHub issue mention slow dataset labelling; no growth signal."
+    expected: { score: 3, evidence_ids: ["card_demo#c1", "card_demo#c6"] }
+  - input: "Two scattered forum mentions of wanting a recipe cost calculator; nobody says they would use one."
+    expected: { score: 2, evidence_ids: ["card_demo#c2"] }
+  - input: "One 2019 HN comment wishes for a lecture-slide search tool."
+    expected: { score: 1, evidence_ids: ["card_demo#c3"] }
+  - input: "No card mentions the problem at all. The scorer cites no evidence and abstains (confidence <= 0.3)."
+    expected: { score: 0, evidence_ids: [] }
