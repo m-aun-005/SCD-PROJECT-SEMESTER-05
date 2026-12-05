@@ -1,0 +1,47 @@
+[
+  {
+    "system": "Score the idea on differentiation using rubric differentiation@v1. Reply with JSON only.",
+    "user": "IDEA: Aisle50 \u2014 Grocery deals.. Problem: Aisle50 came out of the summer 2011 class at Y Combinator, the Silicon Valley accelerator. Aisle50 builds CPG and retailer campaigns aimed to get both banner and brand incremental shoppers, bigger share and valuable brand messaging to consumers.\n\nOur product has a two-year track record of producing baskets that are 30% larger for our retailers. We also give our retailer partners incremental trips that, in the past, they would have lost to competitors. Aisle50 content, because much of it is in the form of offers that are paid for through Web or Mobile, compel the consumer to head to the store s\nEVIDENCE: [card_0730e8e1#c0] Aisle50 (Summer 2011): Grocery deals.. Aisle50 came out of the summer 2011 class at Y Combinator, the Silicon Valley accelerator. Aisle50 builds CPG and retailer campaigns aimed to get both banner and brand incremental s [card_0730e8e1#c1] as a two-year track record of producing baskets that are 30% larger for our retailers. We also give our retailer partners incremental trips that, in the past, they would have lost to competitors. Aisle50 content, because [card_0730e8e1#c2] compel the consumer to head to the store sooner rather than later. Everybody wins: We drive trips to stores, new customers to CPGs and big discounts to consumers.",
+    "gold": "{\"score\": 2.5, \"confidence\": 0.5, \"evidence_ids\": [\"card_0730e8e1#c0\", \"card_0730e8e1#c1\"], \"reason\": \"Grocery deal campaigns (card_0730e8e1#c0) compete with many coupon and cashback products; a measured 30% larger basket (card_0730e8e1#c1) is a modest differentiator, not a clear capability gap.\"}",
+    "base_output": "{\n  \"score\": 3,\n  \"feedback\": [\n    {\n      \"comment\": \"The evidence provided is clear and relevant to the idea. It shows that Aisle50 has a proven track record of increasing basket sizes for retailers, which is a key selling point.\",\n      \"recommendation\": \"This evidence effectively supports the idea by demonstrating Aisle50's success in achieving its goals.\"\n    },\n    {\n      \"comment\": \"The use of bullet points and numbered lists helps to structure the information clearly. This makes it easier for readers to understand the main points.\",\n      \"recommendation\": \"Bullet points and numbers are used effectively, making the evidence more digestible and easy to read.\"\n    },\n    {\n      \"comment\": \"The evidence provided is specific and detailed, giving a clear picture of Aisle50's success.",
+    "finetuned_output": "{\"score\": 5.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_0730e8e1#c0\"], \"reason\": \"Draft differentiation assessment grounded in card_0730e8e1#c0.\"}",
+    "base_abs_error": 0.5,
+    "finetuned_abs_error": 2.5
+  },
+  {
+    "system": "Score the idea on learning using rubric learning@v1. Reply with JSON only.",
+    "user": "IDEA: Cribspot \u2014 Tech-Enabled Real Estate Company (YC W15). Problem: Cribspot is an online platform for college students and property managers that streamlines finding and leasing off-campus housing.\nEVIDENCE: [card_0b9b7f18#c0] Cribspot (Winter 2015): Tech-Enabled Real Estate Company (YC W15). Cribspot is an online platform for college students and property managers that streamlines finding and leasing off-campus housing.",
+    "gold": "{\"score\": 3.0, \"confidence\": 0.6, \"evidence_ids\": [\"profile#goal\", \"card_0b9b7f18#c0\"], \"reason\": \"A student housing listing platform (card_0b9b7f18#c0) gives practice with a standard web stack, search and maps; portfolio value is moderate (profile#goal).\"}",
+    "base_output": "{\n  \"score\": 3,\n  \"feedback\": \"The provided evidence is a brief summary of Cribspot, which aligns well with the problem statement. It captures the essence of the tech-enabled real estate company aimed at college students and property managers for off-campus housing.\"\n}",
+    "finetuned_output": "{\"score\": 5.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_0b9b7f18#c0\"], \"reason\": \"Draft learning assessment grounded in card_0b9b7f18#c0.\"}",
+    "base_abs_error": 0.0,
+    "finetuned_abs_error": 2.0
+  },
+  {
+    "system": "Score the idea on demand_pain using rubric demand_pain@v1. Reply with JSON only.",
+    "user": "IDEA: classroomio/classroomio \u2014 ClassroomIO is an Intelligent Customer Training Platform that helps SaaS companies use education to grow their business.. Problem: ClassroomIO is an Intelligent Customer Training Platform that helps SaaS companies use education to grow their business.\nEVIDENCE: [card_0b9e12f1#c0] classroomio/classroomio: ClassroomIO is an Intelligent Customer Training Platform that helps SaaS companies use education to grow their business.. Language: TypeScript. Stars: 1751. Topics: assignments, blended-learning, [card_0b9e12f1#c1] oursera, edtech, education, google-classroom, learning, lms, supabase, svelte, sveltekit, udemy, virtual-classroom, web.",
+    "gold": "{\"score\": 2.0, \"confidence\": 0.5, \"evidence_ids\": [\"card_0b9e12f1#c0\"], \"reason\": \"One GitHub repo with ~1.75k stars (card_0b9e12f1#c0) shows some interest in customer-training platforms, but a single source gives no evidence of a recurring, urgent pain.\"}",
+    "base_output": "{\n  \"score\": 2\n}",
+    "finetuned_output": "{\"score\": 0.0, \"confidence\": 0.5, \"evidence_ids\": [\"card_0b9e12f1#c0\"], \"reason\": \"Draft demand_pain assessment grounded in card_0b9e12f1#c0.\"}",
+    "base_abs_error": 0.0,
+    "finetuned_abs_error": 2.0
+  },
+  {
+    "system": "Score the idea on competition using rubric competition@v1. Reply with JSON only.",
+    "user": "IDEA: Measure how often coding agents choose your devtool \u2014 Measure how often coding agents choose your devtool. Problem: Measure how often coding agents choose your devtool\nEVIDENCE: [card_0ba11254#c0] Measure how often coding agents choose your devtool.",
+    "gold": "{\"score\": 4.0, \"confidence\": 0.35, \"evidence_ids\": [\"card_0ba11254#c0\"], \"reason\": \"Measuring how often coding agents pick a devtool (card_0ba11254#c0) is a new niche with few direct competitors; evidence is only a title, so confidence is low.\"}",
+    "base_output": "{\"score\": 3, \"feedback\": \"The idea is clear and directly addresses the problem of measuring how often coding agents choose a specific devtool. The evidence provided matches the problem exactly, ensuring that it meets the competition criteria.\"}",
+    "finetuned_output": "{\"score\": 1.0, \"confidence\": 0.55, \"evidence_ids\": [\"card_0ba11254#c0\"]}",
+    "base_abs_error": 1.0,
+    "finetuned_abs_error": 3.0
+  },
+  {
+    "system": "Score the idea on feasibility using rubric feasibility@v1. Reply with JSON only.",
+    "user": "IDEA: UserGems \u2014 The AI Command Center for outbound and ABM. Problem: UserGems is the AI command center for go-to-market teams. Powered by best-in-class contact data, its AI agents automatically surface high-intent buyers, prioritize them, and deploy personalized outbound and ABM to drive more pipeline.\nEVIDENCE: [card_0ceabb80#c0] UserGems (Summer 2014): The AI Command Center for outbound and ABM. UserGems is the AI command center for go-to-market teams. Powered by best-in-class contact data, its AI agents automatically surface high-intent buyers,",
+    "gold": "{\"score\": 1.0, \"confidence\": 0.65, \"evidence_ids\": [\"profile#hours\", \"card_0ceabb80#c0\"], \"reason\": \"The product depends on best-in-class proprietary contact data (card_0ceabb80#c0) that a student cannot access, regardless of the ~120 hours available (profile#hours).\"}",
+    "base_output": "{\n  \"score\": 3,\n  \"feedback\": \"The idea is feasible as it addresses a real need in the market for an AI-driven command center that can surface high-intent buyers and automate outbound and ABM efforts. The use of best-in-class contact data suggests robust functionality, while the focus on go-to-market teams indicates targeted application.\"\n}",
+    "finetuned_output": "{\"score\": 5.0, \"confidence\": 0.8, \"evidence_ids\": [\"card_0ceabb80#c0\"], \"reason\": \"Draft feasibility assessment grounded in card_0ceabb80#c0.\"}",
+    "base_abs_error": 2.0,
+    "finetuned_abs_error": 4.0
+  }
+]

@@ -1,32 +1,32 @@
 [
   {
     "model_name": "base",
-    "examples": 63,
-    "mae": 6.2237,
-    "within_1_point_rate": 0.254,
-    "valid_json_rate": 0.6032,
+    "examples": 65,
+    "mae": 3.75,
+    "within_1_point_rate": 0.2769,
+    "valid_json_rate": 0.6769,
     "real_evidence_id_rate": 0.0,
-    "avg_latency_ms": 20916.39,
+    "avg_latency_ms": 22490.49,
     "cost_per_score_usd": 0.0
   },
   {
     "model_name": "fine_tuned",
-    "examples": 63,
-    "mae": 1.6984,
-    "within_1_point_rate": 0.3968,
+    "examples": 65,
+    "mae": 0.8846,
+    "within_1_point_rate": 0.7538,
     "valid_json_rate": 1.0,
     "real_evidence_id_rate": 1.0,
-    "avg_latency_ms": 18109.39,
+    "avg_latency_ms": 15874.67,
     "cost_per_score_usd": 0.0
   },
   {
     "model_name": "hosted_llm",
-    "examples": 63,
-    "mae": 1.931,
-    "within_1_point_rate": 0.2381,
-    "valid_json_rate": 0.4603,
+    "examples": 65,
+    "mae": 1.871,
+    "within_1_point_rate": 0.2,
+    "valid_json_rate": 0.4769,
     "real_evidence_id_rate": 0.0,
-    "avg_latency_ms": 1275.06,
-    "cost_per_score_usd": 0.000268
+    "avg_latency_ms": 1274.9,
+    "cost_per_score_usd": 0.000264
   }
 ]
