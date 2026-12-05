@@ -121,8 +121,9 @@ class HackerNewsScout:
         self.transport = transport
 
     def collect(
-        self, *, query: str = "Show HN", limit: int = 50, page: int = 0
+        self, *, query: str = "Show HN", limit: int = 50, page: int = 0, by_date: bool = True
     ) -> list[RawScoutRecord]:
+        """Newest stories first (scheduled runs) or most relevant first (by_date=False)."""
         params = urlencode(
             {
                 "query": query,
@@ -131,7 +132,8 @@ class HackerNewsScout:
                 "page": page,
             }
         )
-        url = f"https://hn.algolia.com/api/v1/search_by_date?{params}"
+        endpoint = "search_by_date" if by_date else "search"
+        url = f"https://hn.algolia.com/api/v1/{endpoint}?{params}"
         data = self.transport.fetch_json(url)
         if not isinstance(data, dict):
             return []
