@@ -1,10 +1,58 @@
-# Interface captures
+# Submission screenshots
 
-UI02 shows the live Discover results in the VS Code browser with the full run URL visible. UI01 and UI03–UI06 show the local student workflow in Chrome with the address bar visible. UI05 shows the What-if comparison at version 2.
+## Student interface
 
-GA01 and GA02 are GitHub Actions viewport captures. JK01 shows the successful Docker Hub delivery run. JK02 shows the deliberately invalid image build, which stopped before deployment. JK03 shows a separate timer-triggered delivery run and evaluation. [Actions runs](../logs/GitHub-Actions.md) · [Docker Hub delivery runs](../logs/JK_dockerhub-delivery.txt) · [Local failure verification](../logs/Jenkins_kind-verification.txt)
+| Capture | Caption |
+|---|---|
+| [UI01](UI01_profile.png) | Student profile and saved preferences in the browser. |
+| [UI02](UI02_discover-results.png) | Five ranked ideas from the live Discover run. |
+| [UI03](UI03_verdict-card.png) | Verdict card for the CI log triage idea. |
+| [UI04](UI04_challenge.png) | The challenge removes an unsupported competition claim. |
+| [UI05](UI05_what-if-v2.png) | The What-if change produces version 2 for comparison. |
+| [UI06](UI06_insufficient-evidence.png) | The verdict explains the insufficient-evidence outcome. |
 
-K801, NP01–NP02, RL01–RL04, RS01–RS02, and RS04 reproduce the recorded command output. Each image names its source file in [the evidence logs](../logs/). Native terminal screenshots for these checks are still pending.
+## Git, CI, and delivery
+
+| Capture | Caption |
+|---|---|
+| [GH01](GH01_protected-main.png) | The active GitHub ruleset requires PR approval and passing checks on the default branch. |
+| [GH02](GH02_required-checks.png) | PR #2 merged into `main` with 13 passing checks. |
+| [GH03](GH03_merge-conflict.png) | GitHub reports PR #5 as conflicting and Git reproduces the add/add conflict in the WSL terminal. |
+| [GH04](GH04_conflict-resolved.png) | PR #5 lists the commit that preserved both rollout instructions and resolved the conflict. |
+| [GA01](GA01_actions-green-run.png) | GitHub Actions passes the PR workflow. |
+| [GA02](GA02_actions-failing-run.png) | GitHub Actions records a failed run. |
+| [JK01](JK01_jenkins-green-run.png) | Jenkins builds and pushes the Docker Hub images, deploys, and smoke-tests. |
+| [JK02](JK02_jenkins-failing-run.png) | An invalid image build stops Jenkins before deployment. |
+| [JK03](JK03_jenkins-nightly-eval.png) | The timer starts a Jenkins delivery and nightly evaluation. |
+
+[GitHub Actions runs](../logs/GitHub-Actions.md) · [Jenkins delivery runs](../logs/JK_dockerhub-delivery.txt) · [Jenkins failure verification](../logs/Jenkins_kind-verification.txt)
+
+## Kubernetes
+
+K801, NP01–NP02, RL01–RL04, RS01–RS02, and RS04 are the Kubernetes evidence captures. The previous kind check output is in [the original evidence logs](../logs/).
+
+| Capture | Caption |
+|---|---|
+| [K801](K801_all-pods-running.png) | Pod readiness and completed setup jobs in the application namespace. |
+| [NP01](NP01_networkpolicy-test.png) | The gateway is blocked by egress policy while the tools workload reaches the public test endpoint. |
+| [NP02](NP02_networkpolicies.png) | The egress policies applied to the application namespace. |
+| [RL01](RL01_rollout.png) | Kubernetes rolls out the working UI release. |
+| [RL02](RL02_bad-release.png) | The invalid image fails to pull while the working replica remains available. |
+| [RL03](RL03_rollback.png) | Kubernetes undoes the bad release and returns the UI to ready. |
+| [RL04](RL04_rollout-history.png) | Deployment history after the rollout and rollback. |
+| [RS01](RS01_top-idle.png) | Pod CPU and memory at idle. |
+| [RS02](RS02_top-under-load.png) | Pod CPU and memory during the HTTP load test. |
+| [RS04](RS04_hpa.png) | Gateway horizontal autoscaler status. |
+
+## AgenticOps and evaluation
+
+| Capture | Caption |
+|---|---|
+| [AO01](AO01_trace.png) | AgenticOps trace for a live Validate run. |
+| [AO02](AO02_dashboard.png) | Verdict distribution, costs and cache metrics on the AgenticOps dashboard. |
+| [AO03](AO03_drift-report.png) | Drift and freshness report after ingestion. |
+| [RT01](RT01_retrieval-result.png) | Retrieval regression benchmark results. |
+| [FT01](FT01_finetuning-v1-comparison.png) | Archived three-way comparison for the v1 adapter, base model, and hosted model. |
 
 ## AgenticOps, retrieval and fine-tuning (Muhammad Aoun)
 

@@ -11,11 +11,11 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 - [x] Verdict tuning: 30 labelled cases, tuned rules in `config/verdict.yaml` (ADR-0005)
 - [x] Live end-to-end run of every user story (`scripts/e2e_live.py`, evidence E2E00–E2E09)
 - [x] Evidence screenshots: GA01–02, JK01–03, K801, NP01–02, RL01–04, RS01–02, RS04, UI01–06, AO01–03, RT01
+- [x] Project report PDF and screenshot captions
+- [x] Active protection on `main`, checked PR into `main`, and recorded merge-conflict demonstration
 
 ## Remaining
-- [ ] Base vs fine-tuned comparison on v2 (running), hosted column, FT01 screenshot
-- [ ] Protected `main` and GH01–GH02 screenshots; issues linked to PRs
-- [ ] Merge-conflict PR and GH03–GH04 screenshots
+- [ ] Finish the v2 base / fine-tuned / hosted comparison; FT01 shows the archived v1 comparison
 - [ ] Native cluster screenshots (Taaha Urfan)
-- [ ] Decide on on-demand scouting in Validate, or list it as a known limit
-- [ ] `[TO FILL]` notes in the AI-usage log, contribution table, report PDF
+- [ ] Confirm personal review notes in the AI-usage log and enter both contribution hours and signatures
+- [ ] Submit through GCR after team verification

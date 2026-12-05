@@ -18,8 +18,10 @@ An interactive multi-agent decision-support system for evaluating student softwa
 | M13 AgenticOps | `services/agentops/` | `uvicorn services.agentops.app:app --port 8009`, then `/dashboard/page` |
 | M14 platform | `k8s/`, `Jenkinsfile`, `.github/workflows/`, `docker-compose.yml` | `docs/deployment-guide.md` |
 
-Design decisions: `docs/decisions/`. Evidence (logs and screenshots): `docs/evidence/`.
-Project status against the specification: `docs/project-status.md`.
+[Project report (PDF)](output/pdf/CS4032-Idea-Validator-Report.pdf) ·
+[Screenshot index](docs/evidence/screenshots/README.md) ·
+[Project status](docs/project-status.md) ·
+[Design decisions](docs/decisions/)
 
 ## Start the whole system locally (no Docker)
 

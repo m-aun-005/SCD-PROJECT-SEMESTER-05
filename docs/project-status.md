@@ -48,29 +48,25 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Item | Status |
 |---|---|
 | Repository with a README that lets someone start the system | Done (README rewritten 2026-12-05) |
-| Report PDF (at most 10 pages) | Not started. `docs/member-2-report-sections.md` has TU's platform sections |
-| Screenshot: protected `main` and a PR with required checks | **Missing.** Needs a logged-in GitHub page (MA) |
-| Screenshot: merge-conflict PR | **Missing.** No conflict PR exists yet (both members) |
+| Report PDF (at most 10 pages) | [Five-page report](../output/pdf/CS4032-Idea-Validator-Report.pdf). The fine-tuning table states the model version measured |
+| Screenshot: protected `main` and a PR with required checks | GH01 shows the active ruleset and GH02 shows [PR #2 checks](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/2/checks) |
+| Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |
 | Screenshots: green and failing Jenkins run | Done (JK01, JK02) |
 | Screenshots: all pods, rollout and rollback, NetworkPolicy test | Present (K801, RL01–RL04, NP01–NP02), rendered from logs; native ones pending (TU) |
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
-| Screenshots: retrieval result, fine-tuning comparison | RT01 done; FT01 after the comparison finishes |
+| Screenshots: retrieval result, fine-tuning comparison | RT01 covers retrieval and FT01 shows the archived v1 comparison. The v2 comparison is open |
 | AI-usage log | Present. Four `[TO FILL]` notes and TU's "review pending" rows still need the members' own words |
 | At least 3 design decision records | Done (5 ADRs) |
-| Signed contribution table matching git history | Hours, PR counts and signatures are `[TBD]` |
+| Signed contribution table matching git history | Verified PRs and review are recorded. Team members still need to enter their hours and signatures |
 
 ## 4. Gaps, by owner
 
 **MA**
-- Protect `main` (pull requests only, required checks, one review), then screenshot the settings
-  page and a PR into `main` with the checks (GH01, GH02). PR #1 was merged without a review.
-- Guide §4.2 asks for one issue per task linked to its PR. The repository has no issues yet.
-- Decide whether to add on-demand scouting to Validate (M3 step 2, M4 "on demand"), or list it as a
-  known limit in the report.
+- Confirm the v2 fine-tuning results and replace the archived table when the comparison is complete.
+- The report records on-demand scouting in Validate as a known limit.
 - Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
-- Write the report PDF.
 
 **TU**
 - Re-run the cluster (minikube or kind) and take native screenshots of pods, rollout and rollback,
@@ -78,6 +74,6 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 - Finish the "review pending" notes on his AI-usage rows.
 
 **Both**
-- Create the merge conflict on purpose (two branches edit the same lines), resolve it in a PR and
-  take the screenshot (GH03, GH04).
-- Review each other's PRs (PR #3 has no review record) and sign the contribution table.
+- Confirm the remaining hours and sign the contribution table. Taaha approved PR #2, and Aoun
+  merged PR #3. GitHub has no separate review event for PR #3.
+- Submit the repository and report through GCR.
