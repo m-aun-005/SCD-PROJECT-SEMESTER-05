@@ -59,19 +59,17 @@ Checked on 2026-12-05 against `Project.pdf` ยง4 (module "done when" rules) and ย
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
 | AI-usage log | Present. Four `[TO FILL]` notes and TU's "review pending" rows still need the members' own words |
 | At least 3 design decision records | Done (6 ADRs) |
-| Signed contribution table matching git history | PRs and reviews are recorded. Both members still need to enter their hours and signatures |
+| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 15) and signatures (M.A., T.U.) entered |
 
 ## 4. Gaps, by owner
 
 **MA**
 - Track the report update in [issue #7](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/7)
   and the release into `main` in [issue #8](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/issues/8).
-- Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
+- Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md`.
 
 **TU**
 - Finish the "review pending" notes on his AI-usage rows.
 
 **Both**
-- Confirm the remaining hours and sign the contribution table. Taaha approved PR #2, and Aoun
-  merged PR #3. GitHub has no separate review event for PR #3.
 - Submit the repository and report through GCR.
