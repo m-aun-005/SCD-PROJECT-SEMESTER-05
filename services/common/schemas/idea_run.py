@@ -8,6 +8,8 @@ from services.common.schemas.verdict import DimensionScoreSchema, VerdictRespons
 # Run lifecycle: queued -> running -> (awaiting_answer | awaiting_approval)* -> terminal
 TERMINAL_STATUSES = frozenset({"completed", "failed", "stopped"})
 PAUSED_STATUSES = frozenset({"awaiting_answer", "awaiting_approval"})
+# Optional approval: declining it continues the run instead of stopping it
+ACTION_SCOUT_ON_DEMAND = "scout_on_demand"
 
 
 class DiscoverRequest(BaseModel):

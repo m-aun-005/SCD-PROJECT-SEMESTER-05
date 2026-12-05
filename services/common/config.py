@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     max_pages_per_run: int = 60
     rate_limit_per_minute: int = 60
 
+    # Validate step 2: scout on demand (M4 via M5) when the KB has too few matching cards
+    scout_on_demand_enabled: bool = True
+    scout_on_demand_min_cards: int = 3
+    scout_on_demand_limit: int = 10
+
     @property
     def uses_http_services(self) -> bool:
         return self.service_mode.strip().lower() == "http"

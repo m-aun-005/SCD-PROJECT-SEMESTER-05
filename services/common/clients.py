@@ -256,6 +256,15 @@ class ServiceClients:
         )
         return compute_what_if(req, dimension=dimension, delta=delta, config=cfg)
 
+    # ---- M4 / M5 -------------------------------------------------------------------------
+    def scout_transport(self, run_id: str) -> Any:
+        """How on-demand scouts reach the internet: always through M5, charged to this run."""
+        from services.scouts.connectors import HttpM5Transport, LocalM5Transport
+
+        if self.http_mode:
+            return HttpM5Transport(self.settings.tools_service_url, run_id=run_id)
+        return LocalM5Transport(run_id=run_id)
+
     # ---- M13 -----------------------------------------------------------------------------
     def post_trace(self, record: TraceRecordSchema) -> None:
         """Ship a trace record to M13 in http mode. Failures are logged, never raised."""

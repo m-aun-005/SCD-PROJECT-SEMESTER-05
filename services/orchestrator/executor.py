@@ -220,6 +220,7 @@ class RunExecutor:
             allow_clarify=not bool(payload.get("rescore")),
             clients=self.clients,
             spent_usd=run.cost_usd,
+            declined_actions=set(payload.get("declined_actions") or []),
         )
         if result.evidence_hits:
             self.runs.update_payload(
