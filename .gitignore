@@ -41,3 +41,4 @@ services/ui/dist/
 # Cluster credentials and rendered manifests (never commit)
 *kubeconfig*
 rendered/
+eval/finetune/v2_run/
