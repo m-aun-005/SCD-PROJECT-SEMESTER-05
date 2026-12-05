@@ -98,8 +98,11 @@ class IdeaVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
     idea: Mapped["Idea"] = relationship(back_populates="versions")
+    # Oldest first: callers read verdicts[-1] as the current one (a re-score adds a second row)
     verdicts: Mapped[list["Verdict"]] = relationship(
-        back_populates="idea_version", cascade="all, delete-orphan"
+        back_populates="idea_version",
+        cascade="all, delete-orphan",
+        order_by="Verdict.created_at",
     )
 
 

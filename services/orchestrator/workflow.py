@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 from services.common.clients import KBHit, ServiceClients
 from services.common.config import get_settings
 from services.common.exceptions import AppError
-from services.common.llm.client import LLMClient, load_prompt_template, prompt_bundle_label
+from services.common.llm.client import LLMClient, prompt_bundle_label
 from services.common.models import Niche
 from services.common.schemas.idea_run import ACTION_SCOUT_ON_DEMAND, TraceRecordSchema
 from services.common.schemas.knowledge import EvidenceItemSchema
@@ -42,11 +42,10 @@ from services.common.schemas.verdict import (
     VerdictResponse,
 )
 from services.critic.guardrails import ClaimInput, sanitize_evidence_for_prompt, validate_user_input
-from services.ideation.debate import ProposedIdea, run_ideation_debate
+from services.ideation.debate import ProposedIdea
 from services.orchestrator.budget import RunBudget
 from services.orchestrator.gates import DuplicateCheck, detect_duplicate, detect_risk_blocker
 from services.orchestrator.scouting import idea_terms, relevant_card_count, scout_on_demand
-from services.validators.scorers import run_parallel_scorers
 
 # Live progress sink: (agent, step, message, cost_delta_usd)
 EventSink = Callable[[str, str, str, float], None]
@@ -177,6 +176,24 @@ def _write_trace_jsonl(
             fh.write(json.dumps(t.model_dump(mode="json"), default=str) + "\n")
 
 
+def record_cache_hit(
+    *, run_id: str, clients: ServiceClients, on_event: EventSink | None, message: str
+) -> None:
+    """Make a verdict served from the cache visible in the trace, dashboard and live activity."""
+    tracer = _Tracer(
+        run_id=run_id,
+        budget=RunBudget.from_settings(0.0),
+        clients=clients,
+        traces_dir=get_settings().traces_dir,
+        on_event=on_event,
+    )
+    tracer.record(
+        "orchestrator", "decision", "verdict_cache", run_id, "cache hit", cache_hit=True,
+        event_step="verdict", event_message=message,
+    )
+    tracer.flush()
+
+
 def _niche_trend_features(db: Session | None, hits: list[KBHit]) -> dict[str, Any]:
     """M7 computed features: trend of the niche the evidence falls into."""
     if db is None or not hits:
@@ -213,13 +230,8 @@ def _run_challenge(
     )
     t0 = time.perf_counter()
     try:
-        resp = llm.chat(
-            system_prompt=load_prompt_template("skeptic"),
-            user_prompt=(
-                f"CANDIDATES:\n- {title}: scored as below. Object to scores that the evidence "
-                f"contradicts.\nSCORES:\n{score_lines}\nEVIDENCE:\n{sanitized_ev or '(none)'}"
-            ),
-            json_mode=True,
+        resp = clients.skeptic_challenge(
+            title=title, score_lines=score_lines, evidence_block=sanitized_ev, llm=llm
         )
     except Exception as exc:
         tracer.record(
@@ -316,6 +328,9 @@ def _validate(
     seed_hits: list[KBHit] | None = None,
     allow_scout: bool = False,
     declined_actions: set[str] | None = None,
+    previous_scores: list[DimensionScoreSchema] | None = None,
+    rerun_dimensions: set[DimensionName] | None = None,
+    previous_gate_inputs: dict[str, Any] | None = None,
 ) -> OrchestratorResult:
     budget = tracer.budget
 
@@ -364,13 +379,15 @@ def _validate(
                 hits = _search_evidence(clients, f"{clean_title} {clean_desc}", seed_hits)
         n_cards = len({h.evidence.card_id for h in hits})
         n_platforms = len({h.evidence.source for h in hits})
+        cache_hit = bool(hits) and all(h.cached for h in hits if h.evidence.evidence_id)
         tracer.record(
             "kb_retriever", "tool_call", "search_kb", clean_title, f"retrieved={len(hits)}",
             latency_ms=int((time.perf_counter() - t0) * 1000), pages=len(hits),
+            cache_hit=cache_hit,
             event_step="evidence",
             event_message=(
                 f"Retrieved {len(hits)} evidence items from {n_cards} cards on "
-                f"{n_platforms} platform(s)."
+                f"{n_platforms} platform(s){' (cache hit)' if cache_hit else ''}."
             ),
         )
     evidence = [h.evidence for h in hits]
@@ -403,6 +420,10 @@ def _validate(
             )
     hours = float(estimated_hours or 0.0)
 
+    # Re-score: keep every score whose dimension did not change
+    partial = previous_scores is not None and rerun_dimensions is not None
+    before = previous_gate_inputs or {}
+
     # 3. Scorers (M9 + M10), budget-checked
     reason = budget.check(
         action=ACTION_SCORERS,
@@ -417,15 +438,22 @@ def _validate(
 
     # 4. Features (M6/M7) are computed in code and passed to the scorers
     extra = _niche_trend_features(db, hits)
-    tracer.emit("orchestrator", "scorers", "Running 4 scorers in parallel.")
-    scoring = run_parallel_scorers(
+    tracer.emit(
+        "orchestrator",
+        "scorers",
+        "Re-running only the scorer for the changed dimension."
+        if partial
+        else "Running 4 scorers in parallel.",
+    )
+    scoring = clients.run_scorers(
         idea_title=clean_title,
         idea_text=clean_desc,
         profile=profile,
         evidence=evidence,
         estimated_hours=hours,
-        llm_client=llm,
+        llm=llm,
         extra_features=extra,
+        dimensions=rerun_dimensions if partial else None,
     )
     for tel in scoring.telemetry:
         tracer.record(
@@ -447,6 +475,19 @@ def _validate(
             event_message=f"Blocked {scoring.blocked_injections} injection attempt(s) in evidence.",
         )
 
+    fresh = {s.dimension for s in scoring.scores}
+    if previous_scores is not None and rerun_dimensions is not None:
+        new = {s.dimension: s for s in scoring.scores if s.dimension in rerun_dimensions}
+        scoring.scores = [new.get(s.dimension, s) for s in previous_scores]
+        fresh = set(new)
+        tracer.record(
+            "orchestrator", "decision", "reuse_scores",
+            ",".join(sorted(d.value for d in fresh)),
+            f"reused={len(scoring.scores) - len(fresh)}", cache_hit=True,
+            event_step="scorers",
+            event_message=f"Reused {len(scoring.scores) - len(fresh)} unchanged score(s).",
+        )
+
     hit_names = {h.card_name.strip().lower(): h.card_name for h in hits if h.card_name.strip()}
     risk_score = next(s for s in scoring.scores if s.dimension == DimensionName.RISK)
     if (
@@ -461,6 +502,12 @@ def _validate(
     if not duplicate_product and scorer_dup.strip().lower() in hit_names and clean_user:
         # Only a competitor that exists in the knowledge base can trigger the gate
         duplicate_product = hit_names[scorer_dup.strip().lower()]
+
+    # Gate facts from a dimension that was not re-scored stay as they were
+    if partial and DimensionName.RISK not in fresh:
+        risk_blocker = before.get("risk_blocker") or risk_blocker
+    if partial and DimensionName.COMPETITION not in fresh:
+        duplicate_product = before.get("duplicate_product") or duplicate_product
 
     # 6. Challenge: Skeptic (M8) + Critic (M12)
     objections: list[ChallengeObjection] = []
@@ -479,8 +526,10 @@ def _validate(
         else:
             objections = _run_challenge(
                 tracer=tracer, llm=llm, clients=clients, title=clean_title,
-                scores=scoring.scores, evidence=evidence,
+                scores=[s for s in scoring.scores if s.dimension in fresh], evidence=evidence,
             )
+            # Reused scores already carry their earlier penalties: never apply them twice
+            objections = [o for o in objections if o.dimension in fresh]
 
     # 5 + 7. Verdict, stability and what-would-make-GO (M11, deterministic)
     gate_inputs = GateInputs(
@@ -645,6 +694,9 @@ def run_validate_workflow(
     spent_usd: float = 0.0,
     declined_actions: set[str] | None = None,
     allow_scout: bool | None = None,
+    previous_scores: list[DimensionScoreSchema] | None = None,
+    rerun_dimensions: set[DimensionName] | None = None,
+    previous_gate_inputs: dict[str, Any] | None = None,
 ) -> OrchestratorResult:
     """Execute the Validate workflow for one idea (see module docstring).
 
@@ -678,6 +730,9 @@ def run_validate_workflow(
         run_challenge=run_challenge,
         allow_scout=allow_clarify if allow_scout is None else allow_scout,
         declined_actions=declined_actions,
+        previous_scores=previous_scores,
+        rerun_dimensions=rerun_dimensions,
+        previous_gate_inputs=previous_gate_inputs,
     )
     return _finish(tracer, result)
 
@@ -698,6 +753,7 @@ def run_discover_workflow(
     spent_usd: float = 0.0,
     estimated_llm_step_cost: float = 0.02,
     run_challenge: bool = True,
+    constraints: str | None = None,
 ) -> OrchestratorResult:
     """Execute the Discover workflow: gaps -> debate -> validate every survivor -> rank."""
     svc = clients or ServiceClients(db)
@@ -711,6 +767,20 @@ def run_discover_workflow(
         traces_dir=traces_dir or get_settings().traces_dir,
         on_event=on_event,
     )
+
+    # Input rail (M12): constraints are the student's own text and go into prompts
+    try:
+        clean_constraints = (
+            validate_user_input(constraints, field_name="constraints")
+            if constraints and constraints.strip()
+            else None
+        )
+    except AppError as exc:
+        tracer.record(
+            "critic", "decision", "input_rail", "constraints", "blocked", error=exc.message,
+            event_step="intake", event_message=f"Input rejected: {exc.message}",
+        )
+        return _finish(tracer, OrchestratorResult(status="failed", error=exc.message))
 
     # Niches and gaps (M7) + evidence (M6)
     gaps = svc.niche_gaps(niche_wish)
@@ -741,14 +811,15 @@ def run_discover_workflow(
 
     tracer.emit("ideator", "ideation", "Ideator, Gap Analyst and Skeptic are debating.")
     try:
-        debate = run_ideation_debate(
+        debate = svc.run_debate(
+            constraints=clean_constraints,
             profile=profile,
             gaps=gaps,
             evidence=[h.evidence for h in hits],
             niche_wish=niche_wish,
             max_ideas=max_ideas,
             max_rounds=3,
-            llm_client=llm,
+            llm=llm,
         )
     except Exception as exc:
         tracer.record(
@@ -812,42 +883,3 @@ def run_discover_workflow(
             discovered_gate_inputs=gate_inputs_by_id,
         ),
     )
-
-
-def incremental_rerun_feasibility(
-    *,
-    previous_scores: list[DimensionScoreSchema],
-    new_feasibility_score: DimensionScoreSchema,
-    new_available_hours: float,
-    estimated_hours: float,
-    n_sources: int,
-    n_platforms: int,
-    idea_id: str,
-    version: int,
-    run_id: str,
-    profile: StudentProfileOut,
-    risk_blocker: str | None = None,
-    duplicate_product: str | None = None,
-    clients: ServiceClients | None = None,
-) -> VerdictResponse:
-    """Re-run only Feasibility + M11 without re-running external scorers (M3 incremental rerun)."""
-    updated: list[DimensionScoreSchema] = [
-        new_feasibility_score if s.dimension == DimensionName.FEASIBILITY else s
-        for s in previous_scores
-    ]
-    req = VerdictRequest(
-        idea_id=idea_id,
-        version=version,
-        run_id=run_id,
-        goal=profile.goal,
-        scores=updated,
-        gate_inputs=GateInputs(
-            n_sources=n_sources,
-            n_platforms=n_platforms,
-            estimated_hours=estimated_hours,
-            available_hours=new_available_hours,
-            risk_blocker=risk_blocker,
-            duplicate_product=duplicate_product,
-        ),
-    )
-    return (clients or ServiceClients()).compute_verdict(req)

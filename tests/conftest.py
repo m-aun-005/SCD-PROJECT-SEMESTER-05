@@ -21,6 +21,7 @@ def _hermetic_settings(
     monkeypatch.setenv("TRACES_DIR", str(tmp_path / "traces"))
     # Never reach the internet; tests that need live scouting enable it with a fake transport
     monkeypatch.setenv("SCOUT_ON_DEMAND_ENABLED", "false")
+    monkeypatch.setenv("QDRANT_ENABLED", "false")
     get_settings.cache_clear()
     reset_cache_client()
     yield
@@ -43,6 +44,7 @@ def gateway_client(
     monkeypatch.setenv("TRACES_DIR", str(tmp_path / "traces"))
     # Never reach the internet; tests that need live scouting enable it with a fake transport
     monkeypatch.setenv("SCOUT_ON_DEMAND_ENABLED", "false")
+    monkeypatch.setenv("QDRANT_ENABLED", "false")
     get_settings.cache_clear()
     reset_cache_client()
     reset_db_engine(db_url)

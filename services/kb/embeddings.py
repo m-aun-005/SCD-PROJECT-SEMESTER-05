@@ -45,43 +45,105 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b, strict=True))
 
 
-class QdrantSyncClient:
-    """Optional Qdrant REST wrapper; silently degrades when Qdrant is not running locally."""
+def chunk_vector_text(card_name: str, chunk_text: str) -> str:
+    """The text a chunk is embedded from. Ingestion and search must use the same one."""
+    return f"{card_name} {chunk_text}"
 
-    def __init__(self, base_url: str, collection: str = "evidence_chunks") -> None:
+
+def point_id(evidence_id: str) -> int:
+    return int.from_bytes(
+        hashlib.blake2b(evidence_id.encode("utf-8"), digest_size=8).digest(), "little"
+    )
+
+
+def build_point(
+    *, evidence_id: str, card_id: str, card_name: str, text: str, source: str
+) -> dict[str, Any]:
+    return {
+        "id": point_id(evidence_id),
+        "vector": compute_embedding(chunk_vector_text(card_name, text)),
+        "payload": {"evidence_id": evidence_id, "card_id": card_id, "source": source},
+    }
+
+
+_UPSERT_BATCH = 256
+
+
+class QdrantSyncClient:
+    """Optional Qdrant REST wrapper; silently degrades when Qdrant is not running."""
+
+    def __init__(
+        self,
+        base_url: str,
+        collection: str = "evidence_chunks",
+        http_client: httpx.Client | None = None,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.collection = collection
+        self._client = http_client
+
+    def _request(
+        self, method: str, path: str, *, timeout: float, json: dict[str, Any] | None = None
+    ) -> httpx.Response | None:
+        try:
+            if self._client is not None:
+                return self._client.request(method, f"{self.base_url}{path}", json=json)
+            with httpx.Client(timeout=timeout) as client:
+                return client.request(method, f"{self.base_url}{path}", json=json)
+        except httpx.HTTPError:
+            return None
 
     def is_healthy(self) -> bool:
-        try:
-            with httpx.Client(timeout=1.0) as client:
-                resp = client.get(f"{self.base_url}/readyz")
-                return resp.status_code == 200
-        except Exception:
-            return False
+        resp = self._request("GET", "/readyz", timeout=1.0)
+        return resp is not None and resp.status_code == 200
 
     def ensure_collection(self) -> bool:
-        try:
-            with httpx.Client(timeout=2.0) as client:
-                resp = client.put(
-                    f"{self.base_url}/collections/{self.collection}",
-                    json={"vectors": {"size": EMBED_DIM, "distance": "Cosine"}},
-                )
-                return resp.status_code in {200, 201, 409}
-        except Exception:
-            return False
+        resp = self._request(
+            "PUT",
+            f"/collections/{self.collection}",
+            timeout=5.0,
+            json={"vectors": {"size": EMBED_DIM, "distance": "Cosine"}},
+        )
+        return resp is not None and resp.status_code in {200, 201, 409}
 
     def upsert_points(self, points: list[dict[str, Any]]) -> bool:
         if not points:
             return True
         if not self.ensure_collection():
             return False
-        try:
-            with httpx.Client(timeout=5.0) as client:
-                resp = client.put(
-                    f"{self.base_url}/collections/{self.collection}/points",
-                    json={"points": points},
-                )
-                return resp.status_code in {200, 201}
-        except Exception:
-            return False
+        for start in range(0, len(points), _UPSERT_BATCH):
+            resp = self._request(
+                "PUT",
+                f"/collections/{self.collection}/points?wait=true",
+                timeout=30.0,
+                json={"points": points[start : start + _UPSERT_BATCH]},
+            )
+            if resp is None or resp.status_code not in {200, 201}:
+                return False
+        return True
+
+    def count(self) -> int | None:
+        resp = self._request(
+            "POST", f"/collections/{self.collection}/points/count", timeout=2.0,
+            json={"exact": True},
+        )
+        if resp is None or resp.status_code != 200:
+            return None
+        return int(resp.json().get("result", {}).get("count", 0))
+
+    def search(
+        self, vector: list[float], *, limit: int, evidence_ids: list[str] | None = None
+    ) -> dict[str, float] | None:
+        """Nearest chunks as {evidence_id: cosine score}, or None when Qdrant can't answer."""
+        body: dict[str, Any] = {"vector": vector, "limit": limit, "with_payload": ["evidence_id"]}
+        if evidence_ids is not None:
+            body["filter"] = {"must": [{"key": "evidence_id", "match": {"any": evidence_ids}}]}
+        resp = self._request(
+            "POST", f"/collections/{self.collection}/points/search", timeout=3.0, json=body
+        )
+        if resp is None or resp.status_code != 200:
+            return None
+        return {
+            str(item["payload"]["evidence_id"]): float(item["score"])
+            for item in resp.json().get("result", [])
+        }

@@ -11,15 +11,20 @@ type Check = {
   rejected_evidence_ids: string[]
 }
 
+/** Remount the card when its content changes: a re-score keeps the projection's run and version. */
+export const verdictKey = (verdict: Verdict) =>
+  `${verdict.run_id}-${verdict.version}-${verdict.score}-${verdict.summary_reason}`
+
 export function VerdictBadge({ value }: { value: string }) {
   return <span className="verdict-badge" data-verdict={value}>{display(value)}</span>
 }
 
-export function VerdictCard({ verdict: initial, request, editable = false, onVersion }: {
+export function VerdictCard({ verdict: initial, request, editable = false, onVersion, onChallenge }: {
   verdict: Verdict
   request: Request
   editable?: boolean
   onVersion?: () => void
+  onChallenge?: () => void
 }) {
   const [verdict, setVerdict] = useState(initial)
   const [checks, setChecks] = useState<Check[]>([])
@@ -77,6 +82,7 @@ export function VerdictCard({ verdict: initial, request, editable = false, onVer
       setVerdict(result.verdict)
       setNotice(result.new_version_created ? `Challenge saved as version ${result.verdict.version}.` : 'Challenge completed.')
       if (result.new_version_created) onVersion?.()
+      onChallenge?.()
     } catch (failure) {
       setError((failure as Error).message)
     } finally {

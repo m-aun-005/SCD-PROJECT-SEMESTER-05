@@ -94,6 +94,19 @@ export type Version = {
   created_at: string
 }
 export type Comparison = { left: Version; right: Version; dimension_diffs: Record<string, number> }
+export type Turn = {
+  id: number
+  role: 'user' | 'agent'
+  kind: string
+  text: string
+}
+export type Conversation = {
+  idea_id: string
+  title: string
+  run_id: string | null
+  turns: Turn[]
+  verdict: Verdict | null
+}
 export type Request = <T>(path: string, options?: RequestInit) => Promise<T>
 
 export function json(body: unknown): RequestInit {

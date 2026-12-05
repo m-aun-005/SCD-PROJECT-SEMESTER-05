@@ -12,7 +12,7 @@ An interactive multi-agent system that helps students choose a project: **Discov
 | M4 scouts, M5 tool layer | `services/scouts/`, `services/tools/` | `python -m services.scouts.cli --source hn --ingest` |
 | M6 knowledge base, M6i ingestion | `services/kb/`, `jobs/ingestion/` | 2,057-card snapshot in `jobs/ingestion/snapshot/` |
 | M7 niche and trend analyst | `services/analyst/` | `GET /niches`, `GET /gaps` |
-| M8 idea agents, M9 scorers, M12 critic | `services/ideation/`, `services/validators/`, `services/critic/` | used by M3 |
+| M8 idea agents, M9 scorers, M12 critic | `services/ideation/`, `services/validators/`, `services/critic/` | used by M3; own pods on Kubernetes (ADR-0007) |
 | M10 scoring model, M10t fine-tuning | `services/scorer/`, `services/model_server/`, `jobs/finetune/` | model: GitHub release `scorer-lora-v2` |
 | M11 verdict engine | `services/verdict/`, rules in `config/verdict.yaml` (ConfigMap) | `uvicorn services.verdict.app:app --port 8001` |
 | M13 AgenticOps | `services/agentops/` | `uvicorn services.agentops.app:app --port 8009`, then `/dashboard/page` |
@@ -22,6 +22,15 @@ An interactive multi-agent system that helps students choose a project: **Discov
 [Screenshot index](docs/evidence/screenshots/README.md) ·
 [Project status](docs/project-status.md) ·
 [Design decisions](docs/decisions/)
+
+The web UI has a **Chat** screen: describe an idea, watch the agents work, answer their question or
+approval request in the thread, and read the verdict card. Chats are saved per idea.
+
+**Caching and the vector store.** Verdicts and retrieval results are cached in Redis; without a
+running Redis nothing is cached and everything else still works. Qdrant is used when
+`QDRANT_ENABLED=true` (on in Kubernetes); otherwise vector scores are computed in the process.
+Locally, `docker compose --profile vector up -d qdrant` starts it and
+`python -m jobs.ingestion.snapshot_kb sync` fills it.
 
 ## Start the whole system locally (no Docker)
 

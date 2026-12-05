@@ -303,6 +303,7 @@ def run_parallel_scorers(
     llm_client: LLMClient | None = None,
     use_m10: bool | None = None,
     extra_features: dict[str, Any] | None = None,
+    dimensions: set[DimensionName] | None = None,
 ) -> ValidationScoringOutput:
     """Execute the 4 M9 validation scorers in parallel covering all 6 dimensions."""
     llm = llm_client or LLMClient()
@@ -324,6 +325,9 @@ def run_parallel_scorers(
         ),
         ("risk_scorer", (DimensionName.RISK,)),
     ]
+
+    if dimensions is not None:  # re-score: only the scorers that own a changed dimension
+        groups = [g for g in groups if dimensions & set(g[1])]
 
     all_scores: list[DimensionScoreSchema] = []
     all_telemetry: list[ScorerCallTelemetry] = []

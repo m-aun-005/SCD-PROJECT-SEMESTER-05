@@ -116,7 +116,7 @@ function VersionHistory({ ideaId, request }: { ideaId: string; request: Request 
   const version = versions?.find((item) => item.id === selected) ?? latest
   return <>
     <div className="page-heading"><a className="back-link" href="#history">← All ideas</a><h1>Version history</h1>
-      <p>Review the saved decision and how it changed across versions.</p></div>
+      <p>Review the saved decision and how it changed across versions. <a href={`#chat/${ideaId}`}>Open chat ↗</a></p></div>
     {error && <p className="error" role="alert">{error} <button className="text-button" onClick={() => {
       setError('')
       setRefresh((previous) => previous + 1)

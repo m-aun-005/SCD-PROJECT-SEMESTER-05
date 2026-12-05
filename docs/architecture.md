@@ -23,7 +23,8 @@ M1 API Gateway + Web UI  (Port 8000 / Ingress, HPA autoscaled)
        M4 Scout Agents (HN, GitHub, Reddit, Product Hunt; CronJob + on-demand)
           │
           ▼  (ONLY M5 has internet egress via K8s NetworkPolicy)
-       M5 Tool Layer (allow-list, rate limits, robots.txt, cache, prompt-injection sanitizer)
+       M5 Tool Layer (allow-list, rate limits, robots.txt, cache, prompt-injection sanitizer,
+                      and the only route to the hosted LLM for M3, M8, M9; ADR-0007)
 
 Telemetry (JSONL + HTTP) from all modules ──► M13 AgenticOps (traces, budgets, registry, evals, drift, /metrics)
 ```

@@ -10,6 +10,7 @@ from services.common.models import User
 from services.common.models.knowledge import Card, EvidenceChunk
 from services.common.schemas.idea_run import (
     CompareResponse,
+    ConversationResponse,
     IdeaSummary,
     IdeaVersionResponse,
 )
@@ -61,6 +62,15 @@ def get_idea_versions(
     db: Annotated[Session, Depends(get_db)],
 ) -> list[IdeaVersionResponse]:
     return IdeaService(db).get_versions(current_user.id, idea_id)
+
+
+@router.get("/ideas/{idea_id}/conversation", response_model=ConversationResponse)
+def get_conversation(
+    idea_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ConversationResponse:
+    return IdeaService(db).get_conversation(current_user.id, idea_id)
 
 
 @router.get("/compare", response_model=CompareResponse)

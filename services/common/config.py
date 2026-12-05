@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://redis:6379/0"
     cache_ttl_seconds: int = 1800
     qdrant_url: str = "http://qdrant:6333"
+    # M6 vector store: off by default (local dev needs no Qdrant); on in Kubernetes / Compose
+    qdrant_enabled: bool = False
 
     # Authentication
     jwt_secret_key: str = "dev-only-insecure-secret-change-before-production-32chars"
@@ -38,12 +40,16 @@ class Settings(BaseSettings):
     critic_service_url: str = "http://critic:8006"
     agentops_service_url: str = "http://agentops:8007"
     analyst_service_url: str = "http://analyst:8008"
+    ideation_service_url: str = "http://ideation:8011"
+    validators_service_url: str = "http://validators:8012"
 
     # Hosted LLM provider abstraction
     llm_provider: str = "openai"
     llm_model: str = "gpt-4o-mini"
     llm_api_key: str = ""
     llm_base_url: str = ""
+    # Used only by M5: where POST /llm/chat/completions is forwarded (the hosted model API)
+    llm_upstream_base_url: str = ""
     llm_timeout_seconds: int = 30
     llm_max_retries: int = 2
     # Seconds one LLM call may wait out HTTP 429s (Groq free tier: 8,000 tokens/min shared by
@@ -58,6 +64,8 @@ class Settings(BaseSettings):
     # "http" (each module is its own container, calls go over the cluster network).
     service_mode: str = "inprocess"
     service_timeout_seconds: float = 30.0
+    # Agent containers (M8, M9) make slow model calls, so they get a longer timeout
+    agent_service_timeout_seconds: float = 300.0
 
     # M10 scoring model: when enabled, M9 scorers call M10 POST /score per dimension
     use_scoring_model: bool = False

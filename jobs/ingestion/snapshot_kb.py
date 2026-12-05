@@ -20,7 +20,10 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from services.common.config import get_settings
 from services.common.database import Base, get_session_factory
+from services.common.models import Card, EvidenceChunk
+from services.kb.embeddings import QdrantSyncClient, build_point
 from sqlalchemy import Table, select
 from sqlalchemy.orm import Session
 
@@ -95,19 +98,49 @@ def load_snapshot(db: Session, path: Path, batch_size: int = 500) -> dict[str, i
     return added
 
 
+def sync_vector_store(db: Session) -> int | None:
+    """Copy every chunk vector into Qdrant (idempotent). None when Qdrant refused or is down."""
+    rows = db.execute(
+        select(EvidenceChunk.id, EvidenceChunk.text, Card.id, Card.name, Card.source).join(
+            Card, Card.id == EvidenceChunk.card_id
+        )
+    ).all()
+    points = [
+        build_point(
+            evidence_id=ev_id, card_id=card_id, card_name=name, text=text, source=source
+        )
+        for ev_id, text, card_id, name, source in rows
+    ]
+    ok = QdrantSyncClient(get_settings().qdrant_url).upsert_points(points)
+    return len(points) if ok else None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export or load the knowledge-base snapshot.")
-    parser.add_argument("action", choices=["export", "load"])
+    parser.add_argument("action", choices=["export", "load", "sync"])
     parser.add_argument("--file", "--out", dest="file", default=DEFAULT_FILE)
     args = parser.parse_args(argv)
 
     with get_session_factory()() as db:
-        if args.action == "export":
+        if args.action == "sync":
+            synced = sync_vector_store(db)
+            if synced is None:
+                print("Qdrant sync failed (is it running at QDRANT_URL?)")
+                return 1
+            print(f"Synced {synced} chunk vectors to Qdrant")
+        elif args.action == "export":
             counts = export_snapshot(db, Path(args.file))
             print(f"Exported {counts} to {args.file}")
         else:
             added = load_snapshot(db, Path(args.file))
             print(f"Loaded {added} from {args.file} (rows already present were skipped)")
+            if get_settings().qdrant_enabled:
+                synced = sync_vector_store(db)
+                print(
+                    f"Synced {synced} chunk vectors to Qdrant"
+                    if synced is not None
+                    else "WARNING: Qdrant sync failed; search will compute vectors locally"
+                )
     return 0
 
 

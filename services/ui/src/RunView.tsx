@@ -1,38 +1,10 @@
 import { EvidenceLinks } from './EvidenceLinks'
-import { useEffect, useState, type FormEvent } from 'react'
-import { apiResponse, ApiError } from './api'
-import { display, json, percent, type Request, type Run, type Step } from './domain'
-import { VerdictCard, VerdictBadge } from './VerdictCard'
+import type { FormEvent } from 'react'
+import { display, percent, type Request } from './domain'
+import { active, useRunMonitor } from './useRunMonitor'
+import { VerdictCard, VerdictBadge, verdictKey } from './VerdictCard'
 
-const active = (status: string) => status === 'queued' || status === 'running'
 const money = (amount: number) => `$${amount.toFixed(4)}`
-
-async function readSteps(runId: string, token: string, signal: AbortSignal, onStep: (step: Step) => void) {
-  const response = await apiResponse(`/runs/${runId}/events?timeout_s=30`, { signal }, token)
-  const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader()
-  if (!reader) return
-  let rest = ''
-  try {
-    while (true) {
-      const chunk = await reader.read()
-      if (chunk.done) break
-      rest += chunk.value
-      let boundary = rest.indexOf('\n\n')
-      while (boundary >= 0) {
-        const frame = rest.slice(0, boundary)
-        rest = rest.slice(boundary + 2)
-        if (frame.startsWith('event: step\n')) {
-          const data = frame.split('\n').find((line) => line.startsWith('data: '))
-          if (data) onStep(JSON.parse(data.slice(6)) as Step)
-        }
-        boundary = rest.indexOf('\n\n')
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => undefined)
-    reader.releaseLock()
-  }
-}
 
 export function RunView({ runId, token, request, onUnauthorized }: {
   runId: string
@@ -40,71 +12,15 @@ export function RunView({ runId, token, request, onUnauthorized }: {
   request: Request
   onUnauthorized: () => void
 }) {
-  const [run, setRun] = useState<Run>()
-  const [steps, setSteps] = useState<Step[]>([])
-  const [revision, setRevision] = useState(0)
-  const [error, setError] = useState('')
-  const [streamError, setStreamError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const path = `/runs/${runId}`
+  const { run, steps, error, streamError, busy, refresh, reply } = useRunMonitor(runId, token, request, onUnauthorized)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    let timer: ReturnType<typeof setTimeout>
-    async function monitor() {
-      try {
-        const current = await request<Run>(path, { signal })
-        if (signal.aborted) return
-        setRun(current)
-        try {
-          await readSteps(runId, token, signal, (step) => {
-            if (!signal.aborted) setSteps((list) => list.some((item) => item.step_id === step.step_id) ? list : [...list, step])
-          })
-          if (!signal.aborted) setStreamError('')
-        } catch (failure) {
-          if (signal.aborted) return
-          if (failure instanceof ApiError && failure.status === 401) {
-            onUnauthorized()
-            return
-          }
-          setStreamError('Live activity is temporarily unavailable. Run status will still refresh.')
-        }
-        if (signal.aborted) return
-        // A stream opened while active may close after a pause or completion.
-        const latest = active(current.status) ? await request<Run>(path, { signal }) : current
-        if (signal.aborted) return
-        setRun(latest)
-        if (active(latest.status)) timer = setTimeout(monitor, 2500)
-      } catch (failure) {
-        if (!signal.aborted) setError((failure as Error).message)
-      }
-    }
-    void monitor()
-    return () => {
-      controller.abort()
-      clearTimeout(timer)
-    }
-  }, [path, request, revision, runId, token, onUnauthorized])
-
-  async function respond(event: FormEvent<HTMLFormElement>) {
+  function respond(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    const answering = run?.status === 'awaiting_answer'
-    setBusy(true)
-    setError('')
-    try {
-      const next = await request<Run>(`${path}/${answering ? 'answer' : 'approve'}`, json(answering
-        ? { answer: String(form.get('answer')).trim() }
-        : { decision: button?.value, action: run?.pending_approval_action ?? 'deep_search' }))
-      setRun(next)
-      setRevision((previous) => previous + 1)
-    } catch (failure) {
-      setError((failure as Error).message)
-    } finally {
-      setBusy(false)
-    }
+    void reply(run?.status === 'awaiting_answer'
+      ? { answer: String(form.get('answer')).trim() }
+      : { decision: button?.value ?? 'decline' })
   }
 
   const running = run && active(run.status)
@@ -115,10 +31,7 @@ export function RunView({ runId, token, request, onUnauthorized }: {
   return <>
     <div className="page-heading"><h1>{run?.workflow_type === 'discover' ? 'Discovery run' : 'Validation run'}</h1>
       <p>Follow agent activity, review spending, and inspect the outcome.</p></div>
-    {error && <div className="error" role="alert">{error} <button className="text-button" onClick={() => {
-      setError('')
-      setRevision((previous) => previous + 1)
-    }}>Refresh run</button></div>}
+    {error && <div className="error" role="alert">{error} <button className="text-button" onClick={refresh}>Refresh run</button></div>}
     {!run && !error && <p role="status">Loading run…</p>}
     {run && <>
       <div className="run-metrics">
@@ -148,7 +61,7 @@ export function RunView({ runId, token, request, onUnauthorized }: {
             </fieldset>
           </form>
         </section>}
-      {run.verdict && <VerdictCard key={run.verdict.run_id} verdict={run.verdict} request={request} editable />}
+      {run.verdict && <VerdictCard key={verdictKey(run.verdict)} verdict={run.verdict} request={request} editable />}
       {run.workflow_type === 'discover' && run.status === 'completed' && <section className="results">
         <h2>Ranked ideas</h2>
         {run.results.length === 0 && <p className="panel">No ideas met the evidence requirements for this search.</p>}

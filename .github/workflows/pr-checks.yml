@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [gateway, verdict, tools, kb, analyst, scorer, critic, agentops, orchestrator, scouts, model_server, ui]
+        service: [gateway, verdict, tools, kb, analyst, scorer, critic, agentops, orchestrator, ideation, validators, scouts, model_server, ui]
     steps:
       - uses: actions/checkout@v7
       - name: Build image

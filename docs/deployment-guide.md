@@ -12,7 +12,7 @@ Backend questions: Muhammad Aoun (`m-aun-005`). The frontend guide is `docs/fron
 
 | Piece | Where |
 |---|---|
-| 11 module images (gateway, verdict, tools, kb, analyst, scorer, critic, agentops, orchestrator, scouts, model_server) | `services/*/Dockerfile` |
+| 14 images (gateway, verdict, tools, kb, analyst, scorer, critic, agentops, orchestrator, ideation, validators, scouts, ui, model_server) | `services/*/Dockerfile` |
 | Kubernetes manifests, namespace `idea-validator` | `k8s/00`–`k8s/10` |
 | One-command build + deploy for minikube | `scripts/deploy_minikube.sh` |
 | Smoke test / NetworkPolicy test / evidence recorder | `scripts/smoke_test.sh`, `scripts/test_networkpolicy.sh`, `scripts/evidence.sh` |
@@ -20,7 +20,11 @@ Backend questions: Muhammad Aoun (`m-aun-005`). The frontend guide is `docs/fron
 | GitHub Actions (pull-request checks) | `.github/workflows/pr-checks.yml` |
 
 On the cluster the gateway hands runs to the orchestrator, which calls the other modules over the
-network (`SERVICE_MODE=http`). Only the `tools` pods may reach the internet (NetworkPolicy).
+network (`SERVICE_MODE=http`). Only the `tools` pods may reach the internet (NetworkPolicy), apart
+from the one-off model download Job. Hosted model calls therefore go through `tools`
+(`LLM_BASE_URL=http://tools:8003/llm`, forwarded to `LLM_UPSTREAM_BASE_URL` in the ConfigMap). To use
+another provider, change `LLM_UPSTREAM_BASE_URL`; do not put `LLM_BASE_URL` in the Secret. The
+`qdrant` StatefulSet holds the card vectors and is filled by the `kb-seed` Job.
 The knowledge base (2,057 cards) is loaded from `jobs/ingestion/snapshot/kb_snapshot.jsonl.gz`
 by a Job, so the cluster does not depend on any website being up.
 
@@ -166,7 +170,7 @@ key names.
 ./scripts/deploy_minikube.sh
 ```
 
-What it does, in order: builds the 11 images **inside minikube** tagged with the current commit
+What it does, in order: builds the images **inside minikube** tagged with the current commit
 (`local/<service>:<sha>`), applies config and data stores, waits for Postgres, runs the
 **db-migrate** and **kb-seed** Jobs, then deploys all services, CronJobs, NetworkPolicies and
 Ingress, and waits until every Deployment is ready. The first run takes 20–40 minutes
