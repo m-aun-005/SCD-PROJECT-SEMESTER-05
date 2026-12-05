@@ -10,30 +10,45 @@ the answers / approvals stored in ``run.payload`` and re-runs only what changed 
 is checkpointed in the payload and reused).
 """
 
+import hashlib
 import logging
+import os
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from services.common.cache import build_verdict_cache_key, get_cache_client
+from services.common.cache import (
+    build_agent_verdict_key,
+    build_verdict_cache_key,
+    get_cache_client,
+)
 from services.common.clients import ServiceClients, kbhit_from_dict, kbhit_to_dict
 from services.common.config import get_settings
 from services.common.database import get_session_factory
-from services.common.llm.client import LLMClient
+from services.common.llm.client import LLMClient, prompt_bundle_label
 from services.common.models import Profile, Run
 from services.common.schemas.idea_run import PAUSED_STATUSES, TERMINAL_STATUSES
 from services.common.schemas.profile import ComputeType, GoalType, StudentProfileOut
-from services.common.schemas.verdict import GateInputs, VerdictResponse
+from services.common.schemas.verdict import (
+    DimensionName,
+    DimensionScoreSchema,
+    GateInputs,
+    VerdictResponse,
+)
 from services.gateway.repositories.idea_repo import IdeaRepository
 from services.gateway.repositories.run_repo import RunRepository
+from services.kb.retrieval import kb_stamp
 from services.orchestrator.workflow import (
     OrchestratorResult,
+    record_cache_hit,
     run_discover_workflow,
     run_validate_workflow,
 )
+from services.verdict.config_loader import load_verdict_config
 
 logger = logging.getLogger(__name__)
 
@@ -172,6 +187,71 @@ class RunExecutor:
         )
         get_cache_client().set_json(key, verdict.model_dump(mode="json"))
 
+    def _agent_cache_key(
+        self, run: Run, profile: Profile, title: str, text: str, payload: dict[str, Any]
+    ) -> str | None:
+        """Key for a whole agent run; None when this run must not be served from the cache."""
+        hours = payload.get("estimated_hours")
+        if hours is None or payload.get("rescore") or payload.get("declined_actions"):
+            return None
+        settings = get_settings()
+        cfg = load_verdict_config(settings.verdict_config_path)
+        rules = Path(settings.verdict_config_path)
+        return build_agent_verdict_key(
+            user_id=run.user_id,
+            profile_version=profile.version,
+            rubric_version=cfg.rubric_bundle_version,
+            engine=cfg.engine_version,
+            rules=hashlib.sha256(rules.read_bytes()).hexdigest() if rules.exists() else "",
+            prompts=prompt_bundle_label(),
+            model=[settings.llm_model, settings.use_scoring_model, os.getenv("M10_MODEL_NAME")],
+            kb=kb_stamp(self.db),
+            database=settings.database_url,
+            title=title.strip().lower(),
+            text=text.strip().lower(),
+            target_user=str(payload.get("target_user") or "").strip().lower(),
+            hours=float(hours),
+        )
+
+    def _serve_cached_verdict(
+        self, run: Run, idea_id: str, version: Any, key: str
+    ) -> bool:
+        """Finish the run from the cache (no model calls). False on a miss."""
+        payload, hit = get_cache_client().get_json(key)
+        if not hit or payload is None:
+            return False
+        verdict = VerdictResponse(**payload["verdict"])
+        verdict.idea_id = idea_id
+        verdict.version = version.version
+        verdict.run_id = run.id
+        verdict.cache_hit = True
+        record_cache_hit(
+            run_id=run.id,
+            clients=self.clients,
+            on_event=self._sink(run),
+            message=(
+                f"Cache hit: identical idea, profile, rubrics and knowledge base. "
+                f"Verdict {verdict.verdict.value}, no model calls."
+            ),
+        )
+        self.ideas.merge_structured_data(
+            version,
+            {
+                "scores": [s.model_dump(mode="json") for s in verdict.scores],
+                "gate_inputs": payload["gate_inputs"],
+            },
+        )
+        self.ideas.save_verdict(version_id=version.id, run_id=run.id, result=verdict)
+        self.runs.update_run_state(run, status="completed", current_step="card")
+        return True
+
+    @staticmethod
+    def _cacheable(verdict: VerdictResponse) -> bool:
+        """Don't remember abstentions: a failed model call must be retried next time."""
+        return verdict.verdict.value != "INSUFFICIENT_EVIDENCE" and not any(
+            s.reason.startswith("Abstained: scorer call failed") for s in verdict.scores
+        )
+
     @staticmethod
     def _gate_inputs_data(gi: GateInputs) -> dict[str, Any]:
         return {
@@ -199,6 +279,16 @@ class RunExecutor:
             self._fail(run, "Idea version not found.")
             return
 
+        key = self._agent_cache_key(run, profile, idea.title, version.text, payload)
+        if key is not None and self._serve_cached_verdict(run, idea.id, version, key):
+            return
+
+        previous_scores: list[DimensionScoreSchema] | None = None
+        rerun: set[DimensionName] | None = None
+        if payload.get("rescore_dimension") and payload.get("previous_scores"):
+            previous_scores = [DimensionScoreSchema(**s) for s in payload["previous_scores"]]
+            rerun = {DimensionName(payload["rescore_dimension"])}
+
         cached = payload.get("checkpoint_hits")
         cached_hits = [kbhit_from_dict(h) for h in cached] if isinstance(cached, list) else None
         est_hours = payload.get("estimated_hours")
@@ -221,6 +311,9 @@ class RunExecutor:
             clients=self.clients,
             spent_usd=run.cost_usd,
             declined_actions=set(payload.get("declined_actions") or []),
+            previous_scores=previous_scores,
+            rerun_dimensions=rerun,
+            previous_gate_inputs=payload.get("previous_gate_inputs"),
         )
         if result.evidence_hits:
             self.runs.update_payload(
@@ -238,6 +331,18 @@ class RunExecutor:
         self.ideas.merge_structured_data(version, updates)
         self.ideas.save_verdict(version_id=version.id, run_id=run.id, result=verdict)
         self._cache_verdict(idea.id, version.version, profile, verdict)
+        # Key again: on-demand scouting may have added cards during this run
+        key = self._agent_cache_key(
+            run, profile, idea.title, version.text, dict(run.payload or {})
+        )
+        if key is not None and result.gate_inputs is not None and self._cacheable(verdict):
+            get_cache_client().set_json(
+                key,
+                {
+                    "verdict": verdict.model_dump(mode="json"),
+                    "gate_inputs": self._gate_inputs_data(result.gate_inputs),
+                },
+            )
         self.runs.append_event(
             run, agent="orchestrator", step="card",
             message=f"Verdict card ready for '{idea.title}' v{version.version}.",
@@ -252,6 +357,7 @@ class RunExecutor:
             run_id=run.id,
             profile=_profile_out(profile),
             niche_wish=payload.get("niche"),
+            constraints=payload.get("constraints"),
             max_ideas=int(payload.get("max_ideas") or 5),
             budget_usd=run.budget_usd,
             llm_client=_make_llm(),

@@ -25,6 +25,29 @@ def build_verdict_cache_key(
     return f"verdict:{idea_id}:v{version}:p{profile_version}:{rubric_version}:{digest}"
 
 
+def _digest(parts: dict[str, Any]) -> str:
+    raw = json.dumps(parts, sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
+def build_retrieval_cache_key(**parts: Any) -> str:
+    """M6 search results. The KB stamp is part of the key, so ingestion invalidates it."""
+    return f"retrieval:{_digest(parts)}"
+
+
+def build_agent_verdict_key(
+    *, user_id: str, profile_version: int, rubric_version: str, **parts: Any
+) -> str:
+    """A whole agent run: same student, profile, rubrics, rules, prompts, KB and idea text."""
+    digest = _digest(
+        {"user": user_id, "profile": profile_version, "rubrics": rubric_version, **parts}
+    )
+    return f"agent-verdict:p{profile_version}:{rubric_version}:{digest}"
+
+
+_STATS_KEYS = ("cachestats:hits", "cachestats:misses")
+
+
 class CacheClient:
     """Thin Redis wrapper with safe fallback when Redis is unreachable in lightweight dev."""
 
@@ -74,16 +97,37 @@ class CacheClient:
             return None, False
         try:
             val = client.get(key)
-            if val is None:
-                self.misses += 1
-                return None, False
-            self.hits += 1
-            return json.loads(str(val)), True
+            payload = None if val is None else json.loads(str(val))
         except Exception as exc:
             logger.debug("Redis get skipped for %s: %s", key, exc)
             self._mark_down()
             self.misses += 1
             return None, False
+        self._count(client, hit=payload is not None)
+        return payload, payload is not None
+
+    def _count(self, client: redis.Redis, *, hit: bool) -> None:
+        """Count in this process and in Redis: each service looks up in its own process."""
+        if hit:
+            self.hits += 1
+        else:
+            self.misses += 1
+        try:
+            client.incr(_STATS_KEYS[0 if hit else 1])
+        except Exception as exc:
+            logger.debug("Redis cache counter skipped: %s", exc)
+
+    def stats(self) -> tuple[int, int]:
+        """(hits, misses) across all services; this process only when Redis is unreachable."""
+        client = self._get_client()
+        if client is not None:
+            try:
+                hits, misses = (int(client.get(k) or 0) for k in _STATS_KEYS)  # type: ignore[arg-type]
+                return hits, misses
+            except Exception as exc:
+                logger.debug("Redis cache counters unavailable: %s", exc)
+                self._mark_down()
+        return self.hits, self.misses
 
     def set_json(self, key: str, payload: dict[str, Any], ttl: int | None = None) -> bool:
         client = self._get_client()

@@ -1,3 +1,4 @@
+import logging
 import math
 from collections import Counter
 from dataclasses import dataclass
@@ -6,9 +7,18 @@ from datetime import UTC, date, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from services.common.config import get_settings
 from services.common.models import Card, EvidenceChunk
 from services.common.schemas.knowledge import EvidenceItemSchema
-from services.kb.embeddings import compute_embedding, cosine_similarity, tokenize
+from services.kb.embeddings import (
+    QdrantSyncClient,
+    chunk_vector_text,
+    compute_embedding,
+    cosine_similarity,
+    tokenize,
+)
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -23,6 +33,39 @@ class SearchHit:
     published_at: date | None
     card_summary: str = ""
     card_customer: str = ""
+    vector_backend: str = "local"
+
+
+_QDRANT_LIMIT = 1000
+
+
+def _vector_scores(
+    query_vector: list[float],
+    filtered: list[tuple[EvidenceChunk, Card]],
+    total_chunks: int,
+) -> tuple[list[float], str]:
+    """Cosine scores from Qdrant when it is enabled and complete, otherwise computed here."""
+    settings = get_settings()
+    if settings.qdrant_enabled:
+        limit = min(len(filtered), _QDRANT_LIMIT)
+        found = QdrantSyncClient(settings.qdrant_url).search(
+            query_vector,
+            limit=limit,
+            evidence_ids=(
+                [chunk.id for chunk, _ in filtered] if len(filtered) < total_chunks else None
+            ),
+        )
+        # Fewer hits than asked means the collection is missing chunks: don't trust it
+        known = {chunk.id for chunk, _ in filtered}
+        if found is not None and len(known & found.keys()) >= limit:
+            return [found.get(chunk.id, 0.0) for chunk, _ in filtered], "qdrant"
+        logger.warning("Qdrant unavailable or incomplete; computing vector scores locally")
+    return [
+        cosine_similarity(
+            query_vector, compute_embedding(chunk_vector_text(card.name, chunk.text))
+        )
+        for chunk, card in filtered
+    ], "local"
 
 
 def _bm25_scores(query_tokens: list[str], doc_tokens_list: list[list[str]]) -> list[float]:
@@ -95,13 +138,7 @@ def hybrid_search(
         for chunk, card in filtered
     ]
     bm25_list = _bm25_scores(query_tokens, doc_tokens)
-    vec_list = [
-        cosine_similarity(
-            q_vec,
-            compute_embedding(f"{card.name} {chunk.text}"),
-        )
-        for chunk, card in filtered
-    ]
+    vec_list, backend = _vector_scores(q_vec, filtered, len(chunks))
 
     # Reciprocal Rank Fusion (RRF)
     bm25_order = sorted(range(len(filtered)), key=lambda i: bm25_list[i], reverse=True)
@@ -150,6 +187,7 @@ def hybrid_search(
                 published_at=card.published_at,
                 card_summary=card.summary or "",
                 card_customer=card.customer or "",
+                vector_backend=backend,
             )
         )
 
@@ -164,7 +202,13 @@ def get_kb_coverage(db: Session) -> dict[str, object]:
     by_source = {str(src): int(cnt) for src, cnt in rows}
     newest = db.scalar(select(func.max(Card.published_at)))
     oldest = db.scalar(select(func.min(Card.published_at)))
+    settings = get_settings()
+    vector_points = (
+        QdrantSyncClient(settings.qdrant_url).count() if settings.qdrant_enabled else None
+    )
+
     return {
+        "vector_store_points": vector_points,
         "total_cards": int(total_cards),
         "total_chunks": int(total_chunks),
         "sources": by_source,

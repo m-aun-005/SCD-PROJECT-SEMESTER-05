@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from services.common.models import Approval, Run, TraceIndex, Verdict
+from services.gateway.repositories.conversation_repo import ConversationRepository
 
 
 class RunRepository:
@@ -103,6 +104,7 @@ class RunRepository:
                 run.trace_index.latency_ms = latency_ms
         self.db.add(run)
         self.db.commit()
+        ConversationRepository(self.db).record_run_state(run)
         self.db.refresh(run)
         return run
 
