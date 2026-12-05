@@ -64,3 +64,16 @@ Captured with headless Chrome from the running M13 service (`uvicorn services.ag
 - **AO03_drift-report** — `/drift/page` after the scout ingestion in `../logs/AO03_drift-after-ingestion.txt` (30 new Hacker News cards): freshness, niche coverage and the verdict-distribution shift. The alert is raised because most verdicts so far come from the day's test runs.
 - **FT01_finetune-comparison** — rendering of `../../../eval/finetune/comparison.json`: on the 65 hand-checked test rows the fine-tuned `scorer-lora@v2` has MAE 0.885 against 3.750 for the base and 1.871 for the hosted model, with 100% valid JSON and real evidence ids; the v1 run is shown below it.
 - **RT01_retrieval-result** — rendering of `../logs/RT01_retrieval-result.txt`: recall@5 1.0 and MRR 0.94 on the 20 hand-written queries, plus the CI retrieval gate.
+
+## Backend runs and evaluation (Muhammad Aoun)
+
+Screenshots of the WSL terminal on 2026-12-05 and of the Kaggle notebook on 2026-12-01.
+
+| Capture | Caption |
+|---|---|
+| [VT01](VT01_verdict-tuning.png), [VT01b](VT01b_verdict-tuning.png), [VT01c](VT01c_verdict-tuning.png) | `python -m eval.verdict.tune_and_eval --out-dir eval/verdict`: before, ADR-0005 rules only, and after. Tune 83.3% to 95.8%, holdout 50.0% to 83.3%, no GO on a NO-GO. The committed `tuning_report.md` did not change. |
+| [TS01](TS01_backend-tests.png) | `pytest -q` (78 passed), the retrieval gate and the 6/6 behaviour scenarios. |
+| [LV01](LV01_live-e2e-run.png) | Second live run, `python scripts/e2e_live.py --out-dir docs/evidence/logs/live-run-2`: Validate GO, STABLE at 95.0, what-if version 2 at 98.0, Discover with two ranked ideas, compare and the M13 trace. Logs in [`../logs/live-run-2/`](../logs/live-run-2/). |
+| [FT02a](FT02a_kaggle-training-start.png)–[FT02e](FT02e_kaggle-adapter-saved.png) | Kaggle fine-tuning run of 2026-12-01: start, the test-set evaluation after each of the 3 epochs (loss 1.258, 1.097, 1.074), and the saved adapter. An earlier run than the v2 results in `eval/finetune/`. |
+| [FT03](FT03_training-log-v2.png) | `cat eval/finetune/training_log_v2.md`: the v2 Kaggle run of 2026-12-04 used in the report, test loss 1.438, 1.255, 1.222 after epochs 1 to 3. |
+| [GH05](GH05_release-pr-checks.png) | PR #1, the first release from `dev` to `main`: 13 checks passed, no conflicts. |

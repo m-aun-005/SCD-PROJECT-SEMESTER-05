@@ -1,0 +1,225 @@
+{
+  "run_id": "run_446f83647ebd",
+  "user_id": "u_fa197825d3c7",
+  "idea_id": "idea_c2c997c2f73e",
+  "workflow_type": "validate",
+  "status": "completed",
+  "current_step": "card",
+  "budget_usd": 0.5,
+  "cost_usd": 0.003354,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": {
+    "idea_id": "idea_c2c997c2f73e",
+    "version": 2,
+    "run_id": "run_446f83647ebd",
+    "verdict": "GO",
+    "stability": "STABLE",
+    "score": 92.5,
+    "confidence": 0.8425,
+    "gates": {
+      "evidence": "pass",
+      "feasibility": "pass",
+      "risk": "pass",
+      "duplicate": "pass",
+      "reasons": []
+    },
+    "weights": {
+      "demand_pain": 15.0,
+      "competition": 15.0,
+      "differentiation": 15.0,
+      "feasibility": 25.0,
+      "risk": 10.0,
+      "learning": 20.0
+    },
+    "thresholds": {
+      "T_go": 71.0,
+      "T_no": 51.0,
+      "floor": 1.75
+    },
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 4.0,
+        "confidence": 0.9,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_436fcabd#c2",
+          "card_5c6d47b6#c2",
+          "card_9f06642e#c0"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Four independent mentions from Hacker News and GitHub describe the recurring pain of reviewing AI\u2011generated pull requests, indicating a clear need for a dashboard solution.",
+        "rubric_version": "demand_pain@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "competition",
+        "score": 5.0,
+        "confidence": 0.7,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_142ef6cd#c0",
+          "card_5c6d47b6#c2"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence shows developers resort to manual workarounds and give up line\u2011by\u2011line review, indicating no direct competitors targeting this segment.",
+        "rubric_version": "competition@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 3.5,
+        "confidence": 0.6,
+        "evidence_ids": [
+          "card_5c6d47b6#c2",
+          "card_436fcabd#c2"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence highlights a clear gap: inability to efficiently review large volumes of AI\u2011generated PRs and detect risky changes, which the proposed dashboard addresses with a distinct workflow.",
+        "rubric_version": "differentiation@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 5.0,
+        "confidence": 0.9,
+        "evidence_ids": [
+          "profile#hours"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Estimated 80\u202fh < available 120\u202fh (\u224833% margin) and the student already has Python/FastAPI/React/SQL skills and a laptop, matching the required stack for a web dashboard.",
+        "rubric_version": "feasibility@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "risk",
+        "score": 5.0,
+        "confidence": 0.7,
+        "evidence_ids": [
+          "card_142ef6cd#c1",
+          "card_5c6d47b6#c2",
+          "card_44ad8c93#c5"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence shows the idea is about internal code review of AI\u2011generated PRs, using standard public APIs and no handling of sensitive PII or restricted content. No legal, privacy, safety, or compliance concerns are mentioned, indicating no blocker.",
+        "rubric_version": "risk@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "learning",
+        "score": 5.0,
+        "confidence": 0.85,
+        "evidence_ids": [
+          "profile#goal",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Building an AI\u2011agent PR review dashboard uses the student\u2019s existing stack and produces a concrete end\u2011to\u2011end product that showcases portfolio\u2011relevant dev\u2011tools expertise.",
+        "rubric_version": "learning@v1",
+        "model": "openai/gpt-oss-120b"
+      }
+    ],
+    "weakest_dimension": "differentiation",
+    "what_would_make_go": [],
+    "sensitivity": {
+      "runs": 14,
+      "flipped": 0,
+      "flips": []
+    },
+    "versions": {
+      "engine": "m11@v2",
+      "rubrics": "r1",
+      "profile_weights": "w1",
+      "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+      "model": "openai/gpt-oss-120b"
+    },
+    "summary_reason": "Weighted score 92.5 >= 71 with all gates passing (STABLE).",
+    "cache_hit": false
+  },
+  "results": [],
+  "error": null,
+  "created_at": "2026-12-05T12:50:22.175689",
+  "updated_at": "2026-12-05T12:51:23.700811",
+  "_handled": []
+}

@@ -51,6 +51,8 @@ table.num td:first-child, table.num th:first-child, table.num td.l, table.num th
 #tbl-15 td:not(.l) { white-space: nowrap; }
 td.r, th.r { text-align: right; }
 table.index td:nth-child(2) { white-space: nowrap; }
+#tbl-17 { table-layout: fixed; }
+#tbl-17 th:nth-child(1) { width: 37%; } #tbl-17 th:nth-child(2) { width: 8%; } #tbl-17 th:nth-child(3) { width: 17%; } #tbl-17 th:nth-child(4) { width: 38%; }
 
 .matrices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 4pt 0 10pt; break-inside: avoid; }
 .matrices .caption { grid-column: 1 / -1; font-size: 10pt; margin: 0; text-align: left; }
