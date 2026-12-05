@@ -1,5 +1,5 @@
 {
-  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training). member_1_verdict and member_2_verdict are the two members' independent labels (GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE), given without running the engine; human_verdict is the agreed label. split: 'tune' cases are used to choose thresholds, 'holdout' cases only to check them. Cases without human_verdict are skipped.",
+  "description": "Hand-labelled validation set for tuning M11 thresholds (never used for M10 training). member_1_verdict (Muhammad Aoun, 24P-3099) and member_2_verdict (Taaha Urfan, 24i-3083) are the two members' independent labels (GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE), given without running the engine; human_verdict is the agreed label. split: 'tune' cases are used to choose thresholds, 'holdout' cases only to check them. Cases without human_verdict are skipped.",
   "cases": [
     {
       "idea_id": "lbl_01",
