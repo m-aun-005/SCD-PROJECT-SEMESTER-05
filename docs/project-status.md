@@ -58,7 +58,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01, FT01) |
 | AI-usage log | Present. Four `[TO FILL]` notes and TU's "review pending" rows still need the members' own words |
-| At least 3 design decision records | Done (5 ADRs) |
+| At least 3 design decision records | Done (6 ADRs) |
 | Signed contribution table matching git history | Hours, PR counts and signatures are `[TBD]` |
 
 ## 4. Gaps, by owner
