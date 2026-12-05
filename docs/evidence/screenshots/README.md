@@ -67,11 +67,12 @@ Captured with headless Chrome from the running M13 service (`uvicorn services.ag
 
 ## Backend runs and evaluation (Muhammad Aoun)
 
-VT01 and TS01 are terminal output of commands run in WSL 2 on `main` at 6520a97 on 2026-12-05, rendered to PNG with headless Chrome. LV01 shows the log `scripts/e2e_live.py` wrote during the live run, and FT02 is drawn from the saved trainer state.
+Screenshots of the WSL terminal on 2026-12-05 and of the Kaggle notebook on 2026-12-01.
 
 | Capture | Caption |
 |---|---|
-| [VT01](VT01_verdict-tuning.png) | `python -m eval.verdict.tune_and_eval`: confusion matrices before, with the ADR-0005 rules only, and after. Tune 83.3% to 95.8%, holdout 50.0% to 83.3%, no GO on a NO-GO. The output matched the committed `eval/verdict/tuning_report.md`. |
-| [TS01](TS01_backend-tests.png) | `pytest -q` (78 passed in 11 files), the retrieval gate and the 6/6 behaviour scenarios. |
-| [LV01](LV01_live-e2e-run.png) | `../logs/E2E00_summary.md`: Validate GO, BORDERLINE at 83.0, challenge, what-if version 2, Discover, compare and the M13 trace. |
-| [FT02](FT02_training-curve.png) | Training and test loss of scorer-lora v2 from `../../../eval/finetune/trainer_state_v2.json`: test loss 1.438, 1.255, 1.222 after epochs 1 to 3. |
+| [VT01](VT01_verdict-tuning.png), [VT01b](VT01b_verdict-tuning.png), [VT01c](VT01c_verdict-tuning.png) | `python -m eval.verdict.tune_and_eval --out-dir eval/verdict`: before, ADR-0005 rules only, and after. Tune 83.3% to 95.8%, holdout 50.0% to 83.3%, no GO on a NO-GO. The committed `tuning_report.md` did not change. |
+| [TS01](TS01_backend-tests.png) | `pytest -q` (78 passed), the retrieval gate and the 6/6 behaviour scenarios. |
+| [LV01](LV01_live-e2e-run.png) | Second live run, `python scripts/e2e_live.py --out-dir docs/evidence/logs/live-run-2`: Validate GO, STABLE at 95.0, what-if version 2 at 98.0, Discover with two ranked ideas, compare and the M13 trace. Logs in [`../logs/live-run-2/`](../logs/live-run-2/). |
+| [FT02a](FT02a_kaggle-training-start.png)–[FT02e](FT02e_kaggle-adapter-saved.png) | Kaggle fine-tuning run of 2026-12-01: start, the test-set evaluation after each of the 3 epochs (loss 1.258, 1.097, 1.074), and the saved adapter. An earlier run than the v2 results in `eval/finetune/`. |
+| [GH05](GH05_release-pr-checks.png) | PR #1, the first release from `dev` to `main`: 13 checks passed, no conflicts. |

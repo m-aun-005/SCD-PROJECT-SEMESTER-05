@@ -1,0 +1,61 @@
+{
+  "run_id": "run_1216173ba712",
+  "user_id": "u_fa197825d3c7",
+  "idea_id": null,
+  "workflow_type": "discover",
+  "status": "completed",
+  "current_step": "result",
+  "budget_usd": 0.5,
+  "cost_usd": 0.008357,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": null,
+  "results": [
+    {
+      "rank": 1,
+      "idea_id": "idea_7bcb9ad805b4",
+      "title": "DevEdu Dashboard",
+      "description": "An integrated productivity and learning dashboard that aggregates coding statistics (via a self\u2011hosted WakaTime\u2011compatible backend), study session tracking, and task management. Built with FastAPI, React, and a SQL database, it provides educators and students a single view of code time, project progress, and learning milestones, filling the gap of fragmented developer\u2011productivity tools.",
+      "target_user": "Students, teachers, and self\u2011learners who want to monitor both coding activity and educational progress in one place",
+      "niche": "developer-tools",
+      "verdict": "PIVOT",
+      "stability": "BORDERLINE",
+      "score": 85.0,
+      "confidence": 0.79,
+      "reason": "Dimension 'demand_pain' (1.00) is below floor 1.8; pivot recommended.",
+      "gap_evidence_ids": [
+        "card_0ea67097#c0",
+        "card_69abd94f#c0",
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ]
+    },
+    {
+      "rank": 2,
+      "idea_id": "idea_705e9f3f7129",
+      "title": "OpenNotify Hub",
+      "description": "A lightweight, self\u2011hosted omnichannel notification platform that lets developers add web push, in\u2011app, and email alerts with a simple FastAPI backend, React admin UI, and PostgreSQL storage. It offers a clear pricing model (free/self\u2011hosted) and a plug\u2011and\u2011play SDK for Python/JS, directly addressing the complexity and cost complaints of services like OneSignal.",
+      "target_user": "Indie developers, educators, and small SaaS creators who need affordable multi\u2011channel notifications for learning apps or productivity tools",
+      "niche": "developer-tools",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "stability": "STABLE",
+      "score": 65.0,
+      "confidence": 0.6558,
+      "reason": "No evidence-backed score for demand_pain, risk: the scorer abstained, so the system abstains instead of guessing. Add evidence or re-run the validation.",
+      "gap_evidence_ids": [
+        "card_58771dfc#c0",
+        "card_a4336fd5#c0",
+        "card_807802ff#c0",
+        "card_ce8c5b77#c0"
+      ]
+    }
+  ],
+  "error": null,
+  "created_at": "2026-12-05T12:51:25.718046",
+  "updated_at": "2026-12-05T12:54:59.474826",
+  "_handled": []
+}

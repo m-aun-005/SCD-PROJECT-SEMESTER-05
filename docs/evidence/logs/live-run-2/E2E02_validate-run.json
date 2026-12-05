@@ -1,0 +1,230 @@
+{
+  "run_id": "run_e245c78554ed",
+  "user_id": "u_fa197825d3c7",
+  "idea_id": "idea_c2c997c2f73e",
+  "workflow_type": "validate",
+  "status": "completed",
+  "current_step": "card",
+  "budget_usd": 0.5,
+  "cost_usd": 0.003369,
+  "pending_question": null,
+  "pending_question_key": null,
+  "pending_approval_action": null,
+  "pending_approval_cost_usd": null,
+  "verdict": {
+    "idea_id": "idea_c2c997c2f73e",
+    "version": 1,
+    "run_id": "run_e245c78554ed",
+    "verdict": "GO",
+    "stability": "STABLE",
+    "score": 95.0,
+    "confidence": 0.8658,
+    "gates": {
+      "evidence": "pass",
+      "feasibility": "pass",
+      "risk": "pass",
+      "duplicate": "pass",
+      "reasons": []
+    },
+    "weights": {
+      "demand_pain": 15.0,
+      "competition": 15.0,
+      "differentiation": 15.0,
+      "feasibility": 25.0,
+      "risk": 10.0,
+      "learning": 20.0
+    },
+    "thresholds": {
+      "T_go": 71.0,
+      "T_no": 51.0,
+      "floor": 1.75
+    },
+    "scores": [
+      {
+        "dimension": "demand_pain",
+        "score": 4.0,
+        "confidence": 0.85,
+        "evidence_ids": [
+          "card_142ef6cd#c0",
+          "card_5c6d47b6#c2",
+          "card_9f06642e#c0",
+          "card_436fcabd#c2"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Multiple independent Hacker News posts and a GitHub repository discuss the difficulty of reviewing AI\u2011generated pull requests and the need for higher\u2011level tooling, indicating a clear recurring pain point across at least two platforms.",
+        "rubric_version": "demand_pain@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "competition",
+        "score": 5.0,
+        "confidence": 0.8,
+        "evidence_ids": [
+          "card_142ef6cd#c0",
+          "card_142ef6cd#c1"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Evidence shows developers rely on manual workarounds and personal tools for reviewing AI\u2011generated pull requests, with no identified dedicated product serving this niche.",
+        "rubric_version": "competition@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "differentiation",
+        "score": 5.0,
+        "confidence": 0.75,
+        "evidence_ids": [
+          "card_142ef6cd#c0",
+          "card_5c6d47b6#c2",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "The proposed dashboard addresses a clear gap\u2014aggregating and risk\u2011highlighting AI agent PRs\u2014something existing tools or dashboards (e.g., Claude HTML artifacts) do not specifically provide.",
+        "rubric_version": "differentiation@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "feasibility",
+        "score": 5.0,
+        "confidence": 0.9,
+        "evidence_ids": [
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Estimated 80h < 120h available (\u224833% margin) and the idea uses Python/FastAPI/React/SQL which match the student's existing skills; a laptop is sufficient for a web dashboard. Evidence shows similar dashboards exist, confirming technical feasibility.",
+        "rubric_version": "feasibility@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "risk",
+        "score": 4.0,
+        "confidence": 0.7,
+        "evidence_ids": [
+          "card_44ad8c93#c5",
+          "card_5c6d47b6#c2"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "Relies on standard public AI model APIs (OpenAI, Anthropic, etc.) with no identified legal, privacy, or safety issues; moderate third\u2011party dependency but manageable with caching/limits.",
+        "rubric_version": "risk@v1",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "dimension": "learning",
+        "score": 5.0,
+        "confidence": 0.85,
+        "evidence_ids": [
+          "card_9f06642e#c0",
+          "card_8d5ed207#c8"
+        ],
+        "features": {
+          "n_sources": 7,
+          "n_platforms": 2,
+          "n_chunks": 8,
+          "estimated_hours": 80.0,
+          "available_hours": 120.0,
+          "skill_overlap_ratio": 0.0,
+          "compute": "laptop",
+          "goal": "portfolio",
+          "niche": "devtools",
+          "niche_size": 586,
+          "trend_growth": 4.3029,
+          "niche_status": "rising"
+        },
+        "reason": "The project requires building a full\u2011stack web app, integrating AI agents, test execution, and risk analysis \u2013 a complete end\u2011to\u2011end artifact that showcases the student's stack and adds AI\u2011agent handling experience, providing strong portfolio value and skill growth.",
+        "rubric_version": "learning@v1",
+        "model": "openai/gpt-oss-120b"
+      }
+    ],
+    "weakest_dimension": "demand_pain",
+    "what_would_make_go": [],
+    "sensitivity": {
+      "runs": 14,
+      "flipped": 0,
+      "flips": []
+    },
+    "versions": {
+      "engine": "m11@v2",
+      "rubrics": "r1",
+      "profile_weights": "w1",
+      "prompts": "p2(ideator@v1,scorer@v2,skeptic@v1)",
+      "model": "openai/gpt-oss-120b"
+    },
+    "summary_reason": "Weighted score 95.0 >= 71 with all gates passing (STABLE).",
+    "cache_hit": false
+  },
+  "results": [],
+  "error": null,
+  "created_at": "2026-12-05T12:49:30.734150",
+  "updated_at": "2026-12-05T12:50:19.511425",
+  "_handled": [
+    {
+      "question": "Approximately how many hours will the MVP take to build? (Your profile has 120 hours available; this decides the Feasibility gate.)",
+      "key": "estimated_hours",
+      "answer": "80"
+    }
+  ]
+}
