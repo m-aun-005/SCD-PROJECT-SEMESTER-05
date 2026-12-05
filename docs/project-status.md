@@ -11,8 +11,8 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | M1 API gateway (MA) | Done | Auth, profile, runs, SSE, approvals, compare, `/evidence/sources`, rate limits, `/health` `/ready` `/metrics`; tests in `tests/test_gateway_api.py` | – |
 | M1 Web UI (TU) | Done | `services/ui/` (7 component tests), screenshots UI01–UI06 | – |
 | M2 persistence and cache (MA) | Done | 16 tables with Alembic, Redis cache keyed by profile and rubric versions | – |
-| M3 orchestrator (MA) | Done, one gap | Discover and Validate state machines, budgets and approvals, resumable runs, re-score on what-if, traces | Validate step 2 "scout on demand" is not wired: Validate only reads the KB (see §4) |
-| M4 scouts (MA) | Done, one gap | HN, GitHub, YC directory, Reddit, Product Hunt; CronJobs in `k8s/05-scout-cronjobs.yaml`; drift report after ingestion (`AO03_drift-after-ingestion.txt`) | On-demand scouting from Validate (same gap as M3) |
+| M3 orchestrator (MA) | Done | Discover and Validate state machines, budgets and approvals, resumable runs, re-score on what-if, traces; Validate scouts on demand when the KB has too few matching cards (ADR-0006) | – |
+| M4 scouts (MA) | Done | HN, GitHub, YC directory, Reddit, Product Hunt; CronJobs in `k8s/05-scout-cronjobs.yaml`; on demand from Validate after approval (`services/orchestrator/scouting.py`); drift report after ingestion (`AO03_drift-after-ingestion.txt`) | – |
 | M5 tool layer (MA) | Done | `/fetch` with allow-list, robots.txt, rate limits, cache, sanitizer, per-run page budget; NetworkPolicy evidence NP01/NP02 | – |
 | M6 knowledge base (MA) | Done | Hybrid search with rerank, filters, `card_id#cN` citations, retrieval gate (RT01: recall@5 1.0, MRR 0.94 on 20 queries) | The 20 benchmark queries use a 13-chunk corpus, not the full KB; say so in the report |
 | M6i ingestion (MA) | Done | 2,057 cards (GitHub 575, HN 732, YC 750) in `jobs/ingestion/snapshot/` | – |
@@ -34,7 +34,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | 1 Backend foundation | Done |
 | 2 Data, auth and APIs | Done |
 | 3 Verdict engine | Done |
-| 4 Knowledge base and collection | Done (on-demand scouting open) |
+| 4 Knowledge base and collection | Done |
 | 5 RAG and niche analysis | Done |
 | 6 Multi-agent system | Done |
 | 7 Fine-tuning | Done |
@@ -67,8 +67,6 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 - Protect `main` (pull requests only, required checks, one review), then screenshot the settings
   page and a PR into `main` with the checks (GH01, GH02). PR #1 was merged without a review.
 - Guide §4.2 asks for one issue per task linked to its PR. The repository has no issues yet.
-- Decide whether to add on-demand scouting to Validate (M3 step 2, M4 "on demand"), or list it as a
-  known limit in the report.
 - Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
 - Write the report PDF.
 

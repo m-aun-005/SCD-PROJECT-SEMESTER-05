@@ -27,8 +27,8 @@ Mapped directly from `Project.pdf` (Semester Project: Description) and `Project_
 |---|---|---|---|---|
 | M1 | Web UI and API Gateway | Only external entrance; auth, profile, runs, live progress, history | Runtime API URL, login, rate limits, input validation, UI component tests, `/health`, `/ready`, `/metrics` | Done |
 | M2 | Profile, Session and Cache | Postgres persistence + Redis cache | Migrations, layered backend (routes/services/repositories), cache keys include profile & rubric versions, visible cache hits | Done |
-| M3 | Orchestrator | State-machine supervisor for Discover & Validate | Parallel agents, retries/timeouts, budget stops + approvals, incremental re-run, step tracing | Done; on-demand scouting in Validate open |
-| M4 | Scout Agents | Collect data from >= 3 sources | Scheduled (CronJob) & on-demand, per-source rate limits, failures handled, internet only via M5 | Done; on-demand scouting in Validate open |
+| M3 | Orchestrator | State-machine supervisor for Discover & Validate | Parallel agents, retries/timeouts, budget stops + approvals, incremental re-run, step tracing | Done |
+| M4 | Scout Agents | Collect data from >= 3 sources | Scheduled (CronJob) & on-demand, per-source rate limits, failures handled, internet only via M5 | Done |
 | M5 | Tool Layer | Single controlled internet exit | `POST /fetch`, domain allow-list, rate limits, `robots.txt`, cache, prompt-injection sanitizer, K8s NetworkPolicy | Done |
 | M6 | Knowledge Base (RAG) | Searchable idea cards & evidence chunks | `POST /search`, hybrid search + rerank, filters (date/source/niche), `card_id#chunk` citations, freshness/coverage, >=20 eval queries | Done |
 | M6i | Ingestion Jobs | Turn fetched pages into indexed idea cards | Dedupe, chunk, embed, index; repeatable; >= 1,500 cards across >= 3 sources | Done |
