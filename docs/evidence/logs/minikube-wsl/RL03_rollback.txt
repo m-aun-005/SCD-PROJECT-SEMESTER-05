@@ -1,0 +1,8 @@
+$ eval 'kubectl -n idea-validator rollout undo deploy/ui; kubectl -n idea-validator rollout status deploy/ui --timeout=150s; kubectl -n idea-validator get deploy/ui'
+$$ kubectl -n idea-validator rollout undo deploy/ui
+deployment.apps/ui rolled back
+$$ kubectl -n idea-validator rollout status deploy/ui --timeout=150s
+deployment "ui" successfully rolled out
+$$ kubectl -n idea-validator get deploy/ui
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+ui     1/1     1            1           7m38s

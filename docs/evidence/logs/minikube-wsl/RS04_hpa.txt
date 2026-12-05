@@ -1,0 +1,23 @@
+$ eval 'bash .venv/scd-hpa-final.sh'
+$$ bash .venv/scd-hpa-final.sh
++ kubectl -n idea-validator get hpa
+NAME          REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+gateway-hpa   Deployment/gateway   cpu: 2%/75%   2         5         5          13m
++ kubectl -n idea-validator get deploy gateway
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+gateway   5/5     5            5           13m
++ kubectl -n idea-validator get pods -l app=gateway
+NAME                       READY   STATUS    RESTARTS   AGE
+gateway-6997557746-462hq   1/1     Running   0          13m
+gateway-6997557746-lbvs7   1/1     Running   0          13m
+gateway-6997557746-mbzfm   1/1     Running   0          4m59s
+gateway-6997557746-p5whf   1/1     Running   0          4m44s
+gateway-6997557746-xxf7v   1/1     Running   0          4m59s
++ kubectl -n idea-validator get events --field-selector=involvedObject.name=gateway-hpa
+LAST SEEN   TYPE      REASON                         OBJECT                                MESSAGE
+12m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+12m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/gateway-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+12m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/gateway-hpa   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+12m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/gateway-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+5m          Normal    SuccessfulRescale              horizontalpodautoscaler/gateway-hpa   New size: 4; reason: cpu resource utilization (percentage of request) above target
+4m44s       Normal    SuccessfulRescale              horizontalpodautoscaler/gateway-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target

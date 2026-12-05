@@ -24,7 +24,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | M11 verdict engine (MA) | Done | Gates, weights, thresholds, confidence, sensitivity, what-if; tuned rules in `config/verdict.yaml` (ADR-0005; tune 95.8%, holdout 83.3%, no GO on a NO-GO) | – |
 | M12 critic and guardrails (MA) | Done | `/check`, claim vs evidence, injection defence, approval gate; challenge flow E2E04 | – |
 | M13 AgenticOps (MA) | Done | Traces, replay, prompt and rubric registry, eval harness, drift, dashboard and `/metrics`, HTML pages; AO01–AO03 | – |
-| M14 platform (TU) | Done on kind | 12 Dockerfiles, GitHub Actions, Jenkinsfile, `k8s/` with NetworkPolicy, rollout and rollback, HPA, requests and limits from measurements | Several cluster screenshots are rendered from logs; native screenshots from a re-run are pending. Guide §4.3 allows kind, minikube or k3d |
+| M14 platform (TU) | Verified on kind and WSL 2 Minikube | 12 Dockerfiles, GitHub Actions, Jenkinsfile, `k8s/` with NetworkPolicy, rollout and rollback, HPA, requests and limits from measurements | The Jenkins delivery evidence uses kind. The native cluster screenshots and additional HTTP load measurements use Minikube |
 
 ## 2. Phases (`docs/development-roadmap.md`)
 
@@ -40,7 +40,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | 7 Fine-tuning | Done |
 | 8 Frontend | Done (TU) |
 | 9 AgenticOps and verdict tuning | Done |
-| 10 Docker, Kubernetes and CI/CD | Done on kind (TU); native screenshots pending |
+| 10 Docker, Kubernetes and CI/CD | Done (TU). Jenkins delivery on kind and native cluster checks on WSL 2 Minikube |
 | Live end-to-end validation | Done: `scripts/e2e_live.py`, evidence `docs/evidence/logs/E2E00`–`E2E09` |
 
 ## 3. Submission items (`Project.pdf` §6)
@@ -48,34 +48,32 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Item | Status |
 |---|---|
 | Repository with a README that lets someone start the system | Done (README rewritten 2026-12-05) |
-| Report PDF (at most 10 pages) | Not started. `docs/member-2-report-sections.md` has TU's platform sections |
-| Screenshot: protected `main` and a PR with required checks | **Missing.** Needs a logged-in GitHub page (MA) |
-| Screenshot: merge-conflict PR | **Missing.** No conflict PR exists yet (both members) |
+| Report PDF (at most 10 pages) | [Five-page report](../output/pdf/CS4032-Idea-Validator-Report.pdf). Pages 4–5 need the v2 and scouting update (§4) |
+| Screenshot: protected `main` and a PR with required checks | GH01 shows the active ruleset and GH02 shows [PR #2 checks](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/2/checks) |
+| Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5) (approved and merged). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |
 | Screenshots: green and failing Jenkins run | Done (JK01, JK02) |
-| Screenshots: all pods, rollout and rollback, NetworkPolicy test | Present (K801, RL01–RL04, NP01–NP02), rendered from logs; native ones pending (TU) |
+| Screenshots: all pods, rollout and rollback, NetworkPolicy test | Native WSL terminal captures K801, RL01–RL04, and NP01–NP02 from Minikube. RS01–RS04 cover resource and autoscaler evidence |
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
-| Screenshots: retrieval result, fine-tuning comparison | Done (RT01, FT01) |
+| Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
 | AI-usage log | Present. Four `[TO FILL]` notes and TU's "review pending" rows still need the members' own words |
 | At least 3 design decision records | Done (6 ADRs) |
-| Signed contribution table matching git history | Hours, PR counts and signatures are `[TBD]` |
+| Signed contribution table matching git history | PRs and reviews are recorded. Both members still need to enter their hours and signatures |
 
 ## 4. Gaps, by owner
 
 **MA**
-- Protect `main` (pull requests only, required checks, one review), then screenshot the settings
-  page and a PR into `main` with the checks (GH01, GH02). PR #1 was merged without a review.
-- Guide §4.2 asks for one issue per task linked to its PR. The repository has no issues yet.
+- Report: pages 4–5 still show the v1 fine-tuning table and call on-demand scouting a known limit.
+  Replace them with the v2 results (`eval/finetune/README.md`) and ADR-0006, and commit the source.
+- Guide §4.2 asks for one issue per task linked to its PR. Only issue #4 exists.
+- Open the release PR from `dev` to `main` once the report is updated.
 - Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
-- Write the report PDF.
 
 **TU**
-- Re-run the cluster (minikube or kind) and take native screenshots of pods, rollout and rollback,
-  and the NetworkPolicy test.
 - Finish the "review pending" notes on his AI-usage rows.
 
 **Both**
-- Create the merge conflict on purpose (two branches edit the same lines), resolve it in a PR and
-  take the screenshot (GH03, GH04).
-- Review each other's PRs (PR #3 has no review record) and sign the contribution table.
+- Confirm the remaining hours and sign the contribution table. Taaha approved PR #2, and Aoun
+  merged PR #3. GitHub has no separate review event for PR #3.
+- Submit the repository and report through GCR.

@@ -1,0 +1,8 @@
+$ eval 'bash .venv/git-conflict-evidence.sh'
+$$ bash .venv/git-conflict-evidence.sh
+﻿{"baseRefName":"evidence/conflict-base","headRefName":"evidence/conflict-resolution","mergeStateStatus":"DIRTY","mergeable":"CONFLICTING","url":"https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5"}
+HEAD is now at 11b4574 docs: record when to capture the recovered rollout
+Auto-merging docs/evidence/merge-conflict.md
+CONFLICT (add/add): Merge conflict in docs/evidence/merge-conflict.md
+Automatic merge failed; fix conflicts and then commit the result.
+AA docs/evidence/merge-conflict.md

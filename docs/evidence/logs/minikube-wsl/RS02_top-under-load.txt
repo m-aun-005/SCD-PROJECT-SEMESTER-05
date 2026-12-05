@@ -1,0 +1,22 @@
+$ eval 'kubectl -n idea-validator top pods; kubectl -n idea-validator get hpa'
+$$ kubectl -n idea-validator top pods
+NAME                            CPU(cores)   MEMORY(bytes)
+agentops-849695749-r8jh2        3m           73Mi
+analyst-cbb6885c8-tfz9n         4m           69Mi
+critic-7fd7548d96-dgksb         3m           46Mi
+gateway-6997557746-462hq        448m         81Mi
+gateway-6997557746-lbvs7        447m         84Mi
+kb-946d7d5cc-tzdtr              3m           73Mi
+model-server-f9f65b89d-fvplf    3m           506Mi
+orchestrator-6d79bb6c85-lmrk8   3m           80Mi
+postgres-0                      17m          54Mi
+qdrant-0                        1m           13Mi
+redis-8597bd8d85-w2q79          17m          6Mi
+scorer-86f7fdd779-brfns         3m           48Mi
+tools-556cd6c785-5hwdt          3m           48Mi
+ui-564c75f568-qg77c             27m          4Mi
+verdict-7777b967f8-br98m        4m           48Mi
+verdict-7777b967f8-k29sk        4m           48Mi
+$$ kubectl -n idea-validator get hpa
+NAME          REFERENCE            TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+gateway-hpa   Deployment/gateway   cpu: 447%/75%   2         5         4          9m3s

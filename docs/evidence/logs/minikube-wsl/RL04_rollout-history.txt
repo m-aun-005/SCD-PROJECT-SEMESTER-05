@@ -1,0 +1,10 @@
+$ eval 'kubectl -n idea-validator rollout history deploy/ui; kubectl -n idea-validator get deploy/ui -o jsonpath='\''{.spec.template.spec.containers[0].image}{"\n"}'\'''
+$$ kubectl -n idea-validator rollout history deploy/ui
+deployment.apps/ui
+REVISION  CHANGE-CAUSE
+2         <none>
+4         <none>
+5         <none>
+
+$$ kubectl -n idea-validator get deploy/ui -o 'jsonpath={.spec.template.spec.containers[0].image}{"\n"}'
+docker.io/taahaurfan/ui:362f60a

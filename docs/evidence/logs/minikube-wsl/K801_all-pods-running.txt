@@ -1,0 +1,27 @@
+$ eval 'kubectl config current-context; kubectl get nodes; kubectl get pods -n idea-validator'
+$$ kubectl config current-context
+scd-wsl
+$$ kubectl get nodes
+NAME      STATUS   ROLES           AGE   VERSION
+scd-wsl   Ready    control-plane   16m   v1.31.6
+$$ kubectl get pods -n idea-validator
+NAME                            READY   STATUS      RESTARTS   AGE
+agentops-849695749-r8jh2        1/1     Running     0          7m33s
+analyst-cbb6885c8-tfz9n         1/1     Running     0          7m19s
+critic-7fd7548d96-dgksb         1/1     Running     0          7m34s
+db-migrate-lpp8z                0/1     Completed   0          7m42s
+gateway-6997557746-462hq        1/1     Running     0          7m39s
+gateway-6997557746-lbvs7        1/1     Running     0          7m39s
+kb-946d7d5cc-tzdtr              1/1     Running     0          7m36s
+kb-seed-4dq7b                   0/1     Completed   1          7m42s
+model-import-bbt4w              0/1     Completed   0          7m6s
+model-server-f9f65b89d-fvplf    1/1     Running     0          77s
+orchestrator-6d79bb6c85-lmrk8   1/1     Running     0          7m31s
+postgres-0                      1/1     Running     0          10m
+qdrant-0                        1/1     Running     0          10m
+redis-8597bd8d85-w2q79          1/1     Running     0          10m
+scorer-86f7fdd779-brfns         1/1     Running     0          7m34s
+tools-556cd6c785-5hwdt          1/1     Running     0          7m37s
+ui-564c75f568-pfmng             1/1     Running     0          6m59s
+verdict-7777b967f8-br98m        1/1     Running     0          7m38s
+verdict-7777b967f8-k29sk        1/1     Running     0          7m38s
