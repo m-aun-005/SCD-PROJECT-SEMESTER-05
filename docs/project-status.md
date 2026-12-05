@@ -57,9 +57,9 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
-| AI-usage log | Present. Four `[TO FILL]` notes and TU's "review pending" rows still need the members' own words |
+| AI-usage log | Present. Kept as it is by team decision; four `[TO FILL]` notes and some "review pending" rows remain |
 | At least 3 design decision records | Done (6 ADRs) |
-| Signed contribution table matching git history | PRs and reviews are recorded. Both members still need to enter their hours and signatures |
+| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 15) and signatures (M.A., T.U.) entered |
 
 ## 4. Gaps, by owner
 
@@ -68,12 +68,6 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
   after the next release PR), and both members read it once before submission. Agree with TU
   whether to remove the older source `docs/submission-report.html`.
 - Open the second release PR from `dev` to `main`. The first one, PR #10, closed issues #7 and #8.
-- Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
-
-**TU**
-- Finish the "review pending" notes on his AI-usage rows.
 
 **Both**
-- Confirm the remaining hours and sign the contribution table. Taaha approved PR #2, and Aoun
-  merged PR #3. GitHub has no separate review event for PR #3.
 - Submit the repository and report through GCR.

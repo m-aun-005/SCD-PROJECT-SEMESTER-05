@@ -17,6 +17,8 @@ Last updated: 2026-12-05. Module-by-module status, submission items and open gap
 
 ## Remaining
 - [x] Release PR #10 from `dev` to `main` (approved, 15 checks green; closed issues #7 and #8)
-- [ ] Second release from `dev` to `main` with the complete report, AI-usage notes and signed contribution table
-- [ ] Confirm personal review notes in the AI-usage log and enter both contribution hours and signatures
+- [x] Complete report merged into `dev` (PR #13)
+- [x] Contribution table: hours and signatures entered
+- [x] AI-usage log kept as it is (decision of 2026-12-05)
+- [ ] Second release from `dev` to `main` with the complete report and signed contribution table
 - [ ] Submit through GCR after team verification
