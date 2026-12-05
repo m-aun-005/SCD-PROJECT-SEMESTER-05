@@ -64,3 +64,14 @@ Captured with headless Chrome from the running M13 service (`uvicorn services.ag
 - **AO03_drift-report** — `/drift/page` after the scout ingestion in `../logs/AO03_drift-after-ingestion.txt` (30 new Hacker News cards): freshness, niche coverage and the verdict-distribution shift. The alert is raised because most verdicts so far come from the day's test runs.
 - **FT01_finetune-comparison** — rendering of `../../../eval/finetune/comparison.json`: on the 65 hand-checked test rows the fine-tuned `scorer-lora@v2` has MAE 0.885 against 3.750 for the base and 1.871 for the hosted model, with 100% valid JSON and real evidence ids; the v1 run is shown below it.
 - **RT01_retrieval-result** — rendering of `../logs/RT01_retrieval-result.txt`: recall@5 1.0 and MRR 0.94 on the 20 hand-written queries, plus the CI retrieval gate.
+
+## Backend runs and evaluation (Muhammad Aoun)
+
+VT01 and TS01 are terminal output of commands run in WSL 2 on `main` at 6520a97 on 2026-12-05, rendered to PNG with headless Chrome. LV01 shows the log `scripts/e2e_live.py` wrote during the live run, and FT02 is drawn from the saved trainer state.
+
+| Capture | Caption |
+|---|---|
+| [VT01](VT01_verdict-tuning.png) | `python -m eval.verdict.tune_and_eval`: confusion matrices before, with the ADR-0005 rules only, and after. Tune 83.3% to 95.8%, holdout 50.0% to 83.3%, no GO on a NO-GO. The output matched the committed `eval/verdict/tuning_report.md`. |
+| [TS01](TS01_backend-tests.png) | `pytest -q` (78 passed in 11 files), the retrieval gate and the 6/6 behaviour scenarios. |
+| [LV01](LV01_live-e2e-run.png) | `../logs/E2E00_summary.md`: Validate GO, BORDERLINE at 83.0, challenge, what-if version 2, Discover, compare and the M13 trace. |
+| [FT02](FT02_training-curve.png) | Training and test loss of scorer-lora v2 from `../../../eval/finetune/trainer_state_v2.json`: test loss 1.438, 1.255, 1.222 after epochs 1 to 3. |
