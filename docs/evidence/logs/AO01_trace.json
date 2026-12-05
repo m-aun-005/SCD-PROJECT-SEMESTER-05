@@ -1,6 +1,6 @@
 [
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 1,
     "parent_step": null,
     "agent": "critic",
@@ -16,10 +16,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:17.040170Z"
+    "ts": "2026-12-05T05:01:50.515679Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 2,
     "parent_step": 1,
     "agent": "kb_retriever",
@@ -30,15 +30,15 @@
     "tokens_in": 0,
     "tokens_out": 0,
     "cost_usd": 0.0,
-    "latency_ms": 2368,
+    "latency_ms": 1244,
     "retries": 0,
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:19.423794Z"
+    "ts": "2026-12-05T05:01:51.776148Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 3,
     "parent_step": 2,
     "agent": "gate_checker",
@@ -54,10 +54,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:19.441402Z"
+    "ts": "2026-12-05T05:01:51.790823Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 4,
     "parent_step": 3,
     "agent": "intake",
@@ -73,10 +73,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:19.441462Z"
+    "ts": "2026-12-05T05:01:51.790864Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 1,
     "parent_step": null,
     "agent": "critic",
@@ -92,10 +92,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:20.162347Z"
+    "ts": "2026-12-05T05:01:53.625966Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 2,
     "parent_step": 1,
     "agent": "kb_retriever",
@@ -111,10 +111,10 @@
     "model": null,
     "cache_hit": true,
     "error": null,
-    "ts": "2026-12-04T17:06:20.180202Z"
+    "ts": "2026-12-05T05:01:53.638588Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 3,
     "parent_step": 2,
     "agent": "gate_checker",
@@ -130,10 +130,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:20.196885Z"
+    "ts": "2026-12-05T05:01:53.650595Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 4,
     "parent_step": 3,
     "agent": "demand_pain_scorer",
@@ -142,17 +142,17 @@
     "input": "Review dashboard for pull requests written by AI coding agents",
     "output": "abstained=False",
     "tokens_in": 1611,
-    "tokens_out": 455,
-    "cost_usd": 0.000583,
-    "latency_ms": 1636,
+    "tokens_out": 513,
+    "cost_usd": 0.000626,
+    "latency_ms": 1685,
     "retries": 0,
     "model": "openai/gpt-oss-120b",
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:43.535001Z"
+    "ts": "2026-12-05T05:02:16.398712Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 5,
     "parent_step": 4,
     "agent": "competition_diff_scorer",
@@ -161,17 +161,17 @@
     "input": "Review dashboard for pull requests written by AI coding agents",
     "output": "abstained=False",
     "tokens_in": 1696,
-    "tokens_out": 535,
-    "cost_usd": 0.000656,
-    "latency_ms": 23296,
-    "retries": 1,
+    "tokens_out": 543,
+    "cost_usd": 0.000662,
+    "latency_ms": 1678,
+    "retries": 0,
     "model": "openai/gpt-oss-120b",
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:43.552303Z"
+    "ts": "2026-12-05T05:02:16.413331Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 6,
     "parent_step": 5,
     "agent": "feasibility_learning_scorer",
@@ -180,17 +180,17 @@
     "input": "Review dashboard for pull requests written by AI coding agents",
     "output": "abstained=False",
     "tokens_in": 1695,
-    "tokens_out": 1031,
-    "cost_usd": 0.001027,
-    "latency_ms": 2846,
-    "retries": 0,
+    "tokens_out": 872,
+    "cost_usd": 0.000908,
+    "latency_ms": 22719,
+    "retries": 1,
     "model": "openai/gpt-oss-120b",
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:43.565790Z"
+    "ts": "2026-12-05T05:02:16.425262Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 7,
     "parent_step": 6,
     "agent": "risk_scorer",
@@ -199,43 +199,43 @@
     "input": "Review dashboard for pull requests written by AI coding agents",
     "output": "abstained=False",
     "tokens_in": 1599,
-    "tokens_out": 530,
-    "cost_usd": 0.000637,
-    "latency_ms": 1804,
-    "retries": 0,
+    "tokens_out": 433,
+    "cost_usd": 0.000565,
+    "latency_ms": 20823,
+    "retries": 1,
     "model": "openai/gpt-oss-120b",
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:43.579566Z"
+    "ts": "2026-12-05T05:02:16.438687Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 8,
     "parent_step": 7,
     "agent": "skeptic",
     "kind": "llm_call",
     "tool": "challenge",
     "input": "Review dashboard for pull requests written by AI coding agents",
-    "output": "objections=2",
-    "tokens_in": 1745,
-    "tokens_out": 1403,
-    "cost_usd": 0.001314,
-    "latency_ms": 8949,
+    "output": "objections=4",
+    "tokens_in": 1705,
+    "tokens_out": 1191,
+    "cost_usd": 0.001149,
+    "latency_ms": 5424,
     "retries": 1,
     "model": "openai/gpt-oss-120b",
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:52.543384Z"
+    "ts": "2026-12-05T05:02:21.878263Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 9,
     "parent_step": 8,
     "agent": "critic",
     "kind": "decision",
     "tool": "check_claims",
-    "input": "objections=2",
-    "output": "accepted=2 discarded=0",
+    "input": "objections=4",
+    "output": "accepted=4 discarded=0",
     "tokens_in": 0,
     "tokens_out": 0,
     "cost_usd": 0.0,
@@ -244,10 +244,10 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:52.560813Z"
+    "ts": "2026-12-05T05:02:21.903691Z"
   },
   {
-    "run_id": "run_bc5fcf3d52e3",
+    "run_id": "run_31c231fa78fb",
     "step_id": 10,
     "parent_step": 9,
     "agent": "verdict_engine",
@@ -263,6 +263,6 @@
     "model": null,
     "cache_hit": false,
     "error": null,
-    "ts": "2026-12-04T17:06:52.577583Z"
+    "ts": "2026-12-05T05:02:21.930781Z"
   }
 ]

@@ -1,11 +1,11 @@
 {
-  "idea_id": "idea_9bb62f4954e2",
+  "idea_id": "idea_035ebfcafdfd",
   "version": 2,
-  "run_id": "run_c20b366108e6",
+  "run_id": "run_ff75e651de93",
   "verdict": "GO",
   "stability": "STABLE",
-  "score": 88.0,
-  "confidence": 0.8308,
+  "score": 86.0,
+  "confidence": 0.7958,
   "gates": {
     "evidence": "pass",
     "feasibility": "pass",
@@ -29,13 +29,11 @@
   "scores": [
     {
       "dimension": "demand_pain",
-      "score": 4.0,
-      "confidence": 0.85,
+      "score": 3.5,
+      "confidence": 0.6,
       "evidence_ids": [
         "card_142ef6cd#c0",
         "card_5c6d47b6#c2",
-        "card_142ef6cd#c1",
-        "card_436fcabd#c2",
         "card_8d5ed207#c8"
       ],
       "features": {
@@ -52,7 +50,7 @@
         "trend_growth": 4.1405,
         "niche_status": "rising"
       },
-      "reason": "Multiple Hacker News posts (and one GitHub reference) repeatedly describe the difficulty of reviewing large volumes of AI\u2011generated pull requests, highlighting uncertainty about safety and the need for higher\u2011level overviews. The mentions span at least two platforms and show a growing concern as AI agents become more prevalent, satisfying the rubric for a clear recurring pain point with willing users.",
+      "reason": "Multiple Hacker News posts describe difficulty reviewing large numbers of AI\u2011generated pull requests and the need for higher\u2011level overviews, indicating a clear recurring pain but without measurable growth data or a larger set of independent sources.",
       "rubric_version": "demand_pain@v1",
       "model": "openai/gpt-oss-120b"
     },
@@ -62,7 +60,8 @@
       "confidence": 0.6,
       "evidence_ids": [
         "card_142ef6cd#c1",
-        "card_5c6d47b6#c2"
+        "card_5c6d47b6#c2",
+        "card_8d5ed207#c8"
       ],
       "features": {
         "n_sources": 7,
@@ -78,15 +77,16 @@
         "trend_growth": 4.1405,
         "niche_status": "rising"
       },
-      "reason": "Evidence shows developers struggle with reviewing AI\u2011generated PRs and rely on ad\u2011hoc manual workarounds; no existing product is cited that offers a dedicated dashboard for aggregating and summarizing AI agent pull requests.",
+      "reason": "Evidence shows developers struggling to review AI\u2011generated PRs and no existing product directly offers a dashboard that aggregates, tests, and highlights risky files for AI agents, indicating no direct competitors.",
       "rubric_version": "competition@v1",
       "model": "openai/gpt-oss-120b"
     },
     {
       "dimension": "differentiation",
       "score": 4.5,
-      "confidence": 0.7,
+      "confidence": 0.6,
       "evidence_ids": [
+        "card_142ef6cd#c1",
         "card_5c6d47b6#c2",
         "card_8d5ed207#c8"
       ],
@@ -104,16 +104,42 @@
         "trend_growth": 4.1405,
         "niche_status": "rising"
       },
-      "reason": "The idea addresses a clearly validated gap \u2013 a high\u2011level view and risk highlighting of AI\u2011generated changes \u2013 which current tools and discussions do not provide, representing a distinct workflow advantage.",
+      "reason": "The identified need for a high\u2011level review tool for AI\u2011generated pull requests is not met by current tools, representing a clear capability gap that the proposed dashboard would fill.",
       "rubric_version": "differentiation@v1",
       "model": "openai/gpt-oss-120b"
     },
     {
       "dimension": "feasibility",
-      "score": 5.0,
+      "score": 4.5,
       "confidence": 0.8,
       "evidence_ids": [
         "card_5c6d47b6#c2",
+        "card_142ef6cd#c0"
+      ],
+      "features": {
+        "n_sources": 7,
+        "n_platforms": 2,
+        "n_chunks": 8,
+        "estimated_hours": 80.0,
+        "available_hours": 120.0,
+        "skill_overlap_ratio": 0.0,
+        "compute": "laptop",
+        "goal": "portfolio",
+        "niche": "devtools",
+        "niche_size": 567,
+        "trend_growth": 4.1405,
+        "niche_status": "rising"
+      },
+      "reason": "Estimated 80\u202fh < 120\u202fh gives >30% margin, matches student skills (python, fastapi, react, sql) and laptop compute; evidence shows strong need for a dashboard to review AI\u2011generated PRs.",
+      "rubric_version": "feasibility@v1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "dimension": "risk",
+      "score": 3.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_44ad8c93#c5",
         "card_8d5ed207#c8"
       ],
       "features": {
@@ -130,15 +156,16 @@
         "trend_growth": 4.1405,
         "niche_status": "rising"
       },
-      "reason": "Estimated 80\u202fh fits within 120\u202fh available with >30% margin and can run on a laptop. The project requires some new tooling (agent integration, test risk analysis) beyond current skill set, so it\u2019s a minor skill ramp\u2011up rather than a perfect skill match.",
-      "rubric_version": "feasibility@v1",
+      "reason": "The idea relies on multiple LLM APIs (e.g., OpenAI, Anthropic, Gemini) to power the AI agents, creating a moderate dependency on third\u2011party services and potential rate\u2011limit concerns, but no explicit legal, privacy, or safety blockers are evident.",
+      "rubric_version": "risk@v1",
       "model": "openai/gpt-oss-120b"
     },
     {
-      "dimension": "risk",
-      "score": 4.0,
+      "dimension": "learning",
+      "score": 5.0,
       "confidence": 0.85,
       "evidence_ids": [
+        "card_9f06642e#c0",
         "card_44ad8c93#c5"
       ],
       "features": {
@@ -155,38 +182,12 @@
         "trend_growth": 4.1405,
         "niche_status": "rising"
       },
-      "reason": "The dashboard relies on standard public LLM APIs (e.g., OpenAI, Anthropic) and open\u2011source tools, presenting minimal operational risk without privacy or compliance concerns. No explicit legal or safety blockers are evident.",
-      "rubric_version": "risk@v1",
-      "model": "openai/gpt-oss-120b"
-    },
-    {
-      "dimension": "learning",
-      "score": 4.0,
-      "confidence": 0.75,
-      "evidence_ids": [
-        "card_44ad8c93#c5",
-        "card_9f06642e#c0"
-      ],
-      "features": {
-        "n_sources": 7,
-        "n_platforms": 2,
-        "n_chunks": 8,
-        "estimated_hours": 80.0,
-        "available_hours": 120.0,
-        "skill_overlap_ratio": 0.0,
-        "compute": "laptop",
-        "goal": "portfolio",
-        "niche": "devtools",
-        "niche_size": 567,
-        "trend_growth": 4.1405,
-        "niche_status": "rising"
-      },
-      "reason": "Building an end\u2011to\u2011end dashboard that aggregates AI\u2011generated PRs, runs tests, and flags risky files extends the student\u2019s Python/React stack with AI agent orchestration and automated testing, offering strong portfolio value and a solid learning curve aligned with the portfolio goal.",
+      "reason": "Builds a full\u2011stack web app using the student's tech stack, creating a portfolio\u2011ready artifact that directly demonstrates AI\u2011agent workflow review skills; evidence highlights relevance of AI agents and technical depth.",
       "rubric_version": "learning@v1",
       "model": "openai/gpt-oss-120b"
     }
   ],
-  "weakest_dimension": "learning",
+  "weakest_dimension": "risk",
   "what_would_make_go": [],
   "sensitivity": {
     "runs": 14,
@@ -200,6 +201,6 @@
     "prompts": "",
     "model": ""
   },
-  "summary_reason": "Projected by M11 after: Raise feasibility by +1.0. Weighted score 88.0 >= 71 with all gates passing (STABLE).",
+  "summary_reason": "Projected by M11 after: Raise demand_pain from 2.5 to 3.0. Weighted score 86.0 >= 71 with all gates passing (STABLE).",
   "cache_hit": false
 }
