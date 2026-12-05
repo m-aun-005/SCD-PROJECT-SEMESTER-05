@@ -41,6 +41,11 @@ spec:
             exec: { command: ["pg_isready", "-U", "idea_user", "-d", "idea_validator"] }
             initialDelaySeconds: 5
             periodSeconds: 5
+          livenessProbe:  # restart only if Postgres stops answering for a minute
+            exec: { command: ["pg_isready", "-U", "idea_user", "-d", "idea_validator"] }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: 500m, memory: 512Mi }
@@ -78,6 +83,11 @@ spec:
             exec: { command: ["redis-cli", "ping"] }
             initialDelaySeconds: 3
             periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { cpu: 200m, memory: 128Mi }
@@ -123,6 +133,15 @@ spec:
           volumeMounts:
             - name: qdrant-data
               mountPath: /qdrant/storage
+          readinessProbe:  # Qdrant's Kubernetes health endpoints
+            httpGet: { path: /readyz, port: 6333 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /livez, port: 6333 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: 500m, memory: 512Mi }
