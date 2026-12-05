@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+import httpx
 from services.common.llm.client import LLMClient, extract_json_object
 
 _EVIDENCE_ID_RE = re.compile(r"\[(card_[a-z0-9]+#c\d+|profile#[a-z]+)\]")
@@ -87,10 +88,27 @@ def compute_metrics_for_predictions(
 
 
 class HostedBackend:
-    def __init__(self, client: LLMClient, name: str, *, local: bool = False) -> None:
+    def __init__(
+        self, client: LLMClient, name: str, *, local: bool = False, url: str = ""
+    ) -> None:
         self.client = client
         self.name = name
         self.local = local  # self-hosted model: no per-call API cost
+        self.url = url
+
+    def server_down(self) -> bool:
+        """True when a self-hosted model server does not answer at all.
+
+        A failed call on a server that is down says nothing about the model, so the run stops
+        instead of scoring it as invalid output.
+        """
+        if not self.url:
+            return False
+        try:
+            httpx.get(f"{self.url.rstrip('/')}/models", timeout=10.0).raise_for_status()
+        except httpx.HTTPError:
+            return True
+        return False
 
     def run(self, system_prompt: str, user_prompt: str) -> tuple[str, float, float]:
         t0 = time.perf_counter()
@@ -216,12 +234,18 @@ def main(argv: list[str] | None = None) -> int:
     backends: list[HostedBackend] = []
     if args.base_url:
         backends.append(
-            HostedBackend(_local_client(args.base_url, args.base_model), "base", local=True)
+            HostedBackend(
+                _local_client(args.base_url, args.base_model), "base", local=True,
+                url=args.base_url,
+            )
         )
     if args.finetuned_url:
         backends.append(
             HostedBackend(
-                _local_client(args.finetuned_url, args.finetuned_model), "fine_tuned", local=True
+                _local_client(args.finetuned_url, args.finetuned_model),
+                "fine_tuned",
+                local=True,
+                url=args.finetuned_url,
             )
         )
     if not args.skip_hosted:
@@ -266,6 +290,14 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 txt, ms, cost = backend.run(str(msgs[0]["content"]), str(msgs[1]["content"]))
             except Exception as exc:  # count as invalid output, keep evaluating
+                if backend.server_down():
+                    print(
+                        f"[{backend.name}] model server at {backend.url} is not answering "
+                        f"(row {idx + 1}: {exc}). Progress is saved: restart the server and "
+                        "run again with --resume.",
+                        flush=True,
+                    )
+                    return 2
                 txt, ms, cost = f"ERROR: {exc}", 0.0, 0.0
             outputs.append(txt)
             latencies.append(ms)
