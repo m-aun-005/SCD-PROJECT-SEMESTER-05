@@ -1,0 +1,7 @@
+$ eval 'kubectl -n idea-validator set image deployment/ui ui=docker.io/taahaurfan/ui:362f60a; kubectl -n idea-validator rollout status deploy/ui --timeout=150s'
+$$ kubectl -n idea-validator set image deployment/ui ui=docker.io/taahaurfan/ui:362f60a
+deployment.apps/ui image updated
+$$ kubectl -n idea-validator rollout status deploy/ui --timeout=150s
+Waiting for deployment "ui" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ui" rollout to finish: 1 old replicas are pending termination...
+deployment "ui" successfully rolled out

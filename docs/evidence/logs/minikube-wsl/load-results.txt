@@ -1,0 +1,5 @@
+Started 2026-12-05T08:07:18.217118+00:00 at http://127.0.0.1:8089
+4 clients for /
+20 clients for /api/health
+36885 successful requests
+0 failed requests

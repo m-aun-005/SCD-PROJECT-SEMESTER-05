@@ -1,0 +1,9 @@
+$ eval 'bash <(sed '\''s/\r$//'\'' scripts/test_networkpolicy.sh)'
+$$ bash /dev/fd/63
+$$$ sed 's/\r$//' scripts/test_networkpolicy.sh
+--- from gateway: expected BLOCKED
+BLOCKED: URLError <urlopen error [Errno 101] Network is unreachable>
+PASS
+--- from tools: expected REACHED
+REACHED https://example.com
+PASS

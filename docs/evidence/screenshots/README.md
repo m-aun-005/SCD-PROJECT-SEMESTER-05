@@ -29,7 +29,7 @@
 
 ## Kubernetes
 
-K801, NP01–NP02, RL01–RL04, RS01–RS02, and RS04 are the Kubernetes evidence captures. The previous kind check output is in [the original evidence logs](../logs/).
+K801, NP01–NP02, RL01–RL04, RS01–RS02, and RS04 were captured from live Ubuntu terminal sessions on the WSL 2 Minikube cluster. [Minikube commands and results](../logs/minikube-wsl/README.md) · [Earlier kind evidence](../logs/)
 
 | Capture | Caption |
 |---|---|
@@ -42,7 +42,7 @@ K801, NP01–NP02, RL01–RL04, RS01–RS02, and RS04 are the Kubernetes evidenc
 | [RL04](RL04_rollout-history.png) | Deployment history after the rollout and rollback. |
 | [RS01](RS01_top-idle.png) | Pod CPU and memory at idle. |
 | [RS02](RS02_top-under-load.png) | Pod CPU and memory during the HTTP load test. |
-| [RS04](RS04_hpa.png) | Gateway horizontal autoscaler status. |
+| [RS04](RS04_hpa.png) | The gateway autoscaler records the increase from two to five replicas. |
 
 ## AgenticOps and evaluation
 

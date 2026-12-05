@@ -1,0 +1,7 @@
+$ eval 'kubectl -n idea-validator get pods -l app=ui; curl -fsS -o /dev/null -w '\''Ingress HTTP %{http_code}\n'\'' http://127.0.0.1:8089/'
+$$ kubectl -n idea-validator get pods -l app=ui
+NAME                  READY   STATUS         RESTARTS   AGE
+ui-564c75f568-qg77c   1/1     Running        0          11s
+ui-b7dd47cbd-gtzqs    0/1     ErrImagePull   0          4s
+$$ curl -fsS -o /dev/null -w 'Ingress HTTP %{http_code}\n' http://127.0.0.1:8089/
+Ingress HTTP 200

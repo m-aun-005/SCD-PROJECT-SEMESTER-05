@@ -24,7 +24,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | M11 verdict engine (MA) | Done | Gates, weights, thresholds, confidence, sensitivity, what-if; tuned rules in `config/verdict.yaml` (ADR-0005; tune 95.8%, holdout 83.3%, no GO on a NO-GO) | – |
 | M12 critic and guardrails (MA) | Done | `/check`, claim vs evidence, injection defence, approval gate; challenge flow E2E04 | – |
 | M13 AgenticOps (MA) | Done | Traces, replay, prompt and rubric registry, eval harness, drift, dashboard and `/metrics`, HTML pages; AO01–AO03 | – |
-| M14 platform (TU) | Done on kind | 12 Dockerfiles, GitHub Actions, Jenkinsfile, `k8s/` with NetworkPolicy, rollout and rollback, HPA, requests and limits from measurements | Several cluster screenshots are rendered from logs; native screenshots from a re-run are pending. Guide §4.3 allows kind, minikube or k3d |
+| M14 platform (TU) | Verified on kind and WSL 2 Minikube | 12 Dockerfiles, GitHub Actions, Jenkinsfile, `k8s/` with NetworkPolicy, rollout and rollback, HPA, requests and limits from measurements | The Jenkins delivery evidence uses kind. The native cluster screenshots and additional HTTP load measurements use Minikube |
 
 ## 2. Phases (`docs/development-roadmap.md`)
 
@@ -40,7 +40,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | 7 Fine-tuning | Comparison table being regenerated for v2 |
 | 8 Frontend | Done (TU) |
 | 9 AgenticOps and verdict tuning | Done |
-| 10 Docker, Kubernetes and CI/CD | Done on kind (TU); native screenshots pending |
+| 10 Docker, Kubernetes and CI/CD | Done (TU). Jenkins delivery on kind and native cluster checks on WSL 2 Minikube |
 | Live end-to-end validation | Done: `scripts/e2e_live.py`, evidence `docs/evidence/logs/E2E00`–`E2E09` |
 
 ## 3. Submission items (`Project.pdf` §6)
@@ -53,7 +53,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |
 | Screenshots: green and failing Jenkins run | Done (JK01, JK02) |
-| Screenshots: all pods, rollout and rollback, NetworkPolicy test | Present (K801, RL01–RL04, NP01–NP02), rendered from logs; native ones pending (TU) |
+| Screenshots: all pods, rollout and rollback, NetworkPolicy test | Native WSL terminal captures K801, RL01–RL04, and NP01–NP02 from Minikube. RS01–RS04 cover resource and autoscaler evidence |
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | RT01 covers retrieval and FT01 shows the archived v1 comparison. The v2 comparison is open |
@@ -69,8 +69,6 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 - Fill the four `[TO FILL]` notes in `docs/ai-usage-log.md` and the contribution table.
 
 **TU**
-- Re-run the cluster (minikube or kind) and take native screenshots of pods, rollout and rollback,
-  and the NetworkPolicy test.
 - Finish the "review pending" notes on his AI-usage rows.
 
 **Both**

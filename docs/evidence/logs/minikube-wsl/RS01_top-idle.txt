@@ -1,0 +1,19 @@
+$ eval 'kubectl -n idea-validator top pods'
+$$ kubectl -n idea-validator top pods
+NAME                            CPU(cores)   MEMORY(bytes)
+agentops-849695749-r8jh2        2m           73Mi
+analyst-cbb6885c8-tfz9n         2m           69Mi
+critic-7fd7548d96-dgksb         3m           46Mi
+gateway-6997557746-462hq        3m           79Mi
+gateway-6997557746-lbvs7        3m           82Mi
+kb-946d7d5cc-tzdtr              3m           73Mi
+model-server-f9f65b89d-fvplf    2m           480Mi
+orchestrator-6d79bb6c85-lmrk8   2m           80Mi
+postgres-0                      10m          52Mi
+qdrant-0                        1m           13Mi
+redis-8597bd8d85-w2q79          13m          6Mi
+scorer-86f7fdd779-brfns         2m           48Mi
+tools-556cd6c785-5hwdt          28m          48Mi
+ui-564c75f568-qg77c             20m          3Mi
+verdict-7777b967f8-br98m        3m           48Mi
+verdict-7777b967f8-k29sk        4m           48Mi

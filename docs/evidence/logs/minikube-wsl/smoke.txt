@@ -1,0 +1,26 @@
+NAME                            READY   STATUS      RESTARTS   AGE
+agentops-849695749-r8jh2        1/1     Running     0          16m
+analyst-cbb6885c8-tfz9n         1/1     Running     0          16m
+critic-7fd7548d96-dgksb         1/1     Running     0          16m
+db-migrate-lpp8z                0/1     Completed   0          16m
+gateway-6997557746-462hq        1/1     Running     0          16m
+gateway-6997557746-lbvs7        1/1     Running     0          16m
+kb-946d7d5cc-tzdtr              1/1     Running     0          16m
+kb-seed-4dq7b                   0/1     Completed   1          16m
+model-import-bbt4w              0/1     Completed   0          16m
+model-server-f9f65b89d-fvplf    1/1     Running     0          10m
+orchestrator-6d79bb6c85-lmrk8   1/1     Running     0          16m
+postgres-0                      1/1     Running     0          19m
+qdrant-0                        1/1     Running     0          19m
+redis-8597bd8d85-w2q79          1/1     Running     0          19m
+scorer-86f7fdd779-brfns         1/1     Running     0          16m
+tools-556cd6c785-5hwdt          1/1     Running     0          16m
+ui-564c75f568-qg77c             1/1     Running     0          8m47s
+verdict-7777b967f8-br98m        1/1     Running     0          16m
+verdict-7777b967f8-k29sk        1/1     Running     0          16m
+{"status":"ok","service":"gateway"}
+{"status":"ok","service":"verdict"}
+{"status":"ready","service":"orchestrator","checks":{"database":true,"llm_configured":true}}
+ready
+window.API_BASE_URL = "/api";
+Smoke tests passed!
