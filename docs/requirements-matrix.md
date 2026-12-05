@@ -36,7 +36,7 @@ Mapped directly from `Project.pdf` (Semester Project: Description) and `Project_
 | M8 | Idea Generator Agents | Ideator, Gap Analyst, Skeptic debate | Up to 3 debate rounds, cite gap evidence, Skeptic-defeated ideas dropped | Done |
 | M9 | Validation Agents | 4 parallel scorers covering 6 dimensions | Own rubrics/schemas, computed features + model judgment, must cite `evidence_ids` or abstain | Done |
 | M10 | Scoring Model | Fine-tuned 1B-3B LLM (LoRA/QLoRA) in own container | `POST /score`, `/health`, `/ready`, schema validation + retry + fallback to hosted LLM | Done |
-| M10t | Fine-tuning Pipeline | Offline dataset, training & evaluation | >=300 examples (>=60 hand-checked), split by idea, PEFT/TRL or Unsloth on cloud GPU, base vs FT vs hosted table | Done; v2 comparison table being regenerated |
+| M10t | Fine-tuning Pipeline | Offline dataset, training & evaluation | >=300 examples (>=60 hand-checked), split by idea, PEFT/TRL or Unsloth on cloud GPU, base vs FT vs hosted table | Done |
 | M11 | Verdict Engine | Deterministic rules engine (NO LLM) | `POST /verdict`, `POST /whatif`, 4 hard gates, goal weights, thresholds, confidence, sensitivity, challenge, what-if, ConfigMap rules | Done |
 | M12 | Critic and Guardrails | Claim verification & safety rails | `POST /check`, claim vs evidence verification, prompt injection defense, input rail, approval gate | Done |
 | M13 | AgenticOps | Tracing, budgets, registry, evals, drift, metrics | `POST /trace`, `GET /runs/{id}/trace`, replay command, prompt/rubric registry, eval harness, drift reports, `/metrics` | Done |
