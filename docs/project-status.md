@@ -16,7 +16,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | M5 tool layer (MA) | Done | `/fetch` with allow-list, robots.txt, rate limits, cache, sanitizer, per-run page budget; NetworkPolicy evidence NP01/NP02 | – |
 | M6 knowledge base (MA) | Done | Hybrid search with rerank, filters, `card_id#cN` citations, retrieval gate (RT01: recall@5 1.0, MRR 0.94 on 20 queries) | The 20 benchmark queries use a 13-chunk corpus, not the full KB; say so in the report |
 | M6i ingestion (MA) | Done | 2,057 cards (GitHub 575, HN 732, YC 750) in `jobs/ingestion/snapshot/` | – |
-| M7 analyst (MA) | Done | Named niches, monthly `niche_stats`, emerging / flat / saturated, gap list | – |
+| M7 analyst (MA) | Done | Named niches, monthly `niche_stats`, rising / flat / saturated, gap list | – |
 | M8 idea agents (MA) | Done | Ideator, Gap Analyst and Skeptic debate (up to 3 rounds), ideas cite gap evidence | Many Discover ideas end INSUFFICIENT_EVIDENCE because the KB has little evidence for new ideas (known limit) |
 | M9 scorers (MA) | Done | 4 parallel scorers, own rubrics, cite evidence ids or abstain | – |
 | M10 scoring model (MA) | Done | `scorer-lora-v2` release, model server, schema retry, hosted fallback | – |
@@ -48,7 +48,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Item | Status |
 |---|---|
 | Repository with a README that lets someone start the system | Done (README rewritten 2026-12-05) |
-| Report PDF (at most 10 pages) | [Report](../output/pdf/CS4032-Idea-Validator-Report.pdf): plain black-and-white layout with a title page and contents, a 10-page body (pages 3–12) covering every §6.2 section, and Appendix A with all screenshots and captions, including the backend captures VT01, TS01, LV01 and FT02 in A.5 (33 pages in all). Source `docs/report/report.html`, rebuilt with `scripts/build_report.sh`. It replaces the five-page version released in PR #10 (source `submission-report.html`) |
+| Report PDF (at most 10 pages) | [Report](../output/pdf/CS4032-Idea-Validator-Report.pdf): plain black-and-white layout with a title page and contents, a 10-page body (pages 3–12) covering every §6.2 section, and Appendix A with all screenshots and captions, including the backend screenshots in A.5 (36 pages in all). Source `docs/report/report.html`, rebuilt with `scripts/build_report.sh`. It replaces the five-page version released in PR #10 (source `submission-report.html`) |
 | Screenshot: protected `main` and a PR with required checks | GH01 shows the active ruleset and GH02 shows [PR #2 checks](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/2/checks) |
 | Screenshot: merge-conflict PR | GH03 records the conflict for [PR #5](https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05/pull/5) (approved and merged). GH04 shows the resolution commit |
 | Screenshots: green and failing GitHub Actions run | Done (GA01, GA02) |
@@ -57,7 +57,7 @@ Checked on 2026-12-05 against `Project.pdf` §4 (module "done when" rules) and �
 | Screenshots: interface (6 views) | Done (UI01–UI06) |
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
-| Extra backend captures | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 live-run log, FT02 training curve |
+| Extra backend screenshots | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 second live run, FT02a–e Kaggle fine-tuning run, GH05 release PR #1 checks |
 | AI-usage log | Present. Kept as it is by team decision; four `[TO FILL]` notes and some "review pending" rows remain |
 | At least 3 design decision records | Done (6 ADRs) |
 | Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 15) and signatures (M.A., T.U.) entered |
