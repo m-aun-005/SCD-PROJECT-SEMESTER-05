@@ -110,6 +110,7 @@ export function RunView({ runId, token, request, onUnauthorized }: {
   const running = run && active(run.status)
   const latestStep = steps.at(-1)
   const needsHours = run?.pending_question_key === 'estimated_hours'
+  const scouting = run?.pending_approval_action === 'scout_on_demand'
   const spend = Math.max(run?.cost_usd ?? 0, latestStep?.cost_usd ?? 0)
   return <>
     <div className="page-heading"><h1>{run?.workflow_type === 'discover' ? 'Discovery run' : 'Validation run'}</h1>
@@ -129,7 +130,8 @@ export function RunView({ runId, token, request, onUnauthorized }: {
       {run.status === 'stopped' && <p className="notice">This run was stopped after approval was declined.</p>}
       {(run.status === 'awaiting_answer' || run.status === 'awaiting_approval') &&
         <section className="panel prompt-panel">
-          <h2>{run.status === 'awaiting_answer' ? 'The agent has a question' : 'Approve additional spending'}</h2>
+          <h2>{run.status === 'awaiting_answer' ? 'The agent has a question'
+            : scouting ? 'Search the web for more evidence?' : 'Approve additional spending'}</h2>
           <form key={run.status + run.pending_question} onSubmit={respond}>
             <fieldset disabled={busy}>
               {run.status === 'awaiting_answer' ? <>
@@ -137,7 +139,9 @@ export function RunView({ runId, token, request, onUnauthorized }: {
                   type={needsHours ? 'number' : 'text'} min={needsHours ? 0.01 : undefined} step={needsHours ? 'any' : undefined} /></label>
                 <div><button className="primary" type="submit">Send answer</button></div>
               </> : <>
-                <p>The agent requests <strong>{display(run.pending_approval_action ?? 'deep search')}</strong> at an estimated cost of <strong>{money(run.pending_approval_cost_usd ?? 0)}</strong>.</p>
+                {scouting
+                  ? <p>The knowledge base has few cards about this idea. The scouts can search Hacker News and GitHub live (up to 4 pages, no model cost) and add what they find. Declining continues with the current evidence.</p>
+                  : <p>The agent requests <strong>{display(run.pending_approval_action ?? 'deep search')}</strong> at an estimated cost of <strong>{money(run.pending_approval_cost_usd ?? 0)}</strong>.</p>}
                 <div className="form-footer"><button className="primary" value="approve" type="submit">Approve</button>
                   <button className="secondary" value="decline" type="submit">Decline</button></div>
               </>}

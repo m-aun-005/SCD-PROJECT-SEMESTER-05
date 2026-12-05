@@ -33,6 +33,25 @@ test.each(['Approve', 'Decline'])('shows cost and submits the %s decision', asyn
   expect(await screen.findByText(status, { exact: true })).toBeTruthy()
 })
 
+test('explains live scouting and lets the run continue when it is declined', async () => {
+  const paused = {
+    workflow_type: 'validate', status: 'awaiting_approval', current_step: 'approval',
+    budget_usd: .5, cost_usd: 0, results: [],
+    pending_approval_action: 'scout_on_demand', pending_approval_cost_usd: 0,
+  }
+  const request = vi.fn().mockResolvedValueOnce(paused).mockResolvedValue({ ...paused, status: 'completed' })
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Response('event: status\ndata: {}\n\n')))
+  render(<RunView runId="run_1" request={request as Request} token="session" onUnauthorized={() => undefined} />)
+
+  expect(await screen.findByText('Search the web for more evidence?')).toBeTruthy()
+  expect(screen.getByText(/Declining continues with the current evidence/)).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Decline' }))
+  expect(request).toHaveBeenCalledWith('/runs/run_1/approve', expect.objectContaining({
+    body: JSON.stringify({ decision: 'decline', action: 'scout_on_demand' }),
+  }))
+  expect(await screen.findByText('completed', { exact: true })).toBeTruthy()
+})
+
 test('opens a ranked idea’s saved verdict', async () => {
   const request = vi.fn().mockResolvedValue({
     workflow_type: 'discover', status: 'completed', current_step: 'ranked',
