@@ -16,8 +16,8 @@
   <h1 class="title">Idea Validator</h1>
   <p class="subtitle">Idea Generator with Go / No-Go: evidence-based discovery and validation of student project ideas</p>
   <table class="people">
-    <tr><th>Muhammad Aoun</th><td>24P-3099</td><td>backend (M1 API to M13)</td></tr>
-    <tr><th>Taaha Urfan</th><td>24i-3083</td><td>web UI and platform (M1 UI, M14)</td></tr>
+    <tr><th>Muhammad Aoun</th><td>24P-3099</td></tr>
+    <tr><th>Taaha Urfan</th><td>24i-3083</td></tr>
   </table>
   <p class="meta">Project report<br>5 December 2026<br><br>Repository: <a href="https://github.com/m-aun-005/SCD-PROJECT-SEMESTER-05">github.com/m-aun-005/SCD-PROJECT-SEMESTER-05</a></p>
 </header>
@@ -443,27 +443,26 @@
 <tr><td>Summary, changes from the architecture</td><td><a href="#s1">1</a></td><td>–</td><td><code>docs/decisions/</code></td></tr>
 <tr><td>Modules and architecture figure</td><td><a href="#s2">2</a></td><td>–</td><td><code>docs/architecture.md</code></td></tr>
 <tr><td>Gates, weights, thresholds, rubrics</td><td><a href="#s3">3.1–3.4</a></td><td><a href="#UI03">UI03</a></td><td><code>config/verdict.yaml</code>, <code>rubrics/</code></td></tr>
-<tr><td>Tuning with before/after confusion matrices</td><td><a href="#s3-6">3.6</a></td><td><a href="#RT01">RT01</a> (nightly)</td><td><code>eval/verdict/tuning_report.md</code></td></tr>
+<tr><td>Tuning with before/after confusion matrices</td><td><a href="#s3-6">3.6</a></td><td><a href="#VT01">VT01</a></td><td><code>eval/verdict/tuning_report.md</code></td></tr>
 <tr><td>Worked example</td><td><a href="#s3-5">3.5</a></td><td><a href="#UI03">UI03</a>, <a href="#UI04">UI04</a>, <a href="#UI05">UI05</a></td><td><code>docs/decisions/0005-*.md</code></td></tr>
 <tr><td>Knowledge base: sources, card counts</td><td><a href="#s4">4.1</a></td><td><a href="#AO03">AO03</a></td><td><code>jobs/ingestion/snapshot/</code></td></tr>
-<tr><td>Retrieval results</td><td><a href="#s4-2">4.2</a></td><td><a href="#RT01">RT01</a></td><td><code>RT01_retrieval-result.txt</code></td></tr>
+<tr><td>Retrieval results, tests and behaviour harness</td><td><a href="#s4-2">4.2</a>, <a href="#s6-3">6.3</a></td><td><a href="#RT01">RT01</a>, <a href="#TS01">TS01</a></td><td><code>RT01_retrieval-result.txt</code></td></tr>
 <tr><td>Scout on demand</td><td><a href="#s4-3">4.3</a></td><td>–</td><td><code>services/orchestrator/scouting.py</code></td></tr>
-<tr><td>Fine-tuning: data, settings, comparison</td><td><a href="#s5">5.1–5.3</a></td><td><a href="#FT01">FT01</a>, <a href="#FT01v1">FT01 v1</a></td><td><code>eval/finetune/comparison.md</code></td></tr>
+<tr><td>Fine-tuning: data, settings, comparison</td><td><a href="#s5">5.1–5.3</a></td><td><a href="#FT01">FT01</a>, <a href="#FT01v1">FT01 v1</a>, <a href="#FT02">FT02</a></td><td><code>eval/finetune/comparison.md</code></td></tr>
 <tr><td>Case where fine-tuning did not help</td><td><a href="#s5-4">5.4</a></td><td>–</td><td><code>eval/finetune/no_help_examples.json</code></td></tr>
 <tr><td>AgenticOps: trace, dashboard, drift</td><td><a href="#s6">6</a></td><td><a href="#AO01">AO01</a>, <a href="#AO02">AO02</a>, <a href="#AO03">AO03</a></td><td><code>AO01_trace.json</code>, <code>AO02_*</code>, <code>AO03_*</code></td></tr>
-<tr><td>End-to-end run, user stories U1–U10</td><td><a href="#s6-1">6.1</a></td><td><a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>E2E00_summary.md</code></td></tr>
+<tr><td>End-to-end run, user stories U1–U10</td><td><a href="#s6-1">6.1</a></td><td><a href="#LV01">LV01</a>, <a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>E2E00_summary.md</code></td></tr>
 <tr><td>Protected main and a PR with required checks</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH01">GH01</a>, <a href="#GH02">GH02</a></td><td>GitHub ruleset, PR #2</td></tr>
-<tr><td>Merge-conflict PR</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH03">GH03</a>, <a href="#GH04">GH04</a></td><td><code>minikube-wsl/GH03_merge-conflict.txt</code></td></tr>
+<tr><td>Merge-conflict PR</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH03">GH03</a>, <a href="#GH04">GH04</a></td><td><code>minikube-wsl/GH03_*.txt</code></td></tr>
 <tr><td>Green and failing GitHub Actions runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#GA01">GA01</a>, <a href="#GA02">GA02</a></td><td><code>GitHub-Actions.md</code></td></tr>
-<tr><td>Green and failing Jenkins runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#JK01">JK01</a>, <a href="#JK02">JK02</a>, <a href="#JK03">JK03</a></td><td><code>JK_dockerhub-delivery.txt</code></td></tr>
-<tr><td>All pods running</td><td><a href="#s7-2">7.2</a></td><td><a href="#K801">K801</a></td><td><code>minikube-wsl/K801_all-pods-running.txt</code></td></tr>
+<tr><td>Green and failing Jenkins runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#JK01">JK01</a>–<a href="#JK03">JK03</a></td><td><code>JK_dockerhub-delivery.txt</code></td></tr>
+<tr><td>All pods running</td><td><a href="#s7-2">7.2</a></td><td><a href="#K801">K801</a></td><td><code>minikube-wsl/K801_*.txt</code></td></tr>
 <tr><td>Rollout and rollback</td><td><a href="#s7-2">7.2</a></td><td><a href="#RL01">RL01</a>–<a href="#RL04">RL04</a></td><td><code>minikube-wsl/RL0*</code></td></tr>
 <tr><td>NetworkPolicy test</td><td><a href="#s7-2">7.2</a></td><td><a href="#NP01">NP01</a>, <a href="#NP02">NP02</a></td><td><code>scripts/test_networkpolicy.sh</code></td></tr>
 <tr><td>Requests and limits measurement</td><td><a href="#s7-3">7.3</a></td><td><a href="#RS01">RS01</a>, <a href="#RS02">RS02</a>, <a href="#RS04">RS04</a></td><td><code>minikube-wsl/README.md</code></td></tr>
-<tr><td>Interface: profile, Discover, verdict, challenge, what-if v2, insufficient evidence</td><td><a href="#s1-1">1.1</a></td><td><a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>services/ui/</code></td></tr>
+<tr><td>Interface: the six required views</td><td><a href="#s1-1">1.1</a></td><td><a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>services/ui/</code></td></tr>
 <tr><td>Known limits and next steps</td><td><a href="#s8">8</a></td><td>–</td><td><code>docs/project-status.md</code></td></tr>
-<tr><td>Design decision records (≥ 3)</td><td>–</td><td>–</td><td><code>docs/decisions/0001</code>–<code>0006</code></td></tr>
-<tr><td>AI-usage log, contribution table</td><td>–</td><td>–</td><td><code>docs/ai-usage-log.md</code>, <code>docs/contribution-table.md</code></td></tr>
+<tr><td>Decision records, AI-usage log, contribution table</td><td>–</td><td>–</td><td><code>docs/decisions/</code>, <code>ai-usage-log.md</code>, <code>contribution-table.md</code></td></tr>
 </tbody>
 </table>
 </section>
@@ -512,6 +511,13 @@
 <figure class="shot" id="RT01"><img src="../evidence/screenshots/RT01_retrieval-result.png" alt="RT01"><figcaption>Figure A30. <b>RT01</b>: Retrieval regression benchmark results: recall@5 1.0, MRR 0.94. <span class="file">(RT01_retrieval-result.png)</span></figcaption></figure>
 <figure class="shot" id="FT01"><img src="../evidence/screenshots/FT01_finetune-comparison.png" alt="FT01"><figcaption>Figure A31. <b>FT01</b>: Base, fine-tuned (scorer-lora@v2) and hosted models on the 65 test rows: fine-tuned MAE 0.885, hosted 1.871, base 3.750. <span class="file">(FT01_finetune-comparison.png)</span></figcaption></figure>
 <figure class="shot" id="FT01v1"><img src="../evidence/screenshots/FT01_finetuning-v1-comparison.png" alt="FT01 v1"><figcaption>Figure A32. <b>FT01 v1</b>: Archived three-way comparison for the v1 adapter, base model and hosted model. <span class="file">(FT01_finetuning-v1-comparison.png)</span></figcaption></figure>
+
+<h3 id="a5">A.5 Backend runs and evaluation</h3>
+<p>These four were made from the backend itself rather than from the browser or the cluster. VT01 and TS01 are the terminal output of commands run on <code>main</code> at commit 6520a97 on 2026-12-05; the re-run tuning wrote the same <code>tuning_report.md</code> as the committed one. LV01 shows the log that <code>scripts/e2e_live.py</code> wrote during the live run of §6.1. FT02 is drawn from the trainer state saved by the Kaggle run.</p>
+<figure class="shot tall" id="VT01"><img src="../evidence/screenshots/VT01_verdict-tuning.png" alt="VT01"><figcaption>Figure A33. <b>VT01</b>: Verdict tuning on the 30 labelled ideas: confusion matrices before, with the ADR-0005 rules only, and after (<code>config/verdict.yaml</code>). Tune agreement rises from 83.3% to 95.8%, holdout from 50.0% to 83.3%, with no GO given to a NO-GO idea (Tables 6 and 7). <span class="file">(VT01_verdict-tuning.png)</span></figcaption></figure>
+<figure class="shot" id="TS01"><img src="../evidence/screenshots/TS01_backend-tests.png" alt="TS01"><figcaption>Figure A34. <b>TS01</b>: The backend checks of the PR workflow run locally: 78 tests in 11 files, the retrieval gate, and the 6 behaviour scenarios (poisoned page, invalid scorer JSON, tool timeout, empty source, over budget). <span class="file">(TS01_backend-tests.png)</span></figcaption></figure>
+<figure class="shot" id="LV01"><img src="../evidence/screenshots/LV01_live-e2e-run.png" alt="LV01"><figcaption>Figure A35. <b>LV01</b>: Log of the live end-to-end run against the hosted model (§6.1): Validate GO, BORDERLINE at 83.0 in 33 s for $0.0039, the challenge, the what-if version 2, Discover, compare and the M13 trace. <span class="file">(LV01_live-e2e-run.png)</span></figcaption></figure>
+<figure class="shot" id="FT02"><img src="../evidence/screenshots/FT02_training-curve.png" alt="FT02"><figcaption>Figure A36. <b>FT02</b>: Training and test loss of the scorer-lora v2 run by step. Test loss falls from 1.438 to 1.222 over three epochs and flattens in the third, so more epochs on 295 rows would add little. <span class="file">(FT02_training-curve.png)</span></figcaption></figure>
 </section>
 
 </body>
