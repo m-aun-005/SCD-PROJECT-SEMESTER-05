@@ -45,7 +45,7 @@
       <li>The fine-tuned scorer (scorer-lora@v2) has a mean absolute error of 0.885, against 1.871 for the hosted model and 3.750 for the base model, and always returns valid JSON with real evidence ids (§5).</li>
       <li>The knowledge base holds 2,057 cards in 376 niches. Retrieval reaches recall@5 of 1.0 and MRR of 0.94 on our 20-query benchmark (§4).</li>
       <li>A live Validate run returned GO (BORDERLINE) with a score of 83.0 in 33 seconds and cost $0.0039 (§6).</li>
-      <li>The system ships as 12 images behind 15 pull-request checks and a Jenkins delivery job. Under load the gateway served 36,885 requests without a failure and scaled from 2 to 5 pods (§7).</li>
+      <li>The system ships as 14 images behind 17 pull-request checks and a Jenkins delivery job. Under load the gateway served 36,885 requests without a failure and scaled from 2 to 5 pods (§7).</li>
     </ul>
     <p class="searchtip"><b>Finding things.</b> We use the same IDs as the specification and the repository throughout, so searching the PDF for a module (<code>M11</code>), a user story (<code>U7</code>), a decision record (<code>ADR-0005</code>), a screenshot (<code>GH03</code>) or a file path finds every place it is discussed. The PDF bookmarks follow the section headings, and Section 9 lists where each requirement is answered. The report source is <code>docs/report/report.html</code>; <code>scripts/build_report.sh</code> rebuilds this PDF.</p>
   </aside>
@@ -57,20 +57,20 @@
 
 <h3 id="s1-1">1.1 What the system does</h3>
 <p>A student describes an idea (<b>Validate</b>, U5) or asks the system to propose ideas (<b>Discover</b>, U2). Agents retrieve evidence from a knowledge base of real Hacker News, GitHub and YC directory cards, score six dimensions against written rubrics, and argue about the claims. A <b>deterministic verdict engine</b> (M11, no LLM) turns the scores into <b>GO</b>, <b>PIVOT</b>, <b>NO-GO</b> or <b>INSUFFICIENT_EVIDENCE</b> with a stability label (STABLE or BORDERLINE), the weakest dimension and the smallest change that would reach GO. The student can watch each step live (U3), approve spending and live searches (U4), challenge a claim (U8), change an assumption and get version 2 (U7), and compare saved versions (U9). When the evidence is too thin the system abstains instead of guessing (U10).</p>
-<p>All 14 modules are implemented. The backend has 78 automated tests plus the retrieval gate, the UI has 8, and every pull request runs 15 GitHub Actions checks. The system ran end to end against a hosted model (§6) and on two Kubernetes clusters (§7).</p>
+<p>All 14 modules are implemented. The backend has 103 automated tests plus the retrieval gate, the UI has 13, and every pull request runs 17 GitHub Actions checks. The system ran end to end against a hosted model (§6) and on two Kubernetes clusters (§7). Pull requests #22 and #23 later added a Chat screen, caching, partial re-scoring, Qdrant search and an M5 model proxy; tests cover them, but the screenshots and §6 figures predate them.</p>
 
 <h3 id="s1-2">1.2 Changes from the architecture in Project.pdf</h3>
 <table class="long t-compact" id="tbl-1">
 <caption>Table 1. Where the build differs from the specified architecture, and why</caption>
 <thead><tr><th>Area</th><th>Specified</th><th>Built</th><th>Reason (record)</th></tr></thead>
 <tbody>
-<tr><td>Module wiring</td><td>One container per module</td><td>Same code runs in one process (<code>SERVICE_MODE=inprocess</code>) or as 12 HTTP services on Kubernetes</td><td>8 GB laptops for development; identical code in tests and cluster (ADR-0001, ADR-0004)</td></tr>
+<tr><td>Module wiring</td><td>One container per module</td><td>Same code runs in one process (<code>SERVICE_MODE=inprocess</code>) or as separate HTTP services on Kubernetes (14 Deployments)</td><td>8 GB laptops for development; identical code in tests and cluster (ADR-0001, ADR-0004)</td></tr>
 <tr><td>Runs (M3)</td><td>State machine with approvals</td><td>Runs are stored state machines executed in the background; a pause (question, budget, scouting) resumes from the checkpoint</td><td>Approvals must survive a request ending; "re-run only what changed" (ADR-0004)</td></tr>
 <tr><td>Verdict rules (M11)</td><td>Gates, weights, thresholds 70 / 50 / 1.5</td><td>Two added rules (risk score ≤ 1.0 blocks; abstain when the scorers' mean confidence &lt; 0.5) and tuned thresholds 71 / 51 / 1.75</td><td>Holdout errors came from the rules, not the numbers (ADR-0005, §3.6)</td></tr>
-<tr><td>Vector search (M6)</td><td>Vector DB with hybrid search</td><td>128-dimension feature-hashed embeddings plus keyword search in Postgres, fused and reranked; Qdrant kept in sync when present</td><td>Exact tool names need keywords; no GPU or embedding API needed (ADR-0002)</td></tr>
+<tr><td>Vector search (M6)</td><td>Vector DB with hybrid search</td><td>128-dimension feature-hashed embeddings plus keyword search in Postgres, fused and reranked; Qdrant serves vector search when enabled</td><td>Exact tool names need keywords; no GPU or embedding API needed (ADR-0002)</td></tr>
 <tr><td>Scoring model (M10)</td><td>Fine-tuned 1B–3B container, hosted fallback</td><td>Qwen2.5-1.5B QLoRA merged to a quantised GGUF, served on CPU with llama-cpp-python; hosted <code>openai/gpt-oss-120b</code> as fallback</td><td>No GPU in the cluster (ADR-0003)</td></tr>
 <tr><td>Scouting (M4)</td><td>Scheduled and on demand</td><td>CronJobs, plus on-demand scouting inside Validate only after the student approves it</td><td>Live fetches cost pages and time; the student keeps control (ADR-0006)</td></tr>
-<tr><td>Agents (M8, M9)</td><td>Separate agent containers</td><td>Ideator, Gap Analyst and Skeptic run inside the orchestrator image; the four scorers run in the scorer service</td><td>Fewer images to build and scan; each agent is still traced on its own</td></tr>
+<tr><td>Agents (M8, M9)</td><td>Separate agent containers</td><td>The idea agents run in the <code>ideation</code> container and the scorers in the <code>validators</code> container; the orchestrator calls them over HTTP</td><td>Each agent group is its own image and is still traced on its own (ADR-0007)</td></tr>
 <tr><td>Clusters (M14)</td><td>A Kubernetes cluster</td><td>kind for the Jenkins delivery; Minikube on WSL 2 with Calico for the native checks</td><td>NetworkPolicy needs a CNI that enforces it (§7)</td></tr>
 </tbody>
 </table>
@@ -141,7 +141,7 @@
   <rect class="ops" x="20" y="412" width="685" height="38" rx="2"/>
   <text class="t" x="32" y="428">M13 AgenticOps</text>
   <text class="s" x="32" y="442">traces, replay, prompt and rubric registry, evaluation harness, budgets, drift report, dashboard and /metrics · receives telemetry from every module</text>
-  <text class="s" x="440" y="428">M14: 12 images · GitHub Actions · Jenkins · Kubernetes</text>
+  <text class="s" x="440" y="428">M14: 14 images · GitHub Actions · Jenkins · Kubernetes</text>
 </svg>
 <figcaption>Figure 1. The system as deployed. The two boxes with a thick border are the only parts allowed to reach the internet. Dashed arrows are optional paths (the hosted fallback and run storage).</figcaption>
 </figure>
@@ -150,7 +150,7 @@
 <caption>Table 2. Modules, owners, code and how each was checked</caption>
 <thead><tr><th>ID</th><th>Module (owner)</th><th>Code</th><th>Checked by</th></tr></thead>
 <tbody>
-<tr><td>M1</td><td>API gateway (MA), web UI (TU)</td><td><code>services/gateway</code>, <code>services/ui</code></td><td>API tests, 8 UI tests, UI01–UI06</td></tr>
+<tr><td>M1</td><td>API gateway (MA), web UI (TU)</td><td><code>services/gateway</code>, <code>services/ui</code></td><td>API tests, 13 UI tests, UI01–UI06</td></tr>
 <tr><td>M2</td><td>Persistence and cache (MA, TU)</td><td><code>services/common</code>, Alembic</td><td>16 tables; versions, verdicts and decisions stored</td></tr>
 <tr><td>M3</td><td>Orchestrator (MA, TU)</td><td><code>services/orchestrator</code></td><td>Resume tests, E2E02–E2E07, scouting tests</td></tr>
 <tr><td>M4</td><td>Scouts (MA)</td><td><code>services/scouts</code></td><td>CronJobs, AO03 ingestion, <code>tests/test_scout_on_demand.py</code></td></tr>
@@ -165,7 +165,7 @@
 <tr><td>M14</td><td>Platform (TU)</td><td><code>services/*/Dockerfile</code>, <code>.github/</code>, <code>Jenkinsfile</code>, <code>k8s/</code></td><td>GA01–JK03, K801, RL, NP, RS</td></tr>
 </tbody>
 </table>
-<p class="note">MA = Muhammad Aoun, TU = Taaha Urfan. M2, M3 and M7 were pair-programmed (commits from MA's account). Decisions: ADR-0001 to ADR-0006.</p>
+<p class="note">MA = Muhammad Aoun, TU = Taaha Urfan. M2, M3 and M7 were pair-programmed (commits from MA's account). Decisions: ADR-0001 to ADR-0007.</p>
 </section>
 
 <!-- ============================== 3 VERDICT ============================== -->
@@ -378,7 +378,7 @@
 <h3 id="s7-1">7.1 Git workflow and pipeline</h3>
 <ul class="tight">
 <li><b>Git.</b> <code>main</code> is protected by a ruleset: changes only by pull request, one approval and passing checks (GH01, GH02). Work happens on <code>dev</code> and feature branches; PR #5 recorded and resolved a real add/add merge conflict (GH03, GH04).</li>
-<li><b>GitHub Actions</b> (<code>.github/workflows/pr-checks.yml</code>, every PR to <code>main</code> or <code>dev</code>): <i>test-and-lint</i> (ruff, mypy, pytest, retrieval gate, behaviour harness), <i>ui-checks</i> (vitest, production build), <i>docker-build-and-scan</i> for 12 images with Trivy failing on any CRITICAL finding, and <i>k8s-manifest-validation</i>: 15 checks in all. GA02 is a real failure: the first UI image had critical vulnerabilities in its runtime packages; moving to a patched Alpine nginx made it green (GA01).</li>
+<li><b>GitHub Actions</b> (<code>.github/workflows/pr-checks.yml</code>, every PR to <code>main</code> or <code>dev</code>): <i>test-and-lint</i> (ruff, mypy, pytest, retrieval gate, behaviour harness), <i>ui-checks</i> (vitest, production build), <i>docker-build-and-scan</i> for 14 images with Trivy failing on any CRITICAL finding, and <i>k8s-manifest-validation</i>: 17 checks in all. GA02 is a real failure: the first UI image had critical vulnerabilities in its runtime packages; moving to a patched Alpine nginx made it green (GA01).</li>
 <li><b>Jenkins</b> (<code>Jenkinsfile</code>): the stages are Checkout, Build (images tagged with the commit), Push (to Docker Hub), Deploy (<code>kubectl set image</code>, including the scout CronJobs), Smoke (health, readiness and UI config) and Eval. A timer (<code>H 2 * * *</code>) runs delivery plus the nightly evaluation (JK03). JK02 shows an invalid image build stopping the pipeline before deployment.</li>
 </ul>
 
@@ -387,11 +387,11 @@
 <caption>Table 14. Kubernetes objects in namespace idea-validator</caption>
 <thead><tr><th>Kind</th><th>Objects</th></tr></thead>
 <tbody>
-<tr><td>12 Deployments</td><td>gateway (HPA 2–5 at 75% CPU), verdict (2 replicas), tools, kb, scorer, critic, agentops, orchestrator, analyst, model-server, redis, ui</td></tr>
+<tr><td>14 Deployments</td><td>gateway (HPA 2–5 at 75% CPU), verdict (2 replicas), tools, kb, scorer, critic, ideation, validators, agentops, orchestrator, analyst, model-server, redis, ui</td></tr>
 <tr><td>2 StatefulSets, 4 PVCs</td><td>postgres, qdrant; volumes for both, the model file and traces</td></tr>
 <tr><td>4 Jobs, 3 CronJobs</td><td>db-migrate, kb-seed, model-import, eval-job; scout-hn, scout-github, scout-yc</td></tr>
 <tr><td>5 NetworkPolicies</td><td>default-deny-egress, allow-dns-and-internal, allow-ui-gateway, allow-m5-internet-egress (tools only), allow-model-import-egress</td></tr>
-<tr><td>Config</td><td>ConfigMaps (settings and <code>verdict.yaml</code>), Secret template, 2 Ingress rules, 14 Services; readiness <code>/ready</code> and liveness <code>/health</code> probes</td></tr>
+<tr><td>Config</td><td>ConfigMaps (settings and <code>verdict.yaml</code>), Secret template, 2 Ingress rules, 16 Services; readiness <code>/ready</code> and liveness <code>/health</code> probes</td></tr>
 </tbody>
 </table>
 <p><b>Verified on two clusters.</b> Jenkins delivered to <b>kind</b>. A rerun on <b>Minikube 1.39</b> (Kubernetes 1.31.6, Calico) under Ubuntu on WSL 2 gave the native evidence: every workload ready, including the fine-tuned model server (K801); the NetworkPolicy test where the gateway is blocked and the tools pod reaches the public test endpoint (NP01, NP02); and a rollout, a bad image that failed to pull while the old replica kept serving, a rollback and the history (RL01–RL04). The Ingress returned HTTP 200 throughout.</p>
@@ -427,7 +427,7 @@
 <tr><td>Model server on CPU: about 16 s per dimension</td><td>Slow when the hosted fallback is off</td><td>Smaller quantisation or a GPU node; cache per idea version</td></tr>
 <tr><td>A run in a pod that dies stays <code>running</code></td><td>The student must restart it</td><td>A work queue with leases (ADR-0004)</td></tr>
 <tr><td>Product Hunt needs a token; Reddit limits anonymous access</td><td>Two sources missing from the snapshot</td><td>Add keys as Secrets and enable the CronJobs</td></tr>
-<tr><td>Resource figures come from HTTP load and one agent run</td><td>Agent workloads may need different requests</td><td>Measure a mixed Discover + Validate workload before changing them</td></tr>
+<tr><td>Resource figures come from HTTP load and one agent run</td><td>Agent workloads may need other requests</td><td>Measure a mixed workload first</td></tr>
 </tbody>
 </table>
 </section>
@@ -435,7 +435,7 @@
 <!-- ============================== 9 EVIDENCE INDEX ============================== -->
 <section id="s9">
 <h2>9 Evidence index</h2>
-<p>Each requirement of Project.pdf §6 and the Guide, where it is answered, and the screenshot (Appendix A) and file that show it. Screenshot IDs are the file-name prefixes in <code>docs/evidence/screenshots/</code>; logs are in <code>docs/evidence/logs/</code>.</p>
+<p>Where each requirement of Project.pdf §6 and the Guide is answered, with the screenshot (Appendix A) and file that show it. Screenshot IDs are file-name prefixes in <code>docs/evidence/screenshots/</code>; logs are in <code>docs/evidence/logs/</code>.</p>
 <table class="long t-compact index" id="tbl-17">
 <caption>Table 17. Where each requirement is answered</caption>
 <thead><tr><th>Requirement</th><th>§</th><th>Screenshot</th><th>File</th></tr></thead>
@@ -452,12 +452,9 @@
 <tr><td>Case where fine-tuning did not help</td><td><a href="#s5-4">5.4</a></td><td>–</td><td><code>eval/finetune/no_help_examples.json</code></td></tr>
 <tr><td>AgenticOps: trace, dashboard, drift</td><td><a href="#s6">6</a></td><td><a href="#AO01">AO01</a>, <a href="#AO02">AO02</a>, <a href="#AO03">AO03</a></td><td><code>AO01_trace.json</code>, <code>AO02_*</code>, <code>AO03_*</code></td></tr>
 <tr><td>End-to-end run, user stories U1–U10</td><td><a href="#s6-1">6.1</a></td><td><a href="#LV01">LV01</a>, <a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>E2E00_summary.md</code></td></tr>
-<tr><td>Protected main and a PR with required checks</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH01">GH01</a>, <a href="#GH02">GH02</a>, <a href="#GH05">GH05</a></td><td>GitHub ruleset, PR #2</td></tr>
-<tr><td>Merge-conflict PR</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH03">GH03</a>, <a href="#GH04">GH04</a></td><td><code>minikube-wsl/GH03_*.txt</code></td></tr>
-<tr><td>Green and failing GitHub Actions runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#GA01">GA01</a>, <a href="#GA02">GA02</a></td><td><code>GitHub-Actions.md</code></td></tr>
-<tr><td>Green and failing Jenkins runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#JK01">JK01</a>–<a href="#JK03">JK03</a></td><td><code>JK_dockerhub-delivery.txt</code></td></tr>
-<tr><td>All pods running</td><td><a href="#s7-2">7.2</a></td><td><a href="#K801">K801</a></td><td><code>minikube-wsl/K801_*.txt</code></td></tr>
-<tr><td>Rollout and rollback</td><td><a href="#s7-2">7.2</a></td><td><a href="#RL01">RL01</a>–<a href="#RL04">RL04</a></td><td><code>minikube-wsl/RL0*</code></td></tr>
+<tr><td>Protected main, a PR with required checks, merge-conflict PR</td><td><a href="#s7-1">7.1</a></td><td><a href="#GH01">GH01</a>–<a href="#GH05">GH05</a></td><td>GitHub ruleset, PR #2, PR #5</td></tr>
+<tr><td>Green and failing GitHub Actions and Jenkins runs</td><td><a href="#s7-1">7.1</a></td><td><a href="#GA01">GA01</a>, <a href="#GA02">GA02</a>, <a href="#JK01">JK01</a>–<a href="#JK03">JK03</a></td><td><code>GitHub-Actions.md</code>, <code>JK_dockerhub-delivery.txt</code></td></tr>
+<tr><td>All pods running, rollout and rollback</td><td><a href="#s7-2">7.2</a></td><td><a href="#K801">K801</a>, <a href="#RL01">RL01</a>–<a href="#RL04">RL04</a></td><td><code>minikube-wsl/K801_*.txt</code>, <code>RL0*</code></td></tr>
 <tr><td>NetworkPolicy test</td><td><a href="#s7-2">7.2</a></td><td><a href="#NP01">NP01</a>, <a href="#NP02">NP02</a></td><td><code>scripts/test_networkpolicy.sh</code></td></tr>
 <tr><td>Requests and limits measurement</td><td><a href="#s7-3">7.3</a></td><td><a href="#RS01">RS01</a>, <a href="#RS02">RS02</a>, <a href="#RS04">RS04</a></td><td><code>minikube-wsl/README.md</code></td></tr>
 <tr><td>Interface: the six required views</td><td><a href="#s1-1">1.1</a></td><td><a href="#UI01">UI01</a>–<a href="#UI06">UI06</a></td><td><code>services/ui/</code></td></tr>
