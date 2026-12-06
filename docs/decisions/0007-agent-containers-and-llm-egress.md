@@ -11,4 +11,4 @@
 - **Why**: The "only M5 reaches the internet" rule stays true, and the policy needs no provider IP ranges, which change.
 - **Cost**: One more network hop per model call; M5 now sees the API key header in transit (it does not store or log it) and is needed for hosted scoring to work; two more pods use cluster memory.
 - **Checked**: The built images ran together in Docker with the ConfigMap values, a stand-in model, and a network where only the tools container could reach it; all flows passed. A local run of the separate services also sent real Groq calls through the proxy successfully. A reduced Minikube deployment with Calico confirmed the rule: only the tools pod reached the provider's host. The full deployment (model_server, Ingress, autoscaler) is not yet re-checked.
-- **AI use**: Claude Code designed and implemented the split, the proxy and the tests. Member review pending.
+- **AI use**: The AI assistant designed and implemented the split, the proxy and the tests. Member review pending.

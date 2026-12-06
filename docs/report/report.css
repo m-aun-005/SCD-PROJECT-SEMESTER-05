@@ -81,3 +81,7 @@ figure.shot figcaption { font-size: 10pt; }
 figure.shot .file { font-family: "Courier New", monospace; font-size: 9pt; }
 
 @media screen { body { max-width: 170mm; margin: 10mm auto; } }
+
+/* Evidence index: a little tighter so the body stays within 10 pages */
+table.index { font-size: 9pt; line-height: 1.2; }
+table.index td, table.index th { padding-top: 1.5pt; padding-bottom: 1.5pt; }

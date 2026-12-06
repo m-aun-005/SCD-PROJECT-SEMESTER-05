@@ -29,10 +29,28 @@ approval request in the thread, and read the verdict card. Chats are saved per i
 **Caching and the vector store.** Verdicts and retrieval results are cached in Redis; without a
 running Redis nothing is cached and everything else still works. Qdrant is used when
 `QDRANT_ENABLED=true` (on in Kubernetes); otherwise vector scores are computed in the process.
-Locally, `docker compose --profile vector up -d qdrant` starts it and
-`python -m jobs.ingestion.snapshot_kb sync` fills it.
+To use both on a laptop, first finish the local setup below. Then set these in `.env` (the example file
+uses container host names):
+
+```ini
+REDIS_URL=redis://localhost:6379/0
+QDRANT_URL=http://localhost:6333
+QDRANT_ENABLED=true
+```
+
+Start them and fill Qdrant, with the virtual environment active, then restart the API:
+
+```bash
+docker compose --profile cache --profile vector up -d redis qdrant
+```
+
+```bash
+python -m jobs.ingestion.snapshot_kb sync
+```
 
 ## Start the whole system locally (no Docker)
+
+Needs Python 3.12 and Node.js 22.12 or newer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt
@@ -42,8 +60,18 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r requirement
 cp .env.example .env
 ```
 
-In `.env` set `DATABASE_URL=sqlite:///./local_dev.db` and, for live agents, `LLM_API_KEY`
-(any OpenAI-compatible provider; the team used Groq with `openai/gpt-oss-120b`). Then, once:
+In `.env` change these lines. The values shown are for Groq, which the team used:
+
+```ini
+DATABASE_URL=sqlite:///./local_dev.db
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-120b
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_API_KEY=<your key>
+```
+
+The example file is set up for OpenAI, so a Groq key needs all three `LLM_PROVIDER`, `LLM_MODEL` and
+`LLM_BASE_URL` lines. Another OpenAI-compatible provider works with its own values. Then, once:
 
 ```bash
 alembic upgrade head && python -m jobs.ingestion.snapshot_kb load --file jobs/ingestion/snapshot/kb_snapshot.jsonl.gz
