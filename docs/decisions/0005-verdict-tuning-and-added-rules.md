@@ -27,10 +27,6 @@
   - **Holdout no longer fully independent.** The two rules were chosen after reading holdout errors, so the 83.3% holdout figure is optimistic for them. Only the thresholds were searched on the tune split alone. New labelled cases would give a clean check.
   - **Worked example no longer GO.** The spec's worked example (70.5) is now PIVOT (BORDERLINE) under T_go 71.
   - **Test changes.** Unit tests that check the spec's rules pin them with the built-in defaults; the tuned rules have their own tests. The nightly baseline now expects ≥ 90% agreement on the whole set (currently 93.3%, 28/30).
-- **AI use**:
-  - The AI assistant found the two rule gaps from the holdout errors, implemented them and ran the search.
-  - The AI assistant found and fixed a bug in its first version, where an abstained Risk scorer caused NO-GO.
-  - We reviewed the rules against the rubric and accepted them.
 
 ## Update (same day): abstained scorers do not breach the floor
 

@@ -17,7 +17,4 @@
   - **Coarse relevance.** Keyword matching on the title is simple: a long title can let loosely related stories through, and a title with unusual words can find nothing.
   - **Niches go stale.** New cards go straight into the KB, but niches and trends refresh only on the next scheduled ingestion. Those runs call `post_ingestion_report`.
   - **GitHub rate limit.** Without `GITHUB_TOKEN`, GitHub allows 10 searches per minute.
-- **AI use**:
-  - The AI assistant designed and implemented the step, the tests (offline with a fake M5) and the UI text for the approval.
-  - A live check against the real APIs showed off-topic Hacker News results. That led to the keyword filter before ingestion.
-  - We reviewed the trigger rule and the decline behaviour.
+- **Checked**: A live check against the real APIs showed off-topic Hacker News results, which led to the keyword filter before ingestion.

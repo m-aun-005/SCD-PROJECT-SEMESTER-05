@@ -58,9 +58,9 @@ Checked on 2026-12-05 (updated the same day after the gap fixes) against `Projec
 | Screenshots: trace, dashboard, drift report | Done (AO01–AO03) |
 | Screenshots: retrieval result, fine-tuning comparison | Done (RT01; FT01 shows the v2 comparison, the archived v1 run is `FT01_finetuning-v1-comparison.png`) |
 | Extra backend screenshots | VT01 verdict tuning, TS01 tests and behaviour harness, LV01 second live run, FT02a–e Kaggle fine-tuning run, FT03 v2 training log, GH05 release PR #1 checks |
-| AI-usage log | Present. Kept as it is by team decision; four `[TO FILL]` notes and some "review pending" rows remain |
+| AI-usage log | Present, one page. The detailed per-change record is in the Git history of `docs/ai-usage-log.md` |
 | At least 3 design decision records | Done (7 ADRs) |
-| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 21, TU 18) and signatures (M.A., T.U.) entered |
+| Signed contribution table matching git history | Done: PRs and reviews recorded, hours (MA 22, TU 20) and signatures (M.A., T.U.) entered |
 
 ## 4. Gaps, by owner
 

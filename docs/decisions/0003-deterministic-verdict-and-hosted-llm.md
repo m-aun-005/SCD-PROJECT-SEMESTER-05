@@ -9,4 +9,3 @@
 - **Decision**: Option 2 — Deterministic `M11` rules engine + central hosted LLM abstraction with `M10` fallback.
 - **Why**: Guarantees 100% repeatable verdicts, exact sensitivity/what-if math, zero local OOM risk, and full offline testability via `ReplayLLMClient`.
 - **Cost**: Requires an API key for live hosted LLM calls in dev and a cloud GPU session on Kaggle for M10t fine-tuning.
-- **AI use**: Drafted by AI and verified against `Project.pdf` Section 5.4 worked example.

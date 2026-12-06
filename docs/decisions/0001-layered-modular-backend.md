@@ -10,4 +10,3 @@
 - **Decision**: Option 3 — layered architecture (`routes`, `services`, `repositories`, `models`, `schemas`, `core`) with shared schemas and independent service entrypoints.
 - **Why**: Guarantees identical JSON validation across modules (`Project_Guide.pdf` §2), avoids code duplication, enables lightweight single-process local testing on 8 GB RAM, and packages cleanly into separate Docker images for Kubernetes.
 - **Cost**: Requires copying `services/common` into each service image at Docker build time.
-- **AI use**: Drafted by AI and structured around `Project_Guide.pdf` Sections 2–4.

@@ -10,4 +10,3 @@
 - **Decision**: Option 3.
 - **Why**: No extra infrastructure on an 8 GB laptop; the same executor code runs in tests, Compose and Kubernetes; pausing and resuming is just re-running with the stored answers, reusing the checkpointed evidence ("re-run only what changed"); live progress (U3) comes from events written after every step and an SSE endpoint that polls them.
 - **Cost**: A run is lost if its pod dies mid-run (it stays `running`); acceptable for a course project, a broker would fix it. Postgres is shared by the gateway and the orchestrator.
-- **AI use**: Drafted by AI; options and trade-offs reviewed by us.
